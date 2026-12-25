@@ -1,0 +1,974 @@
+[
+  {
+    "path": "assets/eksterior/kampung/balai-terbuka.glb",
+    "bytes": 54768,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "87432c4b299a2005760a7d7c193e3c564efb4d791f000f1335b6a4513172b458"
+  },
+  {
+    "path": "assets/eksterior/kampung/rumah-kampung.glb",
+    "bytes": 67756,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "11b1d2d834a177f9f505134360141f88b2a3ec22152c8e5d56b20a1d20d13b0f"
+  },
+  {
+    "path": "assets/eksterior/kampung/rumah-tepian.glb",
+    "bytes": 76400,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "79383054d82ab70edde984713a32f021377aa3785155d6b44d062f92d9ff9b26"
+  },
+  {
+    "path": "assets/eksterior/kampung/warung-dan-payung.glb",
+    "bytes": 187640,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "0c16b111ff086bc03fe2c103f78adfd3b025befb30ce7d0f760726b298481c6d"
+  },
+  {
+    "path": "assets/eksterior/keraton/gerbang-istana.glb",
+    "bytes": 239988,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "c168c8776466b0e7fbb95833a6628258aeb13ffa4190f8231c7f420e3ef3c770"
+  },
+  {
+    "path": "assets/eksterior/keraton/gerbang-sungai.glb",
+    "bytes": 68092,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "f3e349642d1bcb159e029b21f5ed836373aadf94da297b8364fbd5e5ab9c6e4a"
+  },
+  {
+    "path": "assets/eksterior/keraton/istana-balai-belakang.glb",
+    "bytes": 76012,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "d7c6b194b21a8dd5f3b865f136cf5163b69181b9ff9e5a64340d68fc337d54c4"
+  },
+  {
+    "path": "assets/eksterior/keraton/istana-ruang-utama.glb",
+    "bytes": 273736,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "77c63022cc72a46f817d57a8d7b1835549c7394c390b6e34d89b61e12c1e27d4"
+  },
+  {
+    "path": "assets/eksterior/keraton/sayap-kanan.glb",
+    "bytes": 175488,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "e963733cadec998327c5135a2d71ae87a2d4786e6990d6a55762a0a8ec691ebb"
+  },
+  {
+    "path": "assets/eksterior/keraton/sayap-kiri.glb",
+    "bytes": 175584,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "631ec28f32f2bb394666529b2955fdc8d66386e23cb11f17973949c0cb9e6e5d"
+  },
+  {
+    "path": "assets/eksterior/lingkungan/daratan.glb",
+    "bytes": 1263848,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "58c0016c24f05f2beebecba74a626c2e5dc3ddbebab2775e908c2cdabe4dd6d7"
+  },
+  {
+    "path": "assets/eksterior/lingkungan/jalan-kampung.glb",
+    "bytes": 14380,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "604c09e5f36b48fcce6188ac002fab995223ee6c44f0e9f49e340b0d540fe3f5"
+  },
+  {
+    "path": "assets/eksterior/lingkungan/jembatan-kanal.glb",
+    "bytes": 20076,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "767fa1adcdcc734be83fb2d912fa59b0d6175db462645a3c07e70e64580b3586"
+  },
+  {
+    "path": "assets/eksterior/lingkungan/pagar-dan-lentera.glb",
+    "bytes": 107216,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "9494818e8654161979be8239ef693d3966bbd59d121bc0bc9eb5d719579abe3e"
+  },
+  {
+    "path": "assets/eksterior/lingkungan/pengunjung.glb",
+    "bytes": 836032,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "6d1433765d89a4cca546000fd3886bc6ae9b71900be6b97f5488cc9977c0cbc0"
+  },
+  {
+    "path": "assets/eksterior/lingkungan/tiang-dan-meriam.glb",
+    "bytes": 50796,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "ef5511c2a672e877d3a40b745c0ddce0cda2ff730e1a5abfbe413b4685eec63c"
+  },
+  {
+    "path": "assets/eksterior/masjid/masjid-ruang-salat.glb",
+    "bytes": 295064,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "915e9c5bf0f1621cc941a3a9b9407d7729c484375d64e9ded29eb4cf9f2a0143"
+  },
+  {
+    "path": "assets/eksterior/masjid/menara.glb",
+    "bytes": 156812,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "b746314d8d92d019cc32a1f74817404bd787c72f375639cc2b559e8ff68dd8ef"
+  },
+  {
+    "path": "assets/eksterior/masjid/serambi-masjid.glb",
+    "bytes": 99716,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "b2336f039f24ffc5173c9739133b424fddf50696e67476a1b396fe1779a431a4"
+  },
+  {
+    "path": "assets/eksterior/sungai/bangku-senja.glb",
+    "bytes": 37024,
+    "meshes": 19,
+    "animations": [],
+    "sha256": "f62fe471e42385e535a137ccaffa7f1a2960d36cb9c187815e77ed1d87d5044c"
+  },
+  {
+    "path": "assets/eksterior/sungai/dermaga.glb",
+    "bytes": 34852,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "58045da3d6f72b3bb405ee46b9ddb175855e4aa3bbf9d04b980eaeefe3e1c198"
+  },
+  {
+    "path": "assets/eksterior/sungai/riak-dan-sempadan.glb",
+    "bytes": 2736924,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "6ce8cd85bc544588109ad47609bdc193becfbacef88c697302f4420468659b86"
+  },
+  {
+    "path": "assets/eksterior/sungai/sampan.glb",
+    "bytes": 27100,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "7971a4e13875e8eaabb3db572fc030d91eaa0fc4e15ad5c863cf0466c60d2bf2"
+  },
+  {
+    "path": "assets/eksterior/sungai/titian.glb",
+    "bytes": 30176,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "382f3cb519fca388a804b8a0b849d4abd6e0adaea394fbb91f2c10d31377d30f"
+  },
+  {
+    "path": "assets/eksterior/vegetasi/palem.glb",
+    "bytes": 26260,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "e18296bbfa2011e7f2dc887c481a535af095343088743c1c88521e1df8d15173"
+  },
+  {
+    "path": "assets/eksterior/vegetasi/pohon.glb",
+    "bytes": 48416,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "a3d99ae5e39781227a856f072238f55ccd75440e6fe923c184334b75f8793823"
+  },
+  {
+    "path": "assets/eksterior/vegetasi/taman.glb",
+    "bytes": 852952,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "22322df98f12f3ef3c32c304b60bbc824edfd7a6195a904a1544c374fc2c4621"
+  },
+  {
+    "path": "assets/interior/jami/komponen/beduk.glb",
+    "bytes": 119724,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "9e7711c4c07f0215aec9d602aa20babb6a4dab62eef1b619e3c44a4ae014395d"
+  },
+  {
+    "path": "assets/interior/jami/komponen/dinding-timur.glb",
+    "bytes": 368216,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "ecad540974b508d346e21cbc9cba4dbaa3aa8c5dbf635f9de3216205a67e2927"
+  },
+  {
+    "path": "assets/interior/jami/komponen/dinding-utara.glb",
+    "bytes": 447624,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "ef055ab5b5a38a43f414cf93feae8862921f8085c2767554ffa3056a3c0d4888"
+  },
+  {
+    "path": "assets/interior/jami/komponen/galeri-terbuka.glb",
+    "bytes": 514176,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "462051b77a70e68066c9cc903d2ab1982c40507ea322c52a3af8682f65512e6b"
+  },
+  {
+    "path": "assets/interior/jami/komponen/kandil-kuningan.glb",
+    "bytes": 425292,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "340e3e91cb4d87d60a617e576d1a2e0ebc1f7bdbe34582084f4944e00170efe4"
+  },
+  {
+    "path": "assets/interior/jami/komponen/lantai.glb",
+    "bytes": 1688,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "a2a00a6778d53e9de7d27b5d56de7e2899fadbf7239959de05e6742bb0983ee4"
+  },
+  {
+    "path": "assets/interior/jami/komponen/mimbar-khutbah.glb",
+    "bytes": 166952,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "215a9ed6da9dcc2b6ea3043979f1c1b742cd4f93a9fbe260160ed72d038d20e2"
+  },
+  {
+    "path": "assets/interior/jami/komponen/pintu-panel.glb",
+    "bytes": 10308,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "249d82cd21fe843f54d7dae5f8cd2ee4fad12f02a4dc4ecf42a9d68b716653c8"
+  },
+  {
+    "path": "assets/interior/jami/komponen/saf-utama.glb",
+    "bytes": 938580,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "07d33774baf38e31800a1b55ef5451e96fe930b67b8009e5d6865b0d1245fda2"
+  },
+  {
+    "path": "assets/interior/jami/komponen/sajadah-imam.glb",
+    "bytes": 9784,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "e430c4505afd60fa1e49f8d6110c516a0d9b95e7c6db6fcd90d023d3f4295135"
+  },
+  {
+    "path": "assets/interior/jami/komponen/struktur.glb",
+    "bytes": 58720,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "f35dec970213d7a79309566263c37744ba4443d735c82f01d128b50861e0c716"
+  },
+  {
+    "path": "assets/interior/jami/komponen/tangga-samping.glb",
+    "bytes": 61256,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "9864da405fec46f31fbc8d0a2582dbb9fc3eda63bc635ef598cf9a111bab5f38"
+  },
+  {
+    "path": "assets/interior/jami/masjid-empat-pintu.glb",
+    "bytes": 2522904,
+    "meshes": 196,
+    "animations": [],
+    "sha256": "c1045072c921b7149ec163d7686fa430bee3ccab816c1d9f9d6d8bfaffc34692"
+  },
+  {
+    "path": "assets/interior/keraton/ruang-keraton.glb",
+    "bytes": 543228,
+    "meshes": 275,
+    "animations": [],
+    "sha256": "484e521d6c07a48a4b1af2c68fa08000b3f3488e9dbf75a82fcd126d234df87c"
+  },
+  {
+    "path": "assets/interior/rumah/rumah-kampung.glb",
+    "bytes": 327848,
+    "meshes": 149,
+    "animations": [],
+    "sha256": "7b715e2813c666bd330694afa815f64b80bb01f38f0b4a521a4de230086029e9"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-hitam_Bintang.glb",
+    "bytes": 66956,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "b7447ee0a6712cea16404d48b6e4424dbf462f282091eeeb7ddfed2a71ac301e"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-hitam_Bunga-emas.glb",
+    "bytes": 57276,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "7155088e22141c19b5c5e060d0e64e0c40203741cf642e667a1f89c3b7fd6fa4"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-hitam_Pucuk-rebung.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "ecd898766c1675a4834b04384d025f38f8166e113a796e7a206d28431f6889ad"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-hitam_Tanpa-songket.glb",
+    "bytes": 33464,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "ca01a6c649ef75bf28cd8e0903777b47c18e1b67731d11e69649802324c166bc"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-putih_Bintang.glb",
+    "bytes": 66936,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "8ff59039c5d7036f355c67191fc54e9e04a46eacd7316f606bd7422e15ba8ae4"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-putih_Bunga-emas.glb",
+    "bytes": 57256,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "302cec795fe61818ade301f1b1d67cdc0e57b2e63d51ab3a0a5ed8213c953381"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-putih_Pucuk-rebung.glb",
+    "bytes": 57528,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "73cc09e25f82c35434f986e11d6717c0f35aea07bb4302944663a611b384e7bd"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-putih_Tanpa-songket.glb",
+    "bytes": 33448,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "c1dcdf03b616e45fa371d6cd31eabd1ce4dbd0570b05f2058997d9e3ee3db0b7"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-sulam_Bintang.glb",
+    "bytes": 69956,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "ced9e0821b2c136b3d84381ffec183de33cbaa07c62b48642f701ccb6025a393"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-sulam_Bunga-emas.glb",
+    "bytes": 60276,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "ed1cb4a7e922dbbd9a8fbc8295944004f062d7411bf846d3b3d1236aa16165ce"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-sulam_Pucuk-rebung.glb",
+    "bytes": 60552,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "287b5a550cfbec843d55dd5c220393b923d1b83f831c174d9c5d312ff0b149ac"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Kopiah-sulam_Tanpa-songket.glb",
+    "bytes": 36464,
+    "meshes": 15,
+    "animations": [],
+    "sha256": "fc27d13f3565f64e088d50a1629079d14da4f6abc8a2a29b3c8a83c737de3584"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Tanpa-kopiah_Bintang.glb",
+    "bytes": 63940,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "2be23ac379a4c003d2817395647804cb11fc4305d86ec40c739a8b3b1a878b24"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Tanpa-kopiah_Bunga-emas.glb",
+    "bytes": 54260,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "fb7fe79649ef2f4912293142ce638c50eb9ee57cdb36019d2bee71ec38afddc6"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Tanpa-kopiah_Pucuk-rebung.glb",
+    "bytes": 54532,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "f48c61e215b8784e3bbbbd3e8978d2357b36e6d8496a597843d4cfed7d34d1db"
+  },
+  {
+    "path": "assets/karakter/busana/Biru-laut/Tanpa-kopiah_Tanpa-songket.glb",
+    "bytes": 30448,
+    "meshes": 13,
+    "animations": [],
+    "sha256": "1ab96eac017bbd779b632268591d28cc60361227c62fa0fbeb77c650b958940a"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-hitam_Bintang.glb",
+    "bytes": 66956,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "d5d5d455d35aa5ce60da94974d79711fe567716e0a96c41a3994542c85377f3b"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-hitam_Bunga-emas.glb",
+    "bytes": 57276,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "a6b49c93137cdc80ae377c469805a050f32902f29de331b27b3683b47e11477b"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-hitam_Pucuk-rebung.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "0f34b38575cc3fdf7281fcc0a37a8782e96cd1f3992eb91cbdd8702ba75c0431"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-hitam_Tanpa-songket.glb",
+    "bytes": 33464,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "a24107ffb2d3a67a71336b34ba5e2412cab483164ceada08e3e7feb83f5f0ec5"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-putih_Bintang.glb",
+    "bytes": 66936,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "6b77c7714bb37d438c3e9d95383cc0afb103602ca5fa37e4295c48897c00ac07"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-putih_Bunga-emas.glb",
+    "bytes": 57256,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "cbc39a139791a020f7ff95e01ac0e165d6ecfb9397c4c980434a246e9a1f2a4c"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-putih_Pucuk-rebung.glb",
+    "bytes": 57528,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "1e3af3b33029a32d9656ba8e6fd9425d21011a783971642d6b6da8115dca0ec9"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-putih_Tanpa-songket.glb",
+    "bytes": 33448,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "f798fc0e4a8a38d2e8bfce6f5eae90a199252d269ae07bce8653710c6b9d9b03"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-sulam_Bintang.glb",
+    "bytes": 69956,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "9e41ae2880c6a98cc4694e1525de885fdeeaa4724b45834f2dd61d14feb169e0"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-sulam_Bunga-emas.glb",
+    "bytes": 60276,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "62c78753a7d00505b7a9021c2e8010a55c920010b7c8d39a6d302042a062069c"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-sulam_Pucuk-rebung.glb",
+    "bytes": 60552,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "b5f1f8954e9626b26984f6a799ca62ccebf68baf9cf0d29e19e1a29b2dbacec8"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Kopiah-sulam_Tanpa-songket.glb",
+    "bytes": 36464,
+    "meshes": 15,
+    "animations": [],
+    "sha256": "59937b6422b5613a1108b1bb2fcfbee50904f8b27b3f14fe1c39a7d9172aa1c0"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Tanpa-kopiah_Bintang.glb",
+    "bytes": 63940,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "64c1a38de9ace91e4b5cb9f0fd5e28a597afa9e9fdc79096ab3842205ccacdfa"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Tanpa-kopiah_Bunga-emas.glb",
+    "bytes": 54260,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "7487236d8fd8be5ff22a1865e6609d1180540053acf00feba2b4ef794dd222a8"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Tanpa-kopiah_Pucuk-rebung.glb",
+    "bytes": 54532,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "7d3cb3fd71994020239fe6a1a6c102f483658b678edda28c55a2ffa298b1af4d"
+  },
+  {
+    "path": "assets/karakter/busana/Kuning-diraja/Tanpa-kopiah_Tanpa-songket.glb",
+    "bytes": 30448,
+    "meshes": 13,
+    "animations": [],
+    "sha256": "a9792937f54bcdd8a576b93afdf1b6b086958e270c49e09266c0976870b913c2"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-hitam_Bintang.glb",
+    "bytes": 66956,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "625e203c5cefa22d2324a0e0e9fb38c7cb2ac01d11984317523473cb03e9dc5a"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-hitam_Bunga-emas.glb",
+    "bytes": 57280,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "e81a55e68701b93b559c839963289d06e0ea9a8c90e7fc05ad07d9f12b15e36f"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-hitam_Pucuk-rebung.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "2f3887e205c8c7cae992eda0abdd87ffd24e47b6f5fb424a7ca6c3ec4cf44a0a"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-hitam_Tanpa-songket.glb",
+    "bytes": 33468,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "2070c516e8639c3cfe3cae820df03e2d9728b8b27e3778dd63f46dd16eb17f78"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-putih_Bintang.glb",
+    "bytes": 66940,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "7169f570c1d0c3e5577e6ff6c61cce9ee1c7350d6deef4c52980c480192bf601"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-putih_Bunga-emas.glb",
+    "bytes": 57260,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "c18be3b318097a0ced867d84fa13c91e1d646688b541678314d0d98f20393895"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-putih_Pucuk-rebung.glb",
+    "bytes": 57532,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "cbe8bd9047999a199972b358ca3f1218d49148199fee9289f7258be26983ac57"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-putih_Tanpa-songket.glb",
+    "bytes": 33448,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "7e2bb6af5f5f2634f4dd41c505c678279bd400f334e80dee0582f9821595ae62"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-sulam_Bintang.glb",
+    "bytes": 69956,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "fb6f3e724d6853123179e4ae64e566b1739cf2b1f5ba45a15f65f2241082c6ef"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-sulam_Bunga-emas.glb",
+    "bytes": 60280,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "caf65e9762478f3259ebe6cff42ffb2c8a1d6471eaeefa2232c7ddd661b5d7d4"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-sulam_Pucuk-rebung.glb",
+    "bytes": 60556,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "c67022073c206d0f63c18919a4fe7ca5dd48fa08695dfc287ef56d13010bc109"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Kopiah-sulam_Tanpa-songket.glb",
+    "bytes": 36468,
+    "meshes": 15,
+    "animations": [],
+    "sha256": "96fe8217abef52af6b5720dd78e129f3947f7850fcb6d4c5c7c38b67f802de3b"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Tanpa-kopiah_Bintang.glb",
+    "bytes": 63940,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "b2c4b4486957c6b4ac3fa6d0c9ae9568a373c68e47c1041ffce2943d588e43f8"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Tanpa-kopiah_Bunga-emas.glb",
+    "bytes": 54264,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "0d9ad2ea40bc127477281282e5ef0d343bbef0ef2dc49e58eb45587e82a0ab4c"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Tanpa-kopiah_Pucuk-rebung.glb",
+    "bytes": 54532,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "2a4712ab87fc9b50632b079ad5fde43f44a2c324a841e229787edf253d2b9fb3"
+  },
+  {
+    "path": "assets/karakter/busana/Merah-hati/Tanpa-kopiah_Tanpa-songket.glb",
+    "bytes": 30452,
+    "meshes": 13,
+    "animations": [],
+    "sha256": "c15f40cb44409bb36f1a993c905b30ecb0457ad2594a66fc80deace5c9f1c798"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-hitam_Bintang.glb",
+    "bytes": 66896,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "a226f1778a39dc8c0129b6a216d36609182458b8dfc1aa7063d4d19a6087d2e1"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-hitam_Bunga-emas.glb",
+    "bytes": 57220,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "ca00cbb82fb1a46b076d1e60c43d2f27f11e77adabb19c4e79a92a599e0dfccc"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-hitam_Pucuk-rebung.glb",
+    "bytes": 57488,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "494c1c6ee38ba420bdfc252ba33f5b8cc5c578cdef25cf9458174e183e4ec764"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-hitam_Tanpa-songket.glb",
+    "bytes": 33408,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "4ebf3a7d0d6e3fbdd24f425be8e7981f746063208f9d8410274ef54851495cd9"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-putih_Bintang.glb",
+    "bytes": 66880,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "3c02a2c95903e35aebe438a0add81459a96578036d310d483092236f5ab075be"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-putih_Bunga-emas.glb",
+    "bytes": 57200,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "5579a45c4f40b4ab1903d8f9300b65a2f10da53583e5c290f12c70bf2e69ce4b"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-putih_Pucuk-rebung.glb",
+    "bytes": 57472,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "6b8a5608b13b4f26ec5088251811c0598022b713c49b0b97d82f93d2c24532e1"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-putih_Tanpa-songket.glb",
+    "bytes": 33388,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "a2afb08f88333480930c00e37d930ecbfe2db5f148980c5efd8ba1fd4b9d3716"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-sulam_Bintang.glb",
+    "bytes": 69896,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "96ba884b2fa3d6a502f6a03dd995811f6247eafbb14f1cd1ccd67cb764f0af74"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-sulam_Bunga-emas.glb",
+    "bytes": 60220,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "65b54614df7aa04ca21d43583d29545bb2ed14430db56a92deeb6456c0ede7da"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-sulam_Pucuk-rebung.glb",
+    "bytes": 60496,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "d6c626559c626f0e8095130fa288086ceede3d07409dd0553bdbf08e1813ac38"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Kopiah-sulam_Tanpa-songket.glb",
+    "bytes": 36408,
+    "meshes": 15,
+    "animations": [],
+    "sha256": "a73c3413e4c3a71174690427d6a0138f7fa65469e00488190e8f305f80d002fc"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Tanpa-kopiah_Bintang.glb",
+    "bytes": 63880,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "2087a84840f1e1fa848752692923d2848a648e3abfd614bdccba2d7a2905bb20"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Tanpa-kopiah_Bunga-emas.glb",
+    "bytes": 54204,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "ad4fd0e51231db5949467934af2c7cd335e3284134466e58a86c1c70eb775702"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Tanpa-kopiah_Pucuk-rebung.glb",
+    "bytes": 54472,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "d440fa697beb97cf4be45bb006b681cd5441859e3c7948766da7e8548c244c8c"
+  },
+  {
+    "path": "assets/karakter/busana/Putih-gading/Tanpa-kopiah_Tanpa-songket.glb",
+    "bytes": 30392,
+    "meshes": 13,
+    "animations": [],
+    "sha256": "18b9b3353f7d18bad80143b69adbf70c4d0b665928811aece8e3d1d31c795353"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-hitam_Bintang.glb",
+    "bytes": 66900,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "d3ed5ce88daad1bbb4af081df7a5848ce32c2aacdbf67231e1130d71351c4ba5"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-hitam_Bunga-emas.glb",
+    "bytes": 57220,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "525ddae28053e32b01ac73e7a7336db43ab0359c1ec01423f1bd182514554726"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-hitam_Pucuk-rebung.glb",
+    "bytes": 57492,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "28a37e27540d78363942f564c716bb43e828ec3bf02a9e37b304c8e9ac6b7fdb"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-hitam_Tanpa-songket.glb",
+    "bytes": 33412,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "9e942b4acd78fe6753ef9666b4074665c6def2661c107ca9c5bc8982d8ada76f"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-putih_Bintang.glb",
+    "bytes": 66880,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "afa7adaba220549d8d28a4532a760ca6c33e680f2fd842e219aac6963b033cd3"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-putih_Bunga-emas.glb",
+    "bytes": 57204,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "c051244ae55001bb67c66ede26f47ab6c993d4aa5a6ce768d36bdd5e67561171"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-putih_Pucuk-rebung.glb",
+    "bytes": 57472,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "8936981019910a9bcda9a4fc68c49e977298454ff61fb2235a3f2dceb81165c0"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-putih_Tanpa-songket.glb",
+    "bytes": 33392,
+    "meshes": 14,
+    "animations": [],
+    "sha256": "0aab08f628c741e33d65fd744cda094aaa9d16e4c0c81244f8c305a70db7d829"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-sulam_Bintang.glb",
+    "bytes": 69900,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "1cbfa64d6462797d2774b1ffdd9a52830788b6c76cb88245f8454a691f3b7f0d"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-sulam_Bunga-emas.glb",
+    "bytes": 60220,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "50d7dc2aa9702004efa903d10d4790e37f3ae3423a53f8c88871f271db6f552c"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-sulam_Pucuk-rebung.glb",
+    "bytes": 60500,
+    "meshes": 26,
+    "animations": [],
+    "sha256": "9b13ee308d2d34d3f9e1793279e576f41095aea3f6acb3e679f9c819aa6cac54"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Kopiah-sulam_Tanpa-songket.glb",
+    "bytes": 36412,
+    "meshes": 15,
+    "animations": [],
+    "sha256": "7e4ee3ede9149f5d66ce371e97bcd4a75a836d633cceddd80bed2cc9312a960b"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Tanpa-kopiah_Bintang.glb",
+    "bytes": 63884,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "4fff058f180729df5a906004f9f98c73443be8df055550056c40f665971f9753"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Tanpa-kopiah_Bunga-emas.glb",
+    "bytes": 54204,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "274b3277f0e2f2e5e5e8bfeea96bbd0d4ad196f0e65534d08550082c707e7d71"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Tanpa-kopiah_Pucuk-rebung.glb",
+    "bytes": 54476,
+    "meshes": 24,
+    "animations": [],
+    "sha256": "a904ae30edc7acf6f597f16e111282da0e4f7987231480291104f88bd93cd09c"
+  },
+  {
+    "path": "assets/karakter/busana/Zamrud/Tanpa-kopiah_Tanpa-songket.glb",
+    "bytes": 30396,
+    "meshes": 13,
+    "animations": [],
+    "sha256": "c3b7d745c944219d606a919d079e0f5bf1f31e5cd16427ff6270c3ae4c0fa98a"
+  },
+  {
+    "path": "assets/karakter/npc/Ayu.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "e84ad560ff14dd152b603c11191fe85fe6b343f58626fd4a1aa4c0d555991d47"
+  },
+  {
+    "path": "assets/karakter/npc/Bang-Ali.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "8e2661445697605f71b2a49115fd7065857b9b9c1d51bd089fbf97266a6d17b3"
+  },
+  {
+    "path": "assets/karakter/npc/Bang-Amir.glb",
+    "bytes": 57552,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "59f4f86441b702bade22e1e60cb76d14dd3b573fd67729a2bc0984625662549f"
+  },
+  {
+    "path": "assets/karakter/npc/Mak-Ani.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "8e2661445697605f71b2a49115fd7065857b9b9c1d51bd089fbf97266a6d17b3"
+  },
+  {
+    "path": "assets/karakter/npc/Pak-Hasan.glb",
+    "bytes": 57556,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "9be726580df830d7a742cd1a94e58b28b4298ff83a59b59fe551788879245833"
+  },
+  {
+    "path": "assets/karakter/npc/Pak-Nakhoda.glb",
+    "bytes": 57556,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "9be726580df830d7a742cd1a94e58b28b4298ff83a59b59fe551788879245833"
+  },
+  {
+    "path": "assets/karakter/npc/Pak-Udin.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "35a400a4da87d4ba9145cb834b41d2346a3e82711347495e58bb38f2b8e096d9"
+  },
+  {
+    "path": "assets/karakter/pemain/utama.glb",
+    "bytes": 57548,
+    "meshes": 25,
+    "animations": [],
+    "sha256": "ecd898766c1675a4834b04384d025f38f8166e113a796e7a206d28431f6889ad"
+  },
+  {
+    "path": "assets/kendaraan/perahu-motor.glb",
+    "bytes": 19312,
+    "meshes": 10,
+    "animations": [],
+    "sha256": "df9c134020429f092297f7de37a7ec9dd9438f8b4c175e104725a698486e556e"
+  },
+  {
+    "path": "assets/kendaraan/sampan.glb",
+    "bytes": 27528,
+    "meshes": 4,
+    "animations": [],
+    "sha256": "885de3db788408a9167befb3975e8a7d0be9a7210020255b7fe07b9e214e45b2"
+  },
+  {
+    "path": "assets/kendaraan/sepeda.glb",
+    "bytes": 136472,
+    "meshes": 39,
+    "animations": [],
+    "sha256": "6c45ce668211346957ff433f8651be84214b510545dc325d44314dd409cf9fc9"
+  },
+  {
+    "path": "assets/runtime/Jelajah-Putri.glb",
+    "bytes": 1143488,
+    "meshes": 17,
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "sha256": "19f45bdefeb2d6a729d0029e7501d87628e217a094d9bffd57647e38d91a45ae"
+  },
+  {
+    "path": "assets/runtime/Jelajah-Sambas-V2.glb",
+    "bytes": 1078824,
+    "meshes": 19,
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "sha256": "f5bdfb0a43338c5eab7471f79d398c69b786dd3417e84a0d8ba2a08f8e949e97"
+  },
+  {
+    "path": "assets/runtime/bidar.glb",
+    "bytes": 503924,
+    "meshes": 3,
+    "animations": [],
+    "sha256": "f09c7176c5640d38883e9c347fe817b1df7b4465831852e4e5c96a35c921242f"
+  },
+  {
+    "path": "assets/runtime/jami.glb",
+    "bytes": 2970660,
+    "meshes": 12,
+    "animations": [],
+    "sha256": "4998f094d2fb31ebcee1c50441cc8e25c3361c7080439c0c5a94dd6789f6665b"
+  },
+  {
+    "path": "assets/runtime/map.glb",
+    "bytes": 12209256,
+    "meshes": 144,
+    "animations": [],
+    "sha256": "c2972859084f9c5a60762a1d4392f464e52821608705a0f0e8b2bc377e6586fe"
+  }
+]
