@@ -1,0 +1,10 @@
+node_modules/
+.dart_tool/
+build/
+server/dist/
+android/
+ios/
+.env*
+*.jks
+*.keystore
+.flutter-plugins*

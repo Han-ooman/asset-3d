@@ -1,0 +1,205 @@
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,200)
+let ticket
+try{
+ ticket=JSON.parse(sessionStorage.getItem('bidarTicket'))
+ sessionStorage.removeItem('bidarTicket')
+}catch{}
+if(!ticket?.name||!(ticket.expires>Date.now())||window.parent===window){
+ $('desc').textContent='Daftar dahulu di meja Bidar di halaman keraton.'
+ $('go').disabled=false;$('go').textContent='Kembali ke kota'
+ $('go').onclick=()=>window.parent===window?location.replace('./index.html'):window.parent.document.getElementById('back').click()
+}else{
+const labels=['02  ·  '+ticket.name,'01  ·  Amir','03  ·  Hasan']
+const projection=new T.Vector3()
+const renderer=new T.WebGLRenderer({canvas:$('c'),antialias:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+scene.background=new T.Color(0x438f91)
+scene.add(new T.HemisphereLight(0xfffafa,0xc3d7ff,2))
+const sun=new T.DirectionalLight(0xffe5b8,2);sun.position.set(-5,10,6);scene.add(sun)
+const box=new T.BoxGeometry(),cone=new T.ConeGeometry(.5,1,7),dot=new T.IcosahedronGeometry(.5)
+let batches=new Map()
+function prop(c,x,y,z,w,h,d,g=box,r=0){
+ let k=c+g.uuid
+ if(!batches.has(k))batches.set(k,{c,g,ms:[]})
+ let o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=r;o.updateMatrix()
+ batches.get(k).ms.push(o.matrix)
+}
+prop(0x429c9f,75,-.4,0,330,.55,34)
+for(let i=0;i<1200;i++)prop(i%2?0x66b9b3:0x389397,Math.random()*220-35,-.117,Math.random()*33-16.5,.23+Math.random()*2,.01,.058)
+for(let s of [-1,1]){
+ prop(0x8bb956,75,.03,s*43,310,.74,53)
+ prop(0xe4c68d,75,.05,s*16.3,300,.42,1.3)
+ prop(0xeeddb1,75,.42,s*19,300,.05,2.4)
+ for(let x=-40;x<210;x+=5){
+ prop(0x674027,x,1.55,s*22,.46,3,.46)
+ for(let j=-1;j<=1;j++)prop([0x387548,0x63983b,0x90b843][j+1],x+j,3.3+Math.random()*2,s*22+j,3,3.7,3,dot)
+ if(x%10===0){prop(0x704520,x,2,s*17,.09,4,.09);prop(x%20?0xf34430:0xffcc27,x+.74,3.55,s*17,1.5,.84,.07)}
+ if(x%15===0){prop(0xffdc87,x,2,s*28,9,4,6);prop(0x743d32,x,5,s*28,15,4,11,cone)}
+ }
+ for(let x=0;x<=150;x+=5)prop(x%10?0xfff1ce:0xf25734,x,.03,s*2.95,.4,.38,.4,dot)
+}
+for(let i=0;i<36;i++)for(let j=0;j<2;j++)prop((i+j)%2?0xfefefe:0x142e35,156.8+j*.58,-.086,(i-17.5)*.6,.58,.03,.6)
+for(let {c,g,ms} of batches.values()){
+ let o=new T.InstancedMesh(g,new T.MeshLambertMaterial({color:c}),ms.length)
+ ms.forEach((m,i)=>o.setMatrixAt(i,m));scene.add(o)
+}
+let boats=[],state='loading',time=0,prev=0,zoom=1,last=-1
+const touch=MOBILE?'Ketuk layar':'Tekan Spasi',instruction=touch+' berulang untuk mendayung. Tim kamu berbaju kuning di tengah.'
+function menu(mode,title,desc,btn){
+ state=mode;$('panel').hidden=false;$('hud').hidden=$('tip').hidden=true
+ $('title').textContent=title;$('desc').textContent=desc;$('go').textContent=btn;$('go').disabled=false
+}
+function play(){
+ $('panel').hidden=true;$('hud').hidden=$('tip').hidden=false;$('tip').textContent=touch+' berulang'
+ $('go').blur();window.focus();prev=performance.now()
+}
+$('go').onclick=()=>{
+ if(state==='pause'){state='run';play();return}
+ for(let b of boats)Object.assign(b,{x:0,v:0,age:1,next:0,finish:0})
+ time=-3;last=-1;state='start';play();$('pause').disabled=true
+}
+function pause(){if(ticket.online)return;if(state==='run')menu('pause','Jeda',instruction,'Lanjutkan')}
+$('pause').onclick=pause
+window.onblur=pause
+document.onvisibilitychange=()=>{if(document.hidden)pause()}
+function stroke(b){b.v=Math.min(10,b.v+2.45);b.age=0}
+function push(){if(state==='run'&&time-last>=.19&&!boats[0].finish){stroke(boats[0]);last=time;if(ticket.online)taps++}}
+if(MOBILE){
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,section'))push()})
+}else{
+ window.onkeydown=e=>{if(e.code==='Space'&&state==='run'){e.preventDefault();if(!e.repeat)push()}if(e.code==='Escape')pause()}
+}
+let remote=null,taps=0,closed=false,offset=0,bestRTT=Infinity,side,started=false
+async function poll(){
+ if(closed)return
+ const sent=Date.now()
+ try{
+  const reply=await window.parent.raceLink({action:remote?'poll':'register',id:remote?.id,taps,name:ticket.name})
+  if(closed){window.parent.raceLink({action:'cancel',id:reply.race.id}).catch(()=>{});return}
+  const now=Date.now(),rtt=now-sent,estimate=reply.now-(sent+now)/2
+  bestRTT=Math.min(bestRTT+5,rtt)
+  if(!remote)offset=estimate
+  else if(rtt<=bestRTT+90)offset+=Math.max(-20,Math.min(20,(estimate-offset)*.2))
+  side=reply.side;remote=reply.race
+  if(state==='wait')$('title').textContent='Daftar tunggu Bidar'
+  const keys=[side,side==='a'?'b':'a','c']
+  keys.forEach((k,i)=>{
+   const row=remote.players[k]
+   if(!row)return
+   const number=k==='c'?'03':k===remote.first?'02':'01'
+   labels[i]=number+'  ·  '+row.name+(row.bot?' (Bot)':'')
+   $('lane'+i).textContent=labels[i]
+   const b=boats[i]
+   if(row.n!==b.n)b.age=0
+   b.n=row.n;b.finish=row.finish;b.target=row.x;b.v=row.v
+  })
+  if(remote.done||boats[0].finish){
+   const p=boats[0],rank=1+boats.slice(1).filter(b=>b.finish&&b.finish<(p.finish||Infinity)).length
+   menu('end',p.finish?(rank===1?'Juara Bidar!':'Finis • Peringkat '+rank):'Waktu habis',labels[0]+(p.finish?' · '+p.finish.toFixed(2)+' detik':' · Belum finis'),'Kembali ke kota')
+   $('go').onclick=()=>window.parent.document.getElementById('back').click()
+   return
+  }
+ }catch(e){
+  if(closed)return
+  if(e.status===409||e.status===410||!window.parent.raceLink){
+   menu('end','Lomba tidak tersedia',e.message,'Kembali ke kota')
+   $('go').onclick=()=>window.parent.document.getElementById('back').click();return
+  }
+  $('desc').textContent=$('tip').textContent='Menyambung kembali…'
+ }
+ if(!closed)setTimeout(poll,remote?(started?Math.max(45,275-(Date.now()-sent)):480):1200)
+}
+function onlineFrame(dt){
+ if(!remote||closed||state==='end')return
+ time=(Date.now()+offset-remote.start)/1000
+ const count=Object.keys(remote.players).length
+ if(time<0){
+  $('desc').textContent=count===1?'Menunggu lawan · '+Math.ceil(-time)+' detik. Jika tidak ada lawan, bot akan ikut.':'Lawan siap. Mulai dalam '+Math.ceil(-time)+' detik.'
+  if(time>=-3){$('panel').hidden=true;$('count').textContent=Math.ceil(-time)}
+  return
+ }
+ if(!started){started=true;state='run';play();$('count').textContent='';$('pause').hidden=true}
+ for(const b of boats){
+  b.age+=dt;b.x=T.MathUtils.damp(b.x,b.target||0,10,dt)
+ }
+ const p=boats[0]
+ $('rank').textContent='#'+(1+boats.slice(1).filter(b=>b.x>p.x).length)+' / 3'
+ $('bar').value=p.x;$('meters').textContent=Math.floor(p.x)+' m';$('speed').textContent=(p.v*3.6).toFixed(1)+' km/j'
+ $('tip').textContent=touch+' berulang · '+Math.max(0,Math.ceil(90-time))+' dtk'
+}
+function frame(now){
+ requestAnimationFrame(frame)
+ const dt=Math.min(.08,(now-prev)/1000);prev=now
+ if(ticket.online)onlineFrame(dt)
+ if(state==='start'){
+ time+=dt;$('count').textContent=Math.ceil(-time)
+ if(time>=0){state='run';time=0;$('count').textContent='';$('pause').disabled=false}
+ }
+ let p=boats[0]
+ if(!ticket.online&&state==='run'){
+ time+=dt
+ boats.forEach((b,i)=>{
+ if(b.finish){b.v=0;b.age=1;return};if(i&&time>=b.next){stroke(b);b.next=time+(i===1?.39:.48)+.037*Math.sin(time*2+i)}
+ b.age+=dt;b.v*=Math.exp(-dt);b.x+=b.v*dt
+ if(!b.finish&&b.x>=150)b.finish=time-(b.x-150)/b.v
+ })
+ let rank=1+boats.slice(1).filter(b=>p.finish?b.finish&&b.finish<p.finish:b.x>p.x).length
+ $('rank').textContent='#'+rank+' / 3';$('bar').value=p.x;$('meters').textContent=Math.min(150,Math.floor(p.x))+' m';$('speed').textContent=(p.v*3.6).toFixed(1)+' km/j'
+ if(p.finish)menu('end',rank===1?'Juara Bidar!':'Finis • Peringkat '+rank,labels[0]+' · 150 m dalam '+p.finish.toFixed(2)+' detik','Lomba lagi')
+ }
+ const intro=state==='intro'
+ zoom+=((intro? .88:1)-zoom)*.085
+ let a=innerWidth/innerHeight,w=Math.max(25,19*a)*zoom,h=w/a
+ cam.left=-w/2;cam.right=w/2;cam.top=h/2;cam.bottom=-h/2;cam.updateProjectionMatrix()
+ let x=p.x+(intro?0:2),z=intro?Math.min(h*.22,6):0
+ cam.position.set(x-8, intro?15:24,z+25);cam.lookAt(x,0,z);cam.updateMatrixWorld()
+ boats.forEach((b,i)=>{
+ const el=$('lane'+i)
+ projection.set(b.x,1.86,b.o.position.z).project(cam)
+ el.hidden=Math.abs(projection.x)>1.02||Math.abs(projection.y)>1
+ if(el.hidden)return
+ el.style.left=Math.max(0,Math.min(innerWidth,innerWidth*(1+projection.x)/2))+'px'
+ el.style.top=innerHeight*(1-projection.y)/2+'px'
+ })
+ for(let b of boats){
+ b.o.position.x=b.x;b.o.position.y=.035*Math.sin(now*.003+b.o.position.z)
+ let angle=Math.sin(Math.min(1,b.age/.31)*Math.PI*2)*.43
+ b.crew.forEach(m=>m.rotation.z=-angle)
+ b.foam.forEach((m,i)=>{let f=(i%12+now*.009)%12;m.visible=b.v>.6;m.position.set(b.x-4-f*.55,-.06,b.o.position.z+(i<12?1:-1)*(.38+f*.14));m.scale.set(.9,.11,.19)})
+ }
+ renderer.render(scene,cam)
+}
+window.onresize=()=>renderer.setSize(innerWidth,innerHeight,false);window.onresize()
+new GLTFLoader().load('./bidar.glb',({scene:model})=>{
+ for(let i=0;i<3;i++){
+ $('lane'+i).textContent=labels[i]
+ let o=model.clone(),crew=[],foam=[]
+ o.position.z=[0,-5.9,5.9][i]
+ let cache=new Map()
+ o.traverse(m=>{
+ if(!m.isMesh)return
+ if(m.name.startsWith('Atlet'))crew.push(m)
+ if(!i)return
+ if(!cache.has(m.geometry)){
+ let g=m.geometry.clone(),c=g.attributes.color,col=new T.Color(i===1?0x1255c8:0xdd203c)
+ for(let j=0;j<c.count;j++)if(c.getX(j)>.95&&c.getY(j)<.7&&c.getY(j)>.43||c.getX(j)<.01&&c.getY(j)>.14)c.setXYZ(j,col.r,col.g,col.b)
+ cache.set(m.geometry,g)
+ }
+ m.geometry=cache.get(m.geometry)
+ })
+ const mat=new T.MeshBasicMaterial({color:0xc6f5e4})
+ for(let j=0;j<24;j++){let m=new T.Mesh(dot,mat);scene.add(m);foam.push(m)}
+ scene.add(o);boats.push({o,crew,foam,x:0,v:0,age:1})
+ }
+ if(ticket.online){
+  window.parent.cancelBidar=()=>{closed=true;if(remote)window.parent.raceLink({action:'cancel',id:remote.id}).catch(()=>{})}
+  menu('wait','Mendaftar…',instruction,'Menunggu');$('go').hidden=true
+  $('lane1').textContent='Menunggu';$('lane2').textContent='03 · Hasan (Bot)'
+  poll()
+ }else menu('intro','Lomba Sampan Bidar',instruction,'Mulai lomba')
+ requestAnimationFrame(frame)
+},undefined,()=>{$('desc').textContent='Model bidar gagal dimuat. Buka ulang lomba.'})
+
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `duo` ADD `race` text;

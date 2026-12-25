@@ -1,0 +1,13 @@
+name: jelajah_sambas
+publish_to: none
+version: 0.11.0+7
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.10.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/game/

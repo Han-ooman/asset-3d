@@ -1,0 +1,1 @@
+{"name":"jelajah-sambas","private":true,"type":"module","scripts":{"test":"node tests/check.mjs && node tests/profile.mjs && node tests/bidar.mjs && node tests/desk.mjs && node tests/cycle.mjs && node tests/nearby.mjs","build":"node scripts/build.cjs"},"dependencies":{"three":"0.170.0","esbuild":"0.28.2"}}
