@@ -8,3 +8,9 @@ ios/
 *.jks
 *.keystore
 .flutter-plugins*
+
+/assets/game/
+/lib/
+/pubspec.yaml
+/pubspec.lock
+/setup.py

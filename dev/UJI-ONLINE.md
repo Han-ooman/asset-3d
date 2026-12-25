@@ -5,7 +5,7 @@
 4. Uji sepeda, sampan dan perahu motor. Dekati dermaga dengan berjalan kaki, pilih perahu dan kemudikan dekat pemain lain agar terlihat. Untuk kembali mendekatlah ke titian dan pilih Merapat.
 5. Coba masuk ke dua rumah yang berbeda, lalu rumah yang sama. Pemain hanya dapat saling melihat di rumah dengan nomor yang sama.
 6. Kedua pemain harus berada di dekat stan Bidar halaman keraton sebelum A mendaftar. B punya waktu 15 detik setelah pendaftaran A untuk ikut. Setelah B terdaftar, hitung mundur bersama dimulai. Jalur ketiga diisi bot. Bila hanya A mendaftar, setelah 15 detik kedua jalur lain diisi bot. Pada mode solo pemain langsung melawan dua bot.
-7. Tekan-lepas Spasi di web atau ketuk layar berulang di Flutter. Server menghitung kayuhan dan waktu finis pada mode online. Lomba online berlangsung maksimal 90 detik, tanpa jeda. Kembali ke kota lewat tombol di sudut layar.
+7. Tekan-lepas Spasi di web. Server menghitung kayuhan dan waktu finis pada mode online. Lomba online berlangsung maksimal 90 detik, tanpa jeda. Kembali ke kota lewat tombol di sudut layar.
 
 Koneksi daring memakai HTTPS berkala. Indikator ms mengukur waktu respons jaringan. Jangan memuat ulang saat bermain. Jika pembuat menutup ruang, sesi berakhir. Ruang yang tidak diperbarui selama 15 menit kedaluwarsa. Pembersihan dilakukan saat pembuatan ruang baru. Posisi virtual, jenis karakter dan kendaraan dikirim saat online. Saat mendaftar lomba, username juga dibagikan. PIN tetap di perangkat. Jangan gunakan nama sensitif atau membagikan kode secara publik.
 

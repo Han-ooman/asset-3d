@@ -1,6 +1,6 @@
 # SambasKu • Bejanjang Lok!
 
-**[Proyek lengkap](dev/README.md)** · [HTML web](dev/game/dist/index.html) · [Source Three.js](dev/game/src) · [Flutter](dev/lib/main.dart) · [Server multiplayer](dev/server)
+**[Proyek web](dev/README.md)** · [HTML web](dev/game/dist/index.html) · [Source Three.js](dev/game/src) · [Server multiplayer](dev/server)
 
 Untuk mencoba versi web dari root repo, jalankan `python -m http.server 8080 --directory dev/game/dist` lalu buka http://localhost:8080. Mode multiplayer memerlukan API terpisah.
 
