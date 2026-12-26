@@ -1,19 +1,21 @@
 // Only ICE/SDP goes through room sync. Messages and audio stay on WebRTC.
 export function talk(side){
  const host=document.createElement('div')
- document.body.append(host)
+ const room=document.getElementById('onlineChip')
+ room.after(host)
+ host.style.padding='0'
  const root=host.attachShadow({mode:'open'})
  root.innerHTML=`<style>
- :host{position:fixed;left:12px;top:26%;z-index:40;font:14px system-ui;color:#fff;pointer-events:auto}
+ :host{position:relative;z-index:40;font:14px system-ui;color:#fff;pointer-events:auto}
  button,input{font:inherit;border:none;border-radius:16px;padding:9px 12px;cursor:pointer;background:#15574f;color:white}
  button:disabled{opacity:.5}button:hover{filter:brightness(1.2)}
- section{background:#092f32f5;border:1px solid #52837a;border-radius:19px;padding:14px;width:min(294px,80vw);max-height:56dvh;overflow:auto;box-shadow:0 8px 30px #0004}
+ section{position:fixed;box-sizing:border-box;overscroll-behavior:contain;touch-action:pan-y;background:#092f32f5;border:1px solid #52837a;border-radius:19px;padding:14px;width:min(324px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 8px 30px #0004}
  header,form,footer{display:flex;align-items:center;gap:6px;justify-content:space-between}
  b{color:#ffdc89}input{width:0;flex:1;background:white;color:#123;cursor:text;font-size:16px}
  p{line-height:1.45;font-size:13px}#log{max-height:20dvh;overflow:auto;overflow-wrap:anywhere;user-select:text}
  #log div{margin:6px 0;background:#17524f;border-radius:12px;padding:7px}
- footer{margin-top:10px}#join,#send{background:#ffcf70;color:#213b34}
- .hot{background:#b63242}#chip{box-shadow:0 3px 12px #0003}
+ footer{margin-top:10px;flex-wrap:wrap}#join,#send{background:#ffcf70;color:#213b34}
+ .hot{background:#b63242}#chip{padding:8px 13px;font-weight:600;box-shadow:0 3px 12px #0003}
  </style>
  <button id="chip">Chat</button>
  <section hidden><header><b>Ruang berdua</b><button id="hide" aria-label="Minimalkan">−</button></header>
@@ -33,7 +35,33 @@ export function talk(side){
   mic.textContent=track?'Matikan mic':'Mic mati'
   mic.classList.toggle('hot',!!track)
  }
- function show(open){panel.hidden=!open;chip.hidden=open;if(open)unread=0;label()}
+ function layout(){
+  if(panel.hidden)return
+  const rect=room.parentElement.getBoundingClientRect()
+  const beside=rect.right+12+324+12<=innerWidth
+  const top=beside?Math.min(rect.top,innerHeight*.19):room.getBoundingClientRect().bottom+8
+  for(const id of ['clock','money']){
+   const el=document.getElementById(id)
+   if(el)el.style.visibility=beside?'':'hidden'
+  }
+  panel.style.left=(beside?rect.right+12:12)+'px'
+  panel.style.top=top+'px'
+  panel.style.maxHeight='calc(100dvh - '+(top+12)+'px)'
+ }
+ const observer=new ResizeObserver(layout)
+ observer.observe(room.parentElement)
+ window.addEventListener('resize',layout)
+ function show(open){
+  if(!open)for(const id of ['clock','money']){
+   const el=document.getElementById(id)
+   if(el)el.style.visibility=''
+  }
+  panel.hidden=!open
+  chip.hidden=open
+  if(open)unread=0
+  label()
+  layout()
+ }
  chip.onclick=()=>show(true)
  q('#hide').onclick=q('#no').onclick=()=>show(false)
  host.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')show(false)}
@@ -141,5 +169,5 @@ export function talk(side){
  document.addEventListener('visibilitychange',background)
  window.addEventListener('pagehide',reset)
  return {receive,signal:()=>signal&&(channel?.readyState==='open'?{id:signal.id,to:remote}:signal),reset,
- destroy(){reset();host.remove();document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',reset)}}
+ destroy(){observer.disconnect();window.removeEventListener("resize",layout);reset();host.remove();document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',reset)}}
 }
