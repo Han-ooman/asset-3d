@@ -10,6 +10,7 @@ export class Visibility {
       if(!o.isMesh)return
       const m=o.material
       o.material=room?m.clone():new THREE.MeshLambertMaterial({color:m.color,side:THREE.DoubleSide})
+      o.material.name=m.name||(/Sulur|Matahari|Tangkai|Puncak|Medali/.test(o.name)?"gold":"")
       o.material.forceSinglePass=true
       meshes.push(o)
     })

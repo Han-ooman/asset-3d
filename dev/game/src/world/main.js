@@ -1,3 +1,4 @@
+import {finish,joinery} from './finish.js'
 import {festival as setupFestival} from './festival.js'
 import {streets,emblem,hall} from './detail.js'
 import {sunset} from './sunset.js'
@@ -288,6 +289,17 @@ for(let j of [-1,1]){
 const pedals=bicycle(cycle)
 box(speedboat,0,0,.39,6.4,2.42,.67,0x126a9b);box(speedboat,1.83,0,1,2.58,2.4,.5,cream);box(speedboat,.72,0,1.52,.17,2.22,.69,0x30607d);box(speedboat,-3.52,0,.57,.82,.96,1.35,ink)
 
+// Cockpit, windshield, helm, rub rails and outboard.
+for(const side of [-1,1]){
+ box(speedboat,1.02,side*.97,1.25,.09,.09,.87,ink)
+ box(speedboat,-1.35,side*.55,1.05,.17,.87,.64,0x184960).rotation.z=.17
+ box(speedboat,-.4,side*1.18,1.17,4.93,.12,.085,0x94512b)
+}
+const shield=box(speedboat,1.05,0,1.4,.068,1.91,.65,0x91d8dc)
+shield.rotation.z=.26;shield.material.transparent=true;shield.material.opacity=.56;shield.material.depthWrite=false
+box(speedboat,-3.54,0,.99,.62,.55,.37,0x213044)
+box(speedboat,-3.54,0,1.03,.64,.57,.09,0xec5b3d)
+box(speedboat,.52,-.46,1.24,0,0,0,ink,new THREE.TorusGeometry(.215,.038,6,16)).rotation.y=1.2
 const vehicles=[['sepeda',cycle,-9,-18,10],['sampan',null,-9,-42,13],['perahu motor',speedboat,-9,-42,25]].map(([name,obj,a,b,speed],i)=>({name,obj,a,b,speed,water:i>=1,x0:a,y0:b,tag:pin(land,a,b,['Sepeda','Sampan','Perahu motor'][i],'#115452',2.8)}))
 function current(){return vehicles.find(v=>ride===v.name)}
 function aquatic(){return !!current()?.water}
@@ -580,7 +592,10 @@ function tick(dt){
  if(finger&&H(finger[2],finger[3])>6){u=finger[2];v=finger[3]}
  smoothYaw=THREE.MathUtils.damp(smoothYaw,yaw,12,dt);let theta=pi/4+smoothYaw,co=Math.cos(theta),si=Math.sin(theta),a=u*co-v*si,b=-u*si-v*co
  if(!dusk.active)updateMotion(dt,a,b)
- for(const t of waters){t.value=time;t.sheen.value=dusk.active?clamp(1-Math.abs(hour-17.6)/1.45,0,1)*clamp((18.2-hour)*4,0,1):0}
+ for(const t of waters){t.value=time;t.day.value=clamp((7.6-Math.abs(hour-12))/2,0,1);t.rain.value=+shower.visible
+ const ship=current()
+ t.wake.value[0].set(px,-py,ship?.obj.rotation.y||0,aquatic()?Math.min(1,H(vx,vz)/10):0)
+ t.sheen.value=(dusk.active?1:.48)*clamp(1-Math.abs(hour-17.6)/1.45,0,1)*clamp((18.2-hour)*4,0,1)}
  context()
  let elev=.15+floorY
  if(!room&&!aquatic()&&bridges.some(u=>Math.abs(px-u)<2.35)&&Math.abs(py-bank(canal,px)-3)<5)elev+=.33
@@ -631,11 +646,12 @@ async function load(){
  if(k.startsWith('Rumah')){const r=3.7*o.scale.x;walls.push([a,b,r,r]);houses.push({a,b,r,id:houses.length+1})}
  if(/^(Pohon|Palem)/.test(k))walls.push([a,b,.66,.66])
  if(k.startsWith("Istana")&&k.includes("ruang_utama"))emblem(o)
+ if(/^(Istana.*utama|Masjid|Dermaga$)/.test(k))joinery(o)
  if(obstacle.test(k)){land.add(o);visibility.add(o);batches.push([o,a,b]);continue}
- o.traverse(m=>{if(!m.isMesh||k==='Daratan'&&['pave','path'].includes(m.material.name))return;let key=m.geometry.uuid+m.material.uuid+'_'+Math.floor(a/20)+'_'+Math.floor(b/20)
+ o.traverse(m=>{if(!m.isMesh||/^(Daratan|Riak)/.test(k)&&['wave','aqua'].includes(m.material.name)||k==='Daratan'&&['pave','path'].includes(m.material.name))return;let key=m.geometry.uuid+m.material.uuid+'_'+Math.floor(a/20)+'_'+Math.floor(b/20)
  if(!groups.has(key))groups.set(key,[m,a,b,[]]);groups.get(key)[3].push(m.matrixWorld.clone())})}
  walls.push([-9,37,9,13],[-26,37,4.6,12],[8,37,4.6,12],[29,-4,16.9,14.8],[-9,-1,1.3,1.4],[-35,-8,2.8,16])
- for(let [m,a,b,ms] of groups.values()){let batch=new THREE.InstancedMesh(m.geometry,new THREE.MeshLambertMaterial({color:m.material.color,side:THREE.DoubleSide}),ms.length);batch.material.name=m.material.name;if(m.material.name==='river')waters.push(movingWater(batch.material));ms.forEach((mat,i)=>batch.setMatrixAt(i,mat));batch.computeBoundingSphere();land.add(batch);if(a||b)batches.push([batch,a,b])}
+ for(let [m,a,b,ms] of groups.values()){let batch=new THREE.InstancedMesh(m.geometry,new THREE.MeshLambertMaterial({color:m.material.color,side:THREE.DoubleSide}),ms.length);batch.material.name=m.material.name;if(m.material.name==='river')waters.push(movingWater(batch.material,[north,south,canal]));ms.forEach((mat,i)=>batch.setMatrixAt(i,mat));batch.computeBoundingSphere();land.add(batch);if(a||b)batches.push([batch,a,b])}
  streets(land);hall(mosque,box)
  let interior=(await loader.loadAsync('./jami.glb')).scene
  for(const o of interior.children){
@@ -647,6 +663,7 @@ async function load(){
  mosque.visible=palace.visible=false
  scene.traverse(o=>{
  if(!o.isMesh)return
+ finish(o.material)
  o.castShadow=!o.material.transparent&&!['river','wave','grass','path','pave'].includes(o.material.name)
  o.receiveShadow=!o.material.transparent
  })

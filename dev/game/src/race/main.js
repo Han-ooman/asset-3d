@@ -1,3 +1,4 @@
+import {movingWater} from '../systems/river.js'
 import {repaint,palette,names} from './colors.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -27,8 +28,9 @@ function prop(c,x,y,z,w,h,d,g=box,r=0){
  let o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.z=r;o.updateMatrix()
  batches.get(k).ms.push(o.matrix)
 }
-prop(0x429c9f,75,-.4,0,330,.55,34)
-for(let i=0;i<1200;i++)prop(i%2?0x66b9b3:0x389397,Math.random()*220-35,-.117,Math.random()*33-16.5,.23+Math.random()*2,.01,.058)
+const surface=new T.Mesh(new T.PlaneGeometry(330,34),new T.MeshLambertMaterial({color:0xffffff}))
+surface.rotation.x=-Math.PI/2;surface.position.set(75,-.125,0);scene.add(surface)
+const water=movingWater(surface.material)
 for(let s of [-1,1]){
  prop(0x8bb956,75,.03,s*43,310,.74,53)
  prop(0xe4c68d,75,.05,s*16.3,300,.42,1.3)
@@ -179,6 +181,8 @@ function frame(now){
  b.crew.forEach(m=>m.rotation.z=-angle)
  b.foam.forEach((m,i)=>{let f=(i%12+now*.009)%12;m.visible=b.v>.6;m.position.set(b.x-4-f*.55,-.06,b.o.position.z+(i<12?1:-1)*(.38+f*.14));m.scale.set(.9,.11,.19)})
  }
+ water.value=now*.001
+ boats.forEach((b,i)=>water.wake.value[i].set(b.x,b.o.position.z,0,Math.min(1,b.v/8)))
  renderer.render(scene,cam)
 }
 function paint(i,color){

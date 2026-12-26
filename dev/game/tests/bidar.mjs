@@ -1,3 +1,5 @@
+import {movingWater} from '../src/systems/river.js'
+globalThis.movingWater=movingWater
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import * as T from 'three'
