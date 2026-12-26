@@ -1,3 +1,4 @@
+import {duration,altitude} from './motion.js'
 import {angling} from './fishing.js'
 import {finish,joinery} from './finish.js'
 import {festival as setupFestival} from './festival.js'
@@ -325,18 +326,23 @@ function drive(a,b,elev){
   Y=bank(P,X)+(main?-3.6:3.6)
   v.obj.rotation.y=Math.atan2(bank(P,X+2)-bank(P,X-2),4)
  }
- pos(v.obj,X,Y,v.water?-.94+.085*Math.sin(time*3):riding?elev:.15)
+ pos(v.obj,X,Y,v.water?-.94+.048*Math.sin(time*2.8+X*.23)+.024*Math.cos(time*4+Y*.48):riding?elev:.15)
+ if(v.water){
+  const load=riding?Math.min(1,H(vx,vz)/v.speed):0
+  v.obj.rotation.x=.019*Math.sin(time*2.2+X*.26)
+  v.obj.rotation.z=.014*Math.sin(time*3.4+Y*.31)+.035*load
+ }
  pos(v.tag,X,Y,2.74);v.tag.visible=!riding
  }
 }
 
 function dist(a,b){return H(px-a,py-b)}
 function closest(){return docks.reduce((p,q)=>dist(p[0],p[1])<dist(q[0],q[1])?p:q)}
-let floorY=0,jumpY=0,vy=0,vx=0,vz=0,smoothYaw=reference-pi/4,followX=null,followY=0
+let floorY=0,jumpY=0,jumpTime=-1,vx=0,vz=0,smoothYaw=reference-pi/4,followX=null,followY=0
 const waters=[]
 const swim=schools(land,bank,north,south)
-function stopMotion(){floorY=jumpY=vy=vx=vz=0;followX=null;chat=null}
-function jump(){if(active&&!(room===2&&px< -10.5)&&ride==='jalan'&&jumpY===0&&vy===0)vy=6.7}
+function stopMotion(){jumpTime=-1;floorY=jumpY=vx=vz=0;followX=null;chat=null}
+function jump(){if(active&&!dusk.active&&!festival?.active&&!(room===2&&px< -10.5)&&ride==='jalan'&&jumpTime<0)jumpTime=0}
 $('jump').onclick=jump
 function onDeck(a,b){
  if(Math.abs(a+9)<1.86&&b>=-37.85&&b<=-30.5)return true
@@ -373,15 +379,21 @@ function navigate(a,b){
 }
 function updateMotion(dt,u,v){
  const oldX=px,oldY=py
- const len=H(u,v),speed=current()?.speed??(time<fast?8.7:6)
+ const len=H(u,v),speed=current()?.speed??(time<fast?3.6:2.65)
  const fac=len?speed/len:0
  let steps=Math.max(1,Math.ceil(dt*144)),h=dt/steps
  for(let j=0;j<steps;j++){
-  const k=ride==='jalan'?19:10
+  const k=aquatic()?(len?3.6:2.35):ride==='sepeda'?(len?7:5):jumpY>0?(len?3.1:.65):19
   vx=THREE.MathUtils.damp(vx,u*fac,k,h);vz=THREE.MathUtils.damp(vz,v*fac,k,h)
-  vy-=16*h;jumpY+=vy*h
-  if(jumpY<=0)jumpY=vy=0
+  if(jumpTime>=0){
+   jumpTime+=h
+   if(jumpTime>=duration)jumpTime=-1
+   jumpY=altitude(jumpTime)
+  }
+  const x0=px,y0=py
   navigate(px+vx*h,py+vz*h)
+  if(px===x0)vx=0
+  if(py===y0)vz=0
  }
  if(H(vx,vz)>.1){
   step+=dt*H(vx,vz)*1.95
@@ -391,7 +403,7 @@ function updateMotion(dt,u,v){
  }
  if(ride==="sepeda")pedals.advance(H(px-oldX,py-oldY))
  pedals.release()
- hero.animate?.(dt,ride==='jalan'?H(vx,vz):0,jumpY)
+ hero.animate?.(dt,ride==='jalan'&&dt?H(px-oldX,py-oldY)/dt:0,jumpTime)
 }
 function release(){vx=vz=0;keys={};finger=null;$('stick').hidden=true}
 const launch=performance.now()
@@ -582,7 +594,7 @@ function race(color,registration){
 }
 $('back').onclick=()=>{festival.stop();window.cancelBidar?.();window.cancelBidar=null;$('race').src='about:blank';$('race').hidden=$('back').hidden=true;resume()}
 $('stop').onclick=pause;$('atlas').onclick=atlas;$('challenge').onclick=registerRace;$('home').onclick=()=>enter(0)
-function interact(){if(festival?.active)return;if(dusk.active){dusk.end();return}if(active){if(jumpY>0)return;context();let old=ride;action();if(old!=ride){vx=vz=0;closeChat()}if(active)context()}}
+function interact(){if(festival?.active)return;if(dusk.active){dusk.end();return}if(active){if(jumpTime>=0)return;context();let old=ride;action();if(old!=ride){vx=vz=0;closeChat()}if(active)context()}}
 $('act').onclick=interact
 $('turn').onclick=()=>yaw+=pi/2
 function scale(f){zoom=clamp(zoom*f,.52,1.9)}
@@ -642,7 +654,7 @@ function loop(t){let dt=Math.min(.083,(t-last)/1000);last=t
 function decode(id){let s=atob($('data'+id).textContent),arr=new Uint8Array(s.length);for(let i=0;i<s.length;i++)arr[i]=s.charCodeAt(i);return arr}
 function stateForPeer(){
  const water=ride==='sampan'?1:ride==='perahu motor'?2:0
- return {reel:fish.reel,fishing:fish.seat,username:account.username(),room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
+ return {jump:jumpTime,reel:fish.reel,fishing:fish.seat,username:account.username(),room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
 }
 async function load(){
  let loader=new GLTFLoader()

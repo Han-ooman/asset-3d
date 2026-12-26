@@ -1,3 +1,5 @@
+import {rig} from '../src/world/motion.js'
+globalThis.rig=rig
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'

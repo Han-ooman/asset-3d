@@ -10,38 +10,7 @@ async function digest(pin,salt){
  const bytes=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:600000,hash:'SHA-256'},base,256)
  return Array.from(new Uint8Array(bytes)).join('-')
 }
-function rig(obj,model){
- const mixer=new T.AnimationMixer(obj)
- const [idle,walk]=['Idle','Walk'].map(n=>mixer.clipAction(T.AnimationClip.findByName(model.animations,n)).play())
- const bones={}
- for(const n of ['Hips','Chest','Head','ForearmL','ForearmR','UpperArmL','UpperArmR','ShinL','ShinR'])bones[n]=obj.getObjectByName(n)
- let blend=0,t=0,air=0
- const rest=new Map()
- return (dt,speed=0,jump=0)=>{
-  for(const [b,q] of rest)b.quaternion.copy(q)
-  t+=dt
-  blend=T.MathUtils.damp(blend,Math.min(1,speed/3),9,dt)
-  air=T.MathUtils.damp(air,Math.min(1,jump*3),14,dt)
-  walk.weight=blend*(1-air*.8);idle.weight=1-walk.weight
-  walk.timeScale=.77+Math.min(speed,8)*.124
-  mixer.update(dt)
-  const phase=walk.time*Math.PI*2,a=Math.sin(phase)*blend,breath=Math.sin(t*2.15),still=1-blend
-  function pose(n,x,y,z){
-   const b=bones[n];if(!b)return
-   if(!rest.has(b))rest.set(b,b.quaternion.clone());else rest.get(b).copy(b.quaternion)
-   b.rotateX(x);b.rotateY(y);b.rotateZ(z)
-  }
-  pose('Hips',0,.058*a,.037*a+.021*Math.sin(t*1.4)*still)
-  pose('Chest',.028*breath-.083*blend,-.143*a+.04*Math.sin(t*1.5)*still,-.039*a)
-  pose('Head',.026*Math.sin(t*1.83),.062*a+.11*Math.sin(t*1.17)*still,.022*Math.cos(t*1.71))
-  for(const side of [1,-1]){
-   const k=side===1?'L':'R'
-   pose('UpperArm'+k,.034*Math.sin(t*1.8+side),0,side*(.032*breath+.39*air))
-   pose('Forearm'+k,.096+.13*blend+.12*side*a+.033*breath+.28*air,0,0)
-   pose('Shin'+k,-air*(side===1?.44:.72),0,0)
-  }
- }
-}
+import {rig} from "./motion.js"
 export function profiles(models,hero,open,resume,settings,progress){
  const sessionKey='sambas.session.1'
  let accounts=[],user,selected=0

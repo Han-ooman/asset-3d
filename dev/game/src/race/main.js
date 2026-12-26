@@ -196,7 +196,7 @@ function frame(now){
  time+=dt
  boats.forEach((b,i)=>{
  if(b.finish){b.v=0;b.age=1;return};if(i&&time>=b.next){stroke(b);b.next=time+(i===1?.39:.48)+.037*Math.sin(time*2+i)}
- b.age+=dt;b.v*=Math.exp(-dt);b.x+=b.v*dt
+ b.age+=dt;b.x+=b.v*(-Math.expm1(-dt));b.v*=Math.exp(-dt)
  if(!b.finish&&b.x>=150)b.finish=time-(b.x-150)/b.v
  })
  let rank=1+boats.slice(1).filter(b=>p.finish?b.finish&&b.finish<p.finish:b.x>p.x).length
@@ -221,10 +221,9 @@ function frame(now){
  b.o.position.x=b.x;b.o.position.y=.035*Math.sin(now*.003+b.o.position.z)
  let angle=Math.sin(Math.min(1,b.age/.31)*Math.PI*2)*.43
  b.crew.forEach(m=>m.rotation.z=-angle)
- b.foam.forEach((m,i)=>{let f=(i%12+now*.009)%12;m.visible=b.v>.6;m.position.set(b.x-4-f*.55,-.06,b.o.position.z+(i<12?1:-1)*(.38+f*.14));m.scale.set(.9,.11,.19)})
  }
  cheer(now*.001);water.value=now*.001
- boats.forEach((b,i)=>water.wake.value[i].set(b.x,b.o.position.z,0,Math.min(1,b.v/8)))
+ boats.forEach((b,i)=>water.wake.value[i].set(b.x,b.o.position.z,0,b.o.visible?Math.min(1,b.v/8):0))
  renderer.render(scene,cam)
 }
 function paint(i,color){
@@ -236,16 +235,14 @@ new GLTFLoader().load('./bidar.glb',({scene:model})=>{
  for(let i=0;i<(ticket.online?5:3);i++){
  if(i>=3){const tag=$('lane2').cloneNode(false);tag.id='lane'+i;$('lane2').after(tag)}
  $('lane'+i).textContent=labels[i]||''
- let o=model.clone(),crew=[],foam=[]
+ let o=model.clone(),crew=[]
  o.position.z=[0,-5.9,5.9,-11.8,11.8][i]
  
  o.traverse(m=>{
  if(!m.isMesh)return
  if(m.name.startsWith('Atlet'))crew.push(m)
  })
- const mat=new T.MeshBasicMaterial({color:0xc6f5e4})
- for(let j=0;j<24;j++){let m=new T.Mesh(dot,mat);scene.add(m);foam.push(m)}
- scene.add(o);boats.push({o,crew,foam,x:0,v:0,age:1})
+ scene.add(o);boats.push({o,crew,x:0,v:0,age:1})
  }
  const order=[ticket.color,...palette.map((_,i)=>i).filter(i=>i!==ticket.color)]
  boats.forEach((b,i)=>{paint(i,order[i]);b.o.visible=!ticket.online})

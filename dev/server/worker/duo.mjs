@@ -59,7 +59,7 @@ export async function duo(req,db){
   if(k!==side&&valid(s?.id))signals[k]={id:s.id,to:valid(s.to)?s.to:undefined,sdp:typeof s.sdp==='string'&&s.sdp.length<12000?s.sdp:undefined}
  }
  const fishing=!room&&!pos.cycling&&!pos.water&&[-32,-30,-28,-26,-24].includes(pos.fishing)&&Math.hypot(x-pos.fishing,z-34.18)<2.5?pos.fishing:null
- const clean=JSON.stringify({reel:!!fishing&&pos.reel===true,fishing,signals,x,y,z,rot,room,look,gender:pos.gender===1?1:0,water:[1,2].includes(pos.water)?pos.water:0,cycling:!!pos.cycling})
+ const clean=JSON.stringify({jump:Number.isFinite(pos.jump)&&pos.jump>=0&&pos.jump<.76?pos.jump:-1,reel:!!fishing&&pos.reel===true,fishing,signals,x,y,z,rot,room,look,gender:pos.gender===1?1:0,water:[1,2].includes(pos.water)?pos.water:0,cycling:!!pos.cycling})
  const others=slots.filter(k=>k!==side)
  const cols=others.map(k=>'p'+k+',t'+k).join(',')
  const busy=others.map(k=>`(t${k}>? AND json_extract(p${k},'$.fishing')=?)`).join(' OR ')

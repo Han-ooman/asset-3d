@@ -1,3 +1,4 @@
+import {rig as animateRig,altitude} from './motion.js'
 import {sit} from './fishing.js'
 import {style} from './clothes.js'
 import {duo} from './duo.js'
@@ -17,7 +18,7 @@ export function closestPlayers(peers,here,now){
 }
 // Use only distinct server samples. Smooth remote motion without delaying local input.
 export function track(p,old,now){
- const next={...p,at:now}
+ const next={...p,at:now,ground:p.y-altitude(p.jump??-1)}
  if(!p.id.startsWith('duo')||!Number.isFinite(p.sample)||!old||old.room!==p.room||old.water!==p.water||old.cycling!==p.cycling)return next
  const gap=p.sample-old.sample
  if(gap<=0)return old
@@ -99,12 +100,11 @@ export function nearby(scene,models,open,resume,tip,getPosition,craft=[],onSeats
    }
    const i=p.gender===1?1:0
    if(!s.avatars[i]){
-    const obj=clone(models[i].scene),mixer=new T.AnimationMixer(obj)
-    const [idle,walk]=['Idle','Walk'].map(n=>mixer.clipAction(T.AnimationClip.findByName(models[i].animations,n)).play())
-    s.avatars[i]={obj,mixer,idle,walk}
+    const obj=clone(models[i].scene)
+    s.avatars[i]={obj,animate:animateRig(obj,models[i])}
    }
    rig.release()
-   const {obj,mixer,idle,walk}=s.avatars[i]
+   const {obj,animate}=s.avatars[i]
    const clothes=Array.isArray(p.look)?p.look.slice(0,4):[0,0,0,0]
    const signature=clothes.join(',')
    if(s.avatars[i].signature!==signature){style(obj,clothes);s.avatars[i].signature=signature}
@@ -121,7 +121,9 @@ export function nearby(scene,models,open,resume,tip,getPosition,craft=[],onSeats
     s.fleet.position.copy(base);s.fleet.rotation.y=body.rotation.y
     tag.position.copy(base);tag.position.y+=3.4;tag.scale.setScalar(span*13/innerWidth);continue
    }
-   walk.weight=p.cycling?0:Math.min(1,dist/Math.max(.001,dt*2));idle.weight=1-walk.weight;mixer.update(dt)
+   const jump=p.jump>=0?p.jump+(now-p.at)/1000:-1
+   if(jump>=0){base.y=p.ground;body.position.y=p.ground+altitude(jump)}
+   animate(dt,p.cycling||p.fishing?0:dist/Math.max(.001,dt),jump)
    if(p.cycling){bike.position.copy(base);bike.rotation.y=body.rotation.y-Math.PI/2;rig.advance(dist);rig.pose(body)}
    if(p.fishing)sit(body,p.fishing,p.reel)
    tag.position.copy(body.position);tag.position.y+=2.42
