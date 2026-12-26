@@ -632,7 +632,7 @@ function loop(t){let dt=Math.min(.083,(t-last)/1000);last=t
 function decode(id){let s=atob($('data'+id).textContent),arr=new Uint8Array(s.length);for(let i=0;i<s.length;i++)arr[i]=s.charCodeAt(i);return arr}
 function stateForPeer(){
  const water=ride==='sampan'?1:ride==='perahu motor'?2:0
- return {room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
+ return {username:account.username(),room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
 }
 async function load(){
  let loader=new GLTFLoader()

@@ -22,7 +22,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
   const status=$('duoStatus');if(status)status.textContent=msg
  }
  function position(){
-  const p=getPosition()
+  const {username,...p}=getPosition()
   return {...p,x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3),rot:+p.rot.toFixed(3)}
  }
  function close(){
@@ -72,7 +72,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
    const result=await request({op,code})
    if(!result.token)throw Error()
    if(!target.isConnected){request({...result,op:'leave'}).catch(()=>{});return}
-    chat?.destroy();chat=talk(result.side);begin();latency=0;session=result;update('1/2 · '+result.code);panel();sync(result)
+    chat?.destroy();chat=talk(result.side,payload=>request({...result,...payload,op:'public'}),()=>getPosition().username);begin();latency=0;session=result;update('1/2 · '+result.code);panel();sync(result)
   }catch(e){target.textContent=e.status?e.message:'Server belum terjangkau. Coba lagi lewat situs live atau aplikasi.'}
   finally{pending=false}
  }

@@ -25,6 +25,22 @@ export async function duo(req,db){
  }
  if(!['a','b'].includes(side)||typeof token!=='string'||token.length!==36)return error('Sesi tidak sesuai',403)
  if(op==='race')return race(db,data,now)
+ if(op==='public'){
+  const active=await db.prepare('SELECT 1 FROM duo WHERE code=? AND '+side+'=? AND expiry>? AND t'+side+'>?').bind(code,token,now,now-30000).first()
+  if(!active)return error('Ruang tidak aktif.',410)
+  // A non-secret session identifier for rate limiting. Never return room data.
+  const author=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).join('-')
+  if(data.body!==undefined){
+   const body=typeof data.body==='string'?data.body.replace(/[\p{Cc}\p{Cf}]/gu,' ').trim():''
+   if(!body||body.length>240||body.toUpperCase().includes(code))return error('Periksa pesan. Jangan bagikan kode ruang.')
+   const name=String(data.name||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,20)||'Pemain'
+   const sent=await db.prepare('INSERT INTO messages(author,name,body,at) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM messages WHERE author=? AND at>?) RETURNING id').bind(author,name,body,now,author,now-1500).first()
+   if(!sent)return error('Tunggu sebentar sebelum kirim lagi.',429)
+   await db.prepare('DELETE FROM messages WHERE at<? OR id<=?').bind(now-600000,sent.id-100).run()
+  }
+  const rows=await db.prepare('SELECT id,name,body,at,author=? AS mine FROM messages WHERE at>? AND id>? ORDER BY id DESC LIMIT 50').bind(author,now-600000,Number.isSafeInteger(data.after)?data.after:0).all()
+  return reply({now,messages:rows.results.reverse()})
+ }
  if(op==='leave'){
   await db.prepare(side==='a'?'DELETE FROM duo WHERE code=? AND a=?':'UPDATE duo SET b=NULL,pb=NULL,tb=0 WHERE code=? AND b=?').bind(code,token).run()
   return reply({ok:true})
