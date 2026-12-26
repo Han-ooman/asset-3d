@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Bejanjang Lok!">
+<title>Bejanjang Lok!</title>
+<defs>
+<linearGradient id="emas" x2="0" y2="1"><stop stop-color="#fff185"/><stop offset=".48" stop-color="#ffcc38"/><stop offset="1" stop-color="#ff9021"/></linearGradient>
+<linearGradient id="gading" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ffe5a0"/></linearGradient>
+<g id="sayap" stroke="#063638" stroke-width="11" stroke-linejoin="round">
+<path fill="#14ac86" d="M405 265Q312 120 155 163L234 187 221 205 287 211 281 229Z"/>
+<path fill="#6aca65" d="M413 258Q387 109 252 83L282 129 295 118 324 170 338 160Z"/>
+<path fill="#21be9c" d="M393 256Q301 186 137 232L205 274Z"/>
+</g>
+<path id="kilau" d="M0 -36Q6 -5 30 0Q6 5 0 36Q-6 5 -30 0Q-6 -5 0 -36" fill="#ffcf37" stroke="#063638" stroke-width="8"/>
+</defs>
+<g inkscape:groupmode="layer" inkscape:label="01 Daun" id="daun"><use xlink:href="#sayap"/><use xlink:href="#sayap" transform="translate(1200) scale(-1 1)"/></g>
+<g inkscape:groupmode="layer" inkscape:label="02 Keraton" id="keraton" stroke="#063638" stroke-linejoin="round">
+<path fill="#ffbd25" stroke-width="16" d="M385 210H815V320H385Z"/>
+<path stroke-width="27" d="M428 228v59m47-59v59m250-59v59m47-59v59"/>
+<path fill="#853923" stroke-width="16" d="M327 212Q438 152 461 107L439 77Q600 100 761 77L739 107Q762 152 873 212Z"/>
+<path stroke="#ffb436" fill="none" stroke-width="9" d="M457 91Q600 112 743 91M354 202H846M461 108L420 201M739 108L780 201"/>
+<path fill="url(#emas)" stroke-width="13" d="M475 260L600 163L725 260V290H475Z"/>
+<path fill="#063638" stroke="none" d="M560 295V245L600 214L640 245V295Z"/>
+<path fill="#ffd64b" stroke-width="8" d="M600 170L552 141L562 116L584 142L600 101L616 142L638 116L648 141Z"/>
+<use xlink:href="#kilau" transform="translate(600 49)"/>
+</g>
+<g inkscape:groupmode="layer" inkscape:label="03 Sungai" id="sungai">
+<path fill="#063638" d="M105 462L240 474L248 418L997 346L990 451L1090 451L965 555L1042 540Q963 643 855 648Q770 777 512 760Q304 740 148 564L247 582Z"/>
+<path fill="#25c9c6" d="M163 500Q390 591 623 492L937 503Q836 598 674 608L976 568Q856 668 559 682Q320 681 205 591L400 623Q244 570 163 500"/>
+<path fill="#fff5cb" d="M262 570Q407 628 585 575Q397 650 262 570M768 626L917 595Q867 624 768 626"/>
+</g>
+<g inkscape:groupmode="layer" inkscape:label="04 Judul" id="judul" font-family="Open Sans" font-weight="800" text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill" transform="rotate(-5 600 400) skewX(-8)">
+<g id="baris1" transform="translate(655 417) scale(.93 1.13)" font-size="188">
+<text y="15" stroke="#063638" stroke-width="46" fill="#087467">Bejanjang</text>
+<text stroke="#063638" stroke-width="32" fill="url(#gading)">Bejanjang</text>
+</g>
+<g id="baris2" transform="translate(690 654)" font-size="235">
+<text y="15" stroke="#063638" stroke-width="48" fill="#a64519">Lok!</text>
+<text stroke="#063638" stroke-width="32" fill="url(#emas)">Lok!</text>
+</g></g>
+<g inkscape:groupmode="layer" inkscape:label="05 Aksen" id="aksen"><use xlink:href="#kilau" transform="translate(108 240) scale(.82)"/><use xlink:href="#kilau" transform="translate(1095 168)"/><use xlink:href="#kilau" transform="translate(290 565) scale(.8)"/>
+<path fill="#f8b331" d="M357 674Q634 733 863 628Q696 784 436 724Z"/><path fill="#fff4ae" d="M399 695Q620 734 789 670Q615 750 399 695"/></g>
+</svg>
