@@ -5,9 +5,9 @@ const error=(msg,status=400)=>reply({error:msg},status)
 const lifetime=15*60*1000
 export async function duo(req,db){
  if(req.method!=='POST')return error('Gunakan POST',405)
- if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>1024)return error('Format tidak sesuai')
+ if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>16384)return error('Format tidak sesuai')
  let data
- try{const raw=await req.text();if(raw.length>1024)return error('Data terlalu besar');data=JSON.parse(raw)}catch{return error('Data tidak sesuai')}
+ try{const raw=await req.text();if(raw.length>16384)return error('Data terlalu besar');data=JSON.parse(raw)}catch{return error('Data tidak sesuai')}
  const {op,code,token,side,pos}=data||{},now=Date.now()
  if(!db)return error('Server belum siap',503)
  if(op==='create'){
@@ -32,7 +32,9 @@ export async function duo(req,db){
  if(op!=='sync'||!pos||![pos.x,pos.y,pos.z,pos.rot].every(n=>Number.isFinite(n)&&Math.abs(n)<500)||(!Number.isInteger(pos.room)||pos.room<0||pos.room>999))return error('Posisi tidak valid')
  const {x,y,z,rot,room}=pos
  const look=[0,1,2,3].map(i=>Number.isInteger(pos.look?.[i])&&pos.look[i]>=0&&pos.look[i]<=(i===2?1:3)?pos.look[i]:0)
- const clean=JSON.stringify({x,y,z,rot,room,look,gender:pos.gender===1?1:0,water:[1,2].includes(pos.water)?pos.water:0,cycling:!!pos.cycling})
+ const s=data.signal,valid=id=>typeof id==="string"&&/^[a-f0-9-]{36}$/.test(id)
+ const signal=valid(s?.id)?{id:s.id,to:valid(s.to)?s.to:undefined,sdp:typeof s.sdp==="string"&&s.sdp.length<12000?s.sdp:undefined}:undefined
+ const clean=JSON.stringify({signal,x,y,z,rot,room,look,gender:pos.gender===1?1:0,water:[1,2].includes(pos.water)?pos.water:0,cycling:!!pos.cycling})
  const other=side==='a'?'b':'a'
  const row=await db.prepare('UPDATE duo SET p'+side+'=?,t'+side+'=?,expiry=? WHERE code=? AND '+side+'=? AND expiry>? RETURNING p'+other+' AS state,t'+other+' AS seen,race').bind(clean,now,now+lifetime,code,token,now).first()
  if(!row)return error('Ruang sudah ditutup. Buat atau masuk ruang lagi.',410)

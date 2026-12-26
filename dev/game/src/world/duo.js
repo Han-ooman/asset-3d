@@ -1,3 +1,4 @@
+import {talk} from './talk.js'
 export async function request(payload,deadline=6000){
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),deadline)
  try{
@@ -9,6 +10,7 @@ export async function request(payload,deadline=6000){
 }
 export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
  const $=id=>document.getElementById(id)
+ let chat
  let session=null,timer=null,peer=null,latency=0,pending=false,info=''
  function update(msg){
   info=msg
@@ -24,6 +26,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
   return {...p,x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3),rot:+p.rot.toFixed(3)}
  }
  function close(){
+  chat?.destroy();chat=null
   const prev=session;session=null;peer=null;clearTimeout(timer);remove();end();update('')
   if(prev)request({...prev,op:'leave'}).catch(()=>{})
  }
@@ -32,7 +35,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
   const start=performance.now(),pos=position()
   let delay=500
   try{
-   const reply=await request({...s,op:'sync',pos},Math.min(6000,Math.max(2000,latency*5)))
+   const reply=await request({...s,op:'sync',pos,signal:chat?.signal()},Math.min(6000,Math.max(2000,latency*5)))
    if(s!==session)return
    const rtt=performance.now()-start
    s.jitter=.8*(s.jitter||0)+.2*Math.abs(rtt-(latency||rtt))
@@ -41,6 +44,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
    if(reply.waiting&&!s.notified)tip('Teman menunggu di Bidar. Daftar di halaman keraton!')
    s.notified=reply.waiting
    if(reply.peer){
+    chat?.receive(reply.peer.signal)
     if(!peer)tip('Teman sudah terhubung. Bergerak beberapa langkah untuk saling melihat.')
     peer=reply.peer
     receive({...peer,id:'duo',sample:reply.sample,lag:latency,jitter:s.jitter})
@@ -49,11 +53,12 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
     update(reply.waiting?'Bidar · Menunggu kamu':'2/2 · '+where+' · '+latency+' ms')
     delay=Math.min(700,Math.max(225,latency+35+s.jitter))
    }else{
+    chat?.receive(null)
     peer=null;remove();update('1/2 · '+s.code);delay=1400
    }
   }catch(e){
    if(s!==session)return
-   if(e.status===410){peer=null;remove();session=null;end();update('Ruang ditutup');return}
+   chat?.reset();if(e.status===410){chat?.destroy();chat=null;peer=null;remove();session=null;end();update('Ruang ditutup');return}
    update('Menyambung ulang…');s.failures=(s.failures||0)+1;delay=performance.now()-start+Math.min(2200,220*2**Math.min(4,s.failures-1))
   }
   timer=setTimeout(()=>sync(s),Math.max(35,delay-(performance.now()-start)))
@@ -67,7 +72,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
    const result=await request({op,code})
    if(!result.token)throw Error()
    if(!target.isConnected){request({...result,op:'leave'}).catch(()=>{});return}
-   begin();latency=0;session=result;update('1/2 · '+result.code);panel();sync(result)
+    chat?.destroy();chat=talk(result.side);begin();latency=0;session=result;update('1/2 · '+result.code);panel();sync(result)
   }catch(e){target.textContent=e.status?e.message:'Server belum terjangkau. Coba lagi lewat situs live atau aplikasi.'}
   finally{pending=false}
  }
