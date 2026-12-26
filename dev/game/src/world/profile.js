@@ -1,3 +1,4 @@
+import {inventory} from './inventory.js'
 import {style} from './clothes.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -141,7 +142,7 @@ export function profiles(models,hero,open,resume,settings,progress){
  $('ember').onclick=()=>{
   const e=user.ember||{count:0,grams:0,best:0,last:0}
   open('Ember','', 'Kembali ke profil',profile)
-  body('<div style="padding:20px;background:#0c4944;color:#fff;border-radius:18px"><strong style="font-size:26px;color:#ffda76">'+e.count+' ikan</strong><p>Total berat · '+(e.grams/1000).toLocaleString('id-ID')+' kg</p><p>Terbesar · '+e.best+' g</p><p>Terakhir · '+e.last+' g</p></div><p>Memancing di kursi dekat bangku Senja. Hasil tersimpan di profil pada perangkat ini.</p>')
+  body('<div id=bag></div>');inventory($('bag'),e,progress.get())
  }
  $('style').onclick=wardrobe
  $('logout').onclick=()=>{localStorage.removeItem(sessionKey);location.reload()}
@@ -177,7 +178,7 @@ export function profiles(models,hero,open,resume,settings,progress){
  }
  function addFish(grams){
   const prev=user.ember,e=prev||{count:0,grams:0,best:0}
-  user.ember={count:e.count+1,grams:e.grams+grams,best:Math.max(e.best,grams),last:grams}
+  user.ember={count:e.count+1,grams:e.grams+grams,best:Math.max(e.best,grams),last:grams,weights:[grams,...(e.weights||[])]}
   try{store();return true}catch{user.ember=prev;return false}
  }
  return {addFish,look:()=>user?.look||[0,0,0,0],preview,start,restore,home:()=>user?.home,move:id=>{user.home=id;store()},gender:()=>user?.gender,username:()=>user?.name,profile,rename,save(){user.stamps=progress.get();store()}}

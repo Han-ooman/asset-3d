@@ -56,5 +56,5 @@ const src=fs.readFileSync('src/world/profile.js','utf8')
 const user={}
 const save=new Function('user','store',src.slice(src.indexOf(' function addFish'),src.indexOf(' return {addFish'))+';return addFish')(user,()=>{})
 save(540);save(310)
-assert.deepEqual(user.ember,{grams:850,count:2,last:310,best:540})
+assert.deepEqual(user.ember,{grams:850,count:2,last:310,best:540,weights:[310,540]})
 console.log('84 fish, moving schools, shader injection and Ember totals OK')
