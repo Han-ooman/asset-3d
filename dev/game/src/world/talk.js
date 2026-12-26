@@ -35,9 +35,10 @@ export function talk(side,exchange,username){
  <small id="error" role="status"></small>
  <small id="status" role="status"></small>
  <small id="note" role="status"></small></section>`
- const q=s=>root.querySelector(s),panel=q('section'),mic=q('#mic'),audio=new Audio()
- audio.autoplay=true
- let signal,remote,pc,channel,sender,track,pending=0,timeout
+ const q=s=>root.querySelector(s),panel=q('section'),mic=q('#mic')
+
+ let track,pending=0,muted=false
+ const links=new Map()
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path class="slash" d="M3 3l18 18" stroke="#ffcf70" stroke-width="2.5"/></svg>'
  mic.innerHTML=icon
  function label(){
@@ -72,27 +73,24 @@ export function talk(side,exchange,username){
  label()
  host.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')q('input').blur()}
  let consent=false,blocked=false
- function ready(){
-  mic.disabled=true
-  signal=!disposed&&window.RTCPeerConnection?{id:crypto.randomUUID()}:null
-  q('#status').textContent=signal?'Voice · Menunggu pemain':'Voice tidak tersedia'
+ function status(){
+  const count=[...links.values()].filter(l=>l.open()).length
+  mic.disabled=!count
+  q('#status').textContent=!window.RTCPeerConnection?'Voice tidak tersedia':count?'Voice · '+(count+1)+' pemain':links.size?'Voice · Menghubungkan…':'Voice · Menunggu pemain'
+  if(!count)mute()
  }
  function mute(){
   pending++
   track?.stop();track=null
-  sender?.replaceTrack(null).catch(()=>{})
+  for(const l of links.values())l.send(null).catch(()=>{})
   label()
  }
  function reset(){
-  clearTimeout(timeout);mute()
-  const old=pc
-  signal=remote=pc=sender=channel=null
-  old?.close();audio.srcObject=null
-  q('#note').textContent=''
-  blocked=false
-  ready()
+  mute()
+  for(const l of links.values())l.close()
+  links.clear();blocked=false;q('#note').textContent=''
+  status()
  }
- function fail(){reset();q('#status').textContent='Voice · Menghubungkan ulang…'}
  function line(who,msg,at){
   const log=q('#log'),row=document.createElement('div')
   row.dataset.at=at;row.textContent=who+' · '+msg
@@ -132,13 +130,53 @@ export function talk(side,exchange,username){
   await refresh(msg)
   q('#send').disabled=false
  }
+ const sound=q('#sound')
+ sound.onclick=()=>{
+  muted=blocked?false:!muted
+  if(blocked)q('#note').textContent=''
+  blocked=false
+  sound.classList.toggle('muted',muted)
+  sound.title=muted?'Dengarkan teman':'Bisukan teman'
+  sound.setAttribute('aria-label',sound.title)
+  for(const l of links.values())l.listen()
+ }
+ mic.onclick=async()=>{
+  if(track){mute();q('#note').textContent='';return}
+  if(mic.disabled)return
+  if(!consent&&!confirm('Aktifkan open mic? Suara di sekitarmu akan terdengar oleh teman satu ruang hingga mic dimatikan, tab disembunyikan, atau koneksi berakhir.'))return
+  consent=true
+  const id=++pending
+  q('#note').textContent='Menunggu izin mikrofon…'
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
+   const t=stream.getAudioTracks()[0]
+   if(id!==pending||document.hidden||mic.disabled){t.stop();return}
+   track=t;t.onended=()=>{if(track===t)mute()};label()
+   await Promise.all([...links.values()].map(l=>l.send(t)))
+   if(id===pending)q('#note').textContent=''
+  }catch{if(id===pending){mute();q('#note').textContent='Mic tidak tersedia. Periksa izin mikrofon di browser.'}}
+ }
+ status()
+ function link(key){
+ let signal={id:crypto.randomUUID()},remote,pc,channel,sender,timeout
+ const audio=new Audio()
+ audio.autoplay=true;audio.muted=muted
+ function close(){
+  clearTimeout(timeout)
+  const old=pc
+  pc=channel=sender=signal=null
+  old?.close();audio.srcObject=null
+ }
+ function fail(){
+  if(!signal)return
+  close();links.delete(key);status()
+ }
  function bind(c){
   channel=c
   c.onopen=()=>{
    if(channel!==c)return
    clearTimeout(timeout)
-   q('#status').textContent='Voice · 2 pemain'
-   mic.disabled=false
+   status();if(track)sender.replaceTrack(track).catch(fail)
   }
   c.onclose=()=>{if(channel===c)fail()}
  }
@@ -151,37 +189,10 @@ export function talk(side,exchange,username){
    }
   })
  }
- const sound=q('#sound')
- sound.onclick=()=>{
-  audio.muted=blocked?false:!audio.muted
-  if(blocked)q('#note').textContent=''
-  blocked=false
-  sound.classList.toggle('muted',audio.muted)
-  sound.title=audio.muted?'Dengarkan teman':'Bisukan teman'
-  sound.setAttribute('aria-label',sound.title)
-  if(audio.srcObject&&!audio.muted)play()
- }
- mic.onclick=async()=>{
-  if(track){mute();q('#note').textContent='';return}
-  if(channel?.readyState!=='open')return
-  if(!consent&&!confirm('Aktifkan open mic? Suara di sekitarmu akan terdengar oleh teman satu ruang hingga mic dimatikan, tab disembunyikan, atau koneksi berakhir.'))return
-  consent=true
-  const id=++pending
-  q('#note').textContent='Menunggu izin mikrofon…'
-  try{
-   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
-   const t=stream.getAudioTracks()[0]
-   if(id!==pending||document.hidden||channel?.readyState!=='open'){t.stop();return}
-   track=t;t.onended=()=>{if(track===t)mute()};label()
-   await sender.replaceTrack(t)
-   if(id===pending)q('#note').textContent=''
-  }catch{if(id===pending){mute();q('#note').textContent='Mic tidak tersedia. Periksa izin mikrofon di browser.'}}
- }
- ready()
  async function receive(s){
   if(!signal)return
-  if(!s){if(remote)reset();return}
-  if(remote&&remote!==s.id){reset();return}
+  if(!s)return
+  if(remote&&remote!==s.id){fail();return}
   if(s.to&&s.to!==signal.id)return
   try{
    if(!remote){
@@ -192,7 +203,7 @@ export function talk(side,exchange,username){
     conn.onconnectionstatechange=()=>{if(pc===conn&&['failed','disconnected'].includes(conn.connectionState))fail()}
     conn.ontrack=e=>{if(pc===conn){audio.srcObject=new MediaStream([e.track]);play()}}
     conn.onicecandidate=e=>{if(!e.candidate&&pc===conn)signal.sdp=conn.localDescription.sdp}
-    if(side==='a'){
+    if(side<key){
      sender=conn.addTransceiver('audio',{direction:'sendrecv'}).sender
      bind(conn.createDataChannel('voice'))
      await conn.setLocalDescription(await conn.createOffer())
@@ -200,9 +211,9 @@ export function talk(side,exchange,username){
    }
    if(s.sdp&&s.to===signal.id&&!pc.remoteDescription){
     const conn=pc
-    await conn.setRemoteDescription({type:side==='a'?'answer':'offer',sdp:s.sdp})
+    await conn.setRemoteDescription({type:side<key?'answer':'offer',sdp:s.sdp})
     if(pc!==conn)return
-    if(side==='b'){
+    if(side>key){
      const trans=conn.getTransceivers()[0]
      trans.direction='sendrecv';sender=trans.sender
      await conn.setLocalDescription(await conn.createAnswer())
@@ -210,9 +221,23 @@ export function talk(side,exchange,username){
    }
   }catch{if(signal?.to===s.id)fail()}
  }
+ return {receive,close,open:()=>channel?.readyState==='open',
+  send:async t=>{if(channel?.readyState==='open')await sender.replaceTrack(t)},
+  listen(){audio.muted=muted;if(audio.srcObject&&!muted)play()},
+  signal:()=>channel?.readyState==='open'?{id:signal.id,to:remote}:signal}
+ }
+ function receive(list){
+  if(disposed||!window.RTCPeerConnection)return
+  for(const [key,l] of links)if(!list.some(p=>p.side===key)){l.close();links.delete(key)}
+  for(const p of list){
+   if(!links.has(p.side))links.set(p.side,link(p.side))
+   links.get(p.side).receive(p.signal)
+  }
+  status()
+ }
  function background(){if(document.hidden){mute();q('#note').textContent=''}}
  document.addEventListener('visibilitychange',background)
  window.addEventListener('pagehide',reset)
- return {receive,signal:()=>signal&&(channel?.readyState==='open'?{id:signal.id,to:remote}:signal),reset,
+ return {receive,signals:()=>Object.fromEntries([...links].map(([key,l])=>[key,l.signal()])),reset,
  destroy(){disposed=true;clearInterval(poll);observer.disconnect();window.removeEventListener("resize",layout);reset();host.remove();document.removeEventListener('visibilitychange',background);window.removeEventListener('pagehide',reset)}}
 }

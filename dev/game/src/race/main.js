@@ -53,7 +53,7 @@ const touch=MOBILE||globalThis.navigator?.maxTouchPoints>0?'Ketuk layar':'Tekan 
 function menu(mode,title,desc,btn){
  if(mode==='end'&&ticket.online&&window.parent.startBidar)window.parent.startBidar()
  if(mode==='end'&&boats.some(b=>b.finish)){
-  const ix=remote?.winner?[side,side==='a'?'b':'a','c'].indexOf(remote.winner):boats.reduce((k,b,i)=>(b.finish||Infinity)<(boats[k].finish||Infinity)?i:k,0)
+  const ix=remote?.winner?[side,...[...'abcde'].filter(k=>k!==side)].indexOf(remote.winner):boats.reduce((k,b,i)=>(b.finish||Infinity)<(boats[k].finish||Infinity)?i:k,0)
   state='end';window.parent.champion('Tim '+labels[ix],boats[ix].color);return
  }
  $('go').hidden=false
@@ -92,13 +92,13 @@ async function poll(){
   else if(rtt<=bestRTT+90)offset+=Math.max(-20,Math.min(20,(estimate-offset)*.2))
   side=reply.side;remote=reply.race
   if(state==='wait')$('title').textContent='Daftar tunggu Bidar'
-  const keys=[side,side==='a'?'b':'a','c']
+  const keys=[side,...[...'abcde'].filter(k=>k!==side)]
   keys.forEach((k,i)=>{
    const row=remote.players[k]
    boats[i].o.visible=!!row
    if(!row)return
    paint(i,row.color??i)
-   const number=k==='c'?'03':k===remote.first?'02':'01'
+   const number='0'+('abcde'.indexOf(k)+1)
    labels[i]=number+'  ·  '+row.name+(row.bot?' (Bot)':'')
    $('lane'+i).textContent=labels[i]
    const b=boats[i]
@@ -122,7 +122,7 @@ async function poll(){
  if(!closed)setTimeout(poll,remote?(started?Math.max(45,275-(Date.now()-sent)):480):1200)
 }
 function onlineFrame(dt){
- if(!remote||closed||state==='end'||!remote.players.c&&Date.now()+offset>=remote.start)return
+ if(!remote||closed||state==='end'||Object.keys(remote.players).length<5&&Date.now()+offset>=remote.start)return
  time=(Date.now()+offset-remote.start)/1000
  const count=Object.keys(remote.players).length
  if(time<0&&!started){
@@ -136,7 +136,7 @@ function onlineFrame(dt){
   b.age+=dt;b.x=T.MathUtils.damp(b.x,b.target||0,10,dt)
  }
  const p=boats[0]
- $('rank').textContent='#'+(1+boats.slice(1).filter(b=>b.x>p.x).length)+' / 3'
+ $('rank').textContent='#'+(1+boats.slice(1).filter(b=>b.x>p.x).length)+' / '+boats.length
  $('bar').value=p.x;$('meters').textContent=Math.floor(p.x)+' m';$('speed').textContent=(p.v*3.6).toFixed(1)+' km/j'
  $('tip').textContent=touch+' berulang · '+Math.max(0,Math.ceil(90-time))+' dtk'
 }
@@ -158,19 +158,19 @@ function frame(now){
  if(!b.finish&&b.x>=150)b.finish=time-(b.x-150)/b.v
  })
  let rank=1+boats.slice(1).filter(b=>p.finish?b.finish&&b.finish<p.finish:b.x>p.x).length
- $('rank').textContent='#'+rank+' / 3';$('bar').value=p.x;$('meters').textContent=Math.min(150,Math.floor(p.x))+' m';$('speed').textContent=(p.v*3.6).toFixed(1)+' km/j'
+ $('rank').textContent='#'+rank+' / '+boats.length;$('bar').value=p.x;$('meters').textContent=Math.min(150,Math.floor(p.x))+' m';$('speed').textContent=(p.v*3.6).toFixed(1)+' km/j'
  if(p.finish||boats.some(b=>b.finish))menu('end',rank===1?'Juara Bidar!':'Finis • Peringkat '+rank,labels[0]+' · 150 m dalam '+p.finish.toFixed(2)+' detik','Lomba lagi')
  }
  const intro=state==='intro'
  zoom+=((intro? .88:1)-zoom)*.085
- let a=innerWidth/innerHeight,w=Math.max(25,19*a)*zoom,h=w/a
+ let a=innerWidth/innerHeight,w=Math.max(25,(ticket.online?26:19)*a)*zoom,h=w/a
  cam.left=-w/2;cam.right=w/2;cam.top=h/2;cam.bottom=-h/2;cam.updateProjectionMatrix()
  let x=p.x+(intro?0:2),z=intro?Math.min(h*.22,6):0
  cam.position.set(x-8, intro?15:24,z+25);cam.lookAt(x,0,z);cam.updateMatrixWorld()
  boats.forEach((b,i)=>{
  const el=$('lane'+i)
  projection.set(b.x,1.86,b.o.position.z).project(cam)
- el.hidden=Math.abs(projection.x)>1.02||Math.abs(projection.y)>1
+ el.hidden=!b.o.visible||Math.abs(projection.x)>1.02||Math.abs(projection.y)>1
  if(el.hidden)return
  el.style.left=Math.max(0,Math.min(innerWidth,innerWidth*(1+projection.x)/2))+'px'
  el.style.top=innerHeight*(1-projection.y)/2+'px'
@@ -191,10 +191,11 @@ function paint(i,color){
 }
 window.onresize=()=>renderer.setSize(innerWidth,innerHeight,false);window.onresize()
 new GLTFLoader().load('./bidar.glb',({scene:model})=>{
- for(let i=0;i<3;i++){
- $('lane'+i).textContent=labels[i]
+ for(let i=0;i<(ticket.online?5:3);i++){
+ if(i>=3){const tag=$('lane2').cloneNode(false);tag.id='lane'+i;$('lane2').after(tag)}
+ $('lane'+i).textContent=labels[i]||''
  let o=model.clone(),crew=[],foam=[]
- o.position.z=[0,-5.9,5.9][i]
+ o.position.z=[0,-5.9,5.9,-11.8,11.8][i]
  
  o.traverse(m=>{
  if(!m.isMesh)return

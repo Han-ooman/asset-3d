@@ -9,8 +9,8 @@ export function festival({visibility,scene,land,box,person,renderer,markers,hero
  const camera=new T.PerspectiveCamera(44,1,.05,260),stage=new T.Group()
  scene.add(stage);stage.visible=false
  const crews=[],gold=0xffcc42
- for(let j=0;j<3;j++){
-  const team=new T.Group();stage.add(team);team.position.set((j-1)*4,0,4)
+ for(let j=0;j<5;j++){
+  const team=new T.Group();stage.add(team);team.position.set((j-2)*4,0,4)
   const crew=[]
   team.visible=false
   for(let i=0;i<8;i++){
@@ -46,7 +46,9 @@ export function festival({visibility,scene,land,box,person,renderer,markers,hero
  }
  function lineup(slots){
   roster.replaceChildren()
+  roster.style.gridTemplateColumns=remote?'repeat(5,minmax(0,1fr))':''
   crews.forEach(({team,crew},i)=>{
+   if(!remote&&mode!=='win'&&i>=3){team.visible=false;return}
    const p=slots[i];team.visible=!!p
    const el=document.createElement('span');el.textContent='0'+(i+1)+'  ·  '+(p?.name||'Menunggu…')
    if(p){el.style.borderColor='#'+palette[p.color].toString(16).padStart(6,'0');crew.forEach(o=>o.shirt.forEach(m=>m.material.color.setHex(palette[p.color])))}
@@ -68,7 +70,7 @@ export function festival({visibility,scene,land,box,person,renderer,markers,hero
   saved=[]
  }
  function show(r){
-  const list=r?[r.players[r.first==='a'?'b':'a'],r.players[r.first],r.players.c]:[]
+  const list=r?[...'abcde'].map(k=>r.players[k]):[]
   const key=JSON.stringify(list.map(p=>p?[p.name,p.color]:null))
   if(key===lastRoster)return
   lastRoster=key
@@ -105,14 +107,14 @@ export function festival({visibility,scene,land,box,person,renderer,markers,hero
  function victory(title,color){
   stop();start();mode='win';ui.className='winner';find('h2').textContent='Juara Bidar'
   options.hidden=$('joinBidar').hidden=true;$('drop').hidden=false;$('drop').textContent='Kembali ke kota';locked=false
-  lineup([null,{name:title,color}]);note.textContent=title+'  ·  Tim '+names[color]
+  lineup([null,null,{name:title,color}]);note.textContent=title+'  ·  Tim '+names[color]
   cup.visible=podium.visible=true
  }
  function frame(dt){
   clock+=dt
   const win=mode==='win',u=Math.min(clock/4,1),aspect=innerWidth/innerHeight
   camera.aspect=aspect;camera.fov=win?45:49;camera.updateProjectionMatrix()
-  const d=win?Math.max(8,7/aspect):Math.max(13,14/aspect)
+  const d=win?Math.max(8,7/aspect):Math.max(13,23/aspect)
   camera.position.set(-9+(win?Math.sin((u-.5)*1.2)*d:0),win?4.6-u:5+d*.13,4+d*(win?Math.cos((u-.5)*1.2)+.24*(1-u):1))
   camera.lookAt(-9,win?2.42:1.1,4);camera.updateMatrixWorld()
   for(const {crew,team} of crews)if(team.visible)crew.forEach((p,i)=>{

@@ -35,7 +35,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
   const start=performance.now(),pos=position()
   let delay=500
   try{
-   const reply=await request({...s,op:'sync',pos,signal:chat?.signal()},Math.min(6000,Math.max(2000,latency*5)))
+   const reply=await request({...s,op:'sync',pos,signals:chat?.signals()},Math.min(6000,Math.max(2000,latency*5)))
    if(s!==session)return
    const rtt=performance.now()-start
    s.jitter=.8*(s.jitter||0)+.2*Math.abs(rtt-(latency||rtt))
@@ -43,19 +43,14 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
    s.failures=0
    if(reply.waiting&&!s.notified)tip('Teman menunggu di Bidar. Daftar di halaman keraton!')
    s.notified=reply.waiting
-   if(reply.peer){
-    chat?.receive(reply.peer.signal)
-    if(!peer)tip('Teman sudah terhubung. Bergerak beberapa langkah untuk saling melihat.')
-    peer=reply.peer
-    receive({...peer,id:'duo',sample:reply.sample,lag:latency,jitter:s.jitter})
-    const d=Math.hypot(peer.x-pos.x,peer.z-pos.z)
-    const where=peer.room!==pos.room?'Beda area':d<.8?'Geser sedikit':Math.round(d)+' m'
-    update(reply.waiting?'Bidar · Menunggu kamu':'2/2 · '+where+' · '+latency+' ms')
-    delay=Math.min(700,Math.max(225,latency+35+s.jitter))
-   }else{
-    chat?.receive(null)
-    peer=null;remove();update('1/2 · '+s.code);delay=1400
-   }
+   const list=reply.peers||[]
+   if(list.length&&!peer)tip('Pemain terhubung. Dekati teman untuk melihat mereka.')
+   peer=list.length
+   chat?.receive(list)
+   remove(list.map(p=>'duo-'+p.side))
+   for(const p of list)receive({...p,id:'duo-'+p.side,lag:latency,jitter:s.jitter})
+   update((1+peer)+'/5 · '+(peer?latency+' ms':s.code))
+   delay=peer?Math.min(700,Math.max(225,latency+35+s.jitter)):1100
   }catch(e){
    if(s!==session)return
    chat?.reset();if(e.status===410){chat?.destroy();chat=null;peer=null;remove();session=null;end();update('Ruang ditutup');return}
@@ -72,21 +67,21 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
    const result=await request({op,code})
    if(!result.token)throw Error()
    if(!target.isConnected){request({...result,op:'leave'}).catch(()=>{});return}
-    chat?.destroy();chat=talk(result.side,payload=>request({...result,...payload,op:'public'}),()=>getPosition().username);begin();latency=0;session=result;update('1/2 · '+result.code);panel();sync(result)
+    chat?.destroy();chat=talk(result.side,payload=>request({...result,...payload,op:'public'}),()=>getPosition().username);begin();latency=0;session=result;update('1/5 · '+result.code);panel();sync(result)
   }catch(e){target.textContent=e.status?e.message:'Server belum terjangkau. Coba lagi lewat situs live atau aplikasi.'}
   finally{pending=false}
  }
  function panel(){
-  open('Main berdua','','Kembali ke peta',resume,session?'Keluar ruang':'',()=>{close();resume()})
+  open('Main bersama','','Kembali ke peta',resume,session?'Keluar ruang':'',()=>{close();resume()})
   const b=$('body')
   b.innerHTML='<div class="duo"><div id="duoStatus" role="status"></div></div>'
   const el=b.firstElementChild
   if(!session){
-   el.insertAdjacentHTML('afterbegin','<p>Beda jaringan bisa. Pemain pertama membuat ruang, lalu mengirim kode ke pemain kedua.</p><button id="newRoom">Buat ruang</button><div class="duoRow"><input id="duoInput" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Kode ruang" aria-label="Kode ruang"><button id="joinRoom">Masuk</button></div><div class="note">Posisi game, arah, jenis karakter dan status sepeda dibagikan lewat server. Username dibagikan saat mendaftar Bidar. PIN tetap di perangkat. Voice satu ruang otomatis tersambung dengan mic mati. Koneksi WebRTC dapat memperlihatkan IP ke teman dan layanan STUN Google. Teman bisa merekam suara. Mode lokal terputus saat terhubung.</div>')
+   el.insertAdjacentHTML('afterbegin','<p>Beda jaringan bisa. Pemain pertama membuat ruang, lalu mengirim kode ke empat teman.</p><button id="newRoom">Buat ruang</button><div class="duoRow"><input id="duoInput" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Kode ruang" aria-label="Kode ruang"><button id="joinRoom">Masuk</button></div><div class="note">Posisi game, arah, jenis karakter dan status sepeda dibagikan lewat server. Username dibagikan saat mendaftar Bidar. PIN tetap di perangkat. Voice satu ruang otomatis tersambung dengan mic mati. Koneksi WebRTC dapat memperlihatkan IP ke teman dan layanan STUN Google. Teman bisa merekam suara. Mode lokal terputus saat terhubung.</div>')
    $('newRoom').onclick=()=>connect('create')
    $('joinRoom').onclick=()=>connect('join',$('duoInput').value.toUpperCase().replace(/[ -]/g,''))
   }else{
-   el.insertAdjacentHTML('afterbegin','<div class="note">KODE RUANG · MAKSIMAL 2 PEMAIN</div><strong id="roomKey"></strong><button id="copyKey">Salin kode</button><p>Bagikan hanya kepada teman. Kembali ke peta dan temui teman di alun-alun. Titik hijau muncul dalam radius 18 m.</p>')
+   el.insertAdjacentHTML('afterbegin','<div class="note">KODE RUANG · MAKSIMAL 5 PEMAIN</div><strong id="roomKey"></strong><button id="copyKey">Salin kode</button><p>Bagikan hanya kepada teman. Kembali ke peta dan temui teman di alun-alun. Titik hijau muncul dalam radius 18 m.</p>')
    $('roomKey').textContent=session.code
    $('copyKey').onclick=async()=>{try{await navigator.clipboard.writeText(session.code);$('copyKey').textContent='Tersalin'}catch{$('copyKey').textContent='Pilih kode di atas'}}
    $('duoStatus').textContent=info

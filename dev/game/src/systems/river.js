@@ -25,7 +25,7 @@ function shoreline(banks){
  return map
 }
 export function movingWater(mat,banks=null){
- const clock={value:0,sheen:{value:0},day:{value:1},rain:{value:0},wake:{value:Array.from({length:3},()=>new T.Vector4(0,0,0,0))}}
+ const clock={value:0,sheen:{value:0},day:{value:1},rain:{value:0},wake:{value:Array.from({length:5},()=>new T.Vector4(0,0,0,0))}}
  const coast={value:shoreline(banks)}
  mat.customProgramCacheKey=()=> 'sambas-ripple-3'
  mat.onBeforeCompile=s=>{
@@ -39,7 +39,7 @@ export function movingWater(mat,banks=null){
   s.fragmentShader=`varying vec3 riverPos;
   uniform float flowTime,sheenGold,dayLevel,storm;
   uniform sampler2D bankMap;
-  uniform vec4 craft[3];
+  uniform vec4 craft[5];
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 q=riverPos.xz;
    vec2 coast=texture2D(bankMap,clamp(q/224.+.5,0.,1.)).rg;
@@ -58,7 +58,7 @@ export function movingWater(mat,banks=null){
    float shallow=1.-smoothstep(.02,.86,coast.x+.04*ripple);
    float rim=1.-smoothstep(.0,.073,coast.x+.023*b);
    float wakeFoam=0.;
-   for(int i=0;i<3;i++){
+   for(int i=0;i<5;i++){
     vec4 boat=craft[i];
     if(boat.w>.025){
      vec2 r=q-boat.xy,heading=vec2(cos(boat.z),-sin(boat.z));

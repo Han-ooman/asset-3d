@@ -200,7 +200,7 @@ function settings(){
  open('Pengaturan','Satu hari berlangsung 8 menit selama kamu bermain. Pilih waktu untuk langsung melihat perubahan.','Kembali')
  let b=$('body');const edit=document.createElement('button');edit.textContent='Ubah username';edit.onclick=()=>account.rename()
  const connect=document.createElement('button');connect.textContent='Pemain sekitar';connect.onclick=()=>multiplayer.panel()
- const duoBtn=document.createElement('button');duoBtn.textContent='Main berdua · Online';duoBtn.onclick=()=>multiplayer.online();const audioBtn=document.createElement('button')
+ const duoBtn=document.createElement('button');duoBtn.textContent='Main bersama · Online';duoBtn.onclick=()=>multiplayer.online();const audioBtn=document.createElement('button')
  const audioLabel=()=>audioBtn.textContent=sound?'Suara · aktif':'Suara · mati'
  audioLabel();audioBtn.onclick=()=>{sound=!sound;audioStart();audioLabel()}
  b.append(audioBtn,document.createElement('br'),duoBtn,document.createElement('br'),connect);b.prepend(edit,document.createElement('br'));for(let [name,opt,idx,fn] of [['Waktu',periods,phase(),v=>hour=[7,12,17,21][v]],['Cuaca',['Otomatis',...conditions],weather,v=>weather=v]]){

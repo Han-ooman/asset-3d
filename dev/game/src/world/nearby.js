@@ -17,7 +17,7 @@ export function closestPlayers(peers,here,now){
 // Use only distinct server samples. Smooth remote motion without delaying local input.
 export function track(p,old,now){
  const next={...p,at:now}
- if(p.id!=='duo'||!Number.isFinite(p.sample)||!old||old.room!==p.room||old.water!==p.water||old.cycling!==p.cycling)return next
+ if(!p.id.startsWith('duo')||!Number.isFinite(p.sample)||!old||old.room!==p.room||old.water!==p.water||old.cycling!==p.cycling)return next
  const gap=p.sample-old.sample
  if(gap<=0)return old
  if(!(gap<1100)||now-old.at>1200||Math.hypot(p.x-old.x,p.z-old.z)>Math.min(12,1+.03*gap))return next
@@ -164,6 +164,6 @@ export function nearby(scene,models,open,resume,tip,getPosition,craft=[]){
   })
   button('Salin kode',async()=>{area.select();await navigator.clipboard.writeText(area.value);note.textContent='Kode disalin.'})
  }
- const online=duo(open,resume,getPosition,receive,()=>peers.delete('duo'),()=>{stop();enabled=true},stop,tip)
+ const online=duo(open,resume,getPosition,receive,(ids=[])=>{for(const id of peers.keys())if(id.startsWith('duo-')&&!ids.includes(id))peers.delete(id)},()=>{stop();enabled=true},stop,tip)
  return {tick,panel:()=>online.active()?online.panel():panel(),online:online.panel,race:online.race,isOnline:online.active,disconnect:online.close,stop}
 }

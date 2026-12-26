@@ -21,7 +21,7 @@ export async function race(db,{code,side,token,action,name,id,taps,color},now){
  const row=await db.prepare('SELECT race FROM duo WHERE code=? AND '+side+'=? AND expiry>?').bind(code,token,now).first()
  if(!row)return error('Ruang ditutup',410)
  let r=JSON.parse(row.race||'null')
- const other=side==='a'?'b':'a'
+ const lanes=[...'abcde']
  const fresh=!r||r.wonAt&&now-r.wonAt>4500||now>r.start+90000||r.done||Object.values(r.players).every(p=>p.bot||p.finish)
  if(action==='inspect')return response({now,side,race:fresh?null:r})
  const available=()=>[0,1,2,3,4].find(i=>!Object.values(r.players).some(p=>p.color===i))
@@ -32,20 +32,24 @@ export async function race(db,{code,side,token,action,name,id,taps,color},now){
    r={id:crypto.randomUUID(),first:side,until:now+15000,start:now+15000,players:{},done:false}
    r.players[side]={...entrant(name),color:color??available()}
   }else if(!r.players[side]){
-   if(now>=r.until||r.players[other]?.bot)return error('Lomba sedang berlangsung. Daftar lagi setelah finis.')
-   r.players[side]={...entrant(name),color:color??available()};r.start=now+3500;r.until=now
+   if(now>=r.until)return error('Lomba sedang berlangsung. Daftar lagi setelah finis.')
+   r.players[side]={...entrant(name),color:color??available()};if(Object.keys(r.players).length===5){r.start=Math.min(r.start,now+3500);r.until=now}
   }else if(r.players[side].bot||r.players[side].left)return error('Tunggu lomba selesai.')
  }else if(!r||r.id!==id||!r.players[side]||r.players[side].bot)return error('Sesi lomba selesai.')
  if(action==='cancel'){
-  if(!r.players[other])r=null
+  if(now<r.until){
+   delete r.players[side]
+   r.first=Object.keys(r.players)[0]
+   if(!r.first)r=null
+  }else if(Object.keys(r.players).length===1)r=null
   else if(!r.players[side].finish){r.players[side].left=true;r.players[side].bot=true}
  }
  if(r&&now>=r.start){
   const t=Math.min(90,(now-r.start)/1000)
-  for(const k of ['a','b','c']){
-   const p=r.players[k]??={...entrant(k==='c'?'Hasan':'Amir'),bot:true,color:available()}
+  for(const k of lanes){
+   const p=r.players[k]??={...entrant(({a:'Rizal',b:'Amir',c:'Hasan',d:'Budi',e:'Iwan'})[k]),bot:true,color:available()}
    if(p.bot){
-    const gap=k==='c'?.48:.39
+    const gap=.39+lanes.indexOf(k)*.025
     for(let u=Math.max(0,p.last+gap,p.t);u<=t&&!p.finish;u+=gap)paddle(p,u)
    }else if(k===side&&Number.isInteger(taps)&&taps>p.n){
     const count=Math.min(6,taps-p.n)

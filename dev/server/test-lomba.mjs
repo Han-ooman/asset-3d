@@ -27,8 +27,8 @@ now+=91000
 const one=(await send(b,'register',{name:'Ali'})).race
 now+=4000
 const two=(await send(a,'register',{name:'Ayu'})).race
-assert.equal(two.id,one.id);assert.equal(two.start,now+3500)
-now+=3500
+assert.equal(two.id,one.id);assert.equal(two.start,one.start)
+now=two.start
 for(let n=1;n<=135;n++){
  now+=250
  for(let u of [b,a]){
@@ -41,9 +41,9 @@ for(let n=1;n<=135;n++){
  }
 }
 const push=(u,water,room=0)=>call({...u,op:'sync',pos:{x:3,y:1,z:9,room,rot:1,water}})
-await push(a,1);assert.equal((await push(b,2)).peer.water,1)
-assert.equal((await push(a,0,14)).peer.water,2)
-assert.equal((await push(b,0,14)).peer.room,14)
+await push(a,1);assert.equal((await push(b,2)).peers[0].water,1)
+assert.equal((await push(a,0,14)).peers[0].water,2)
+assert.equal((await push(b,0,14)).peers[0].room,14)
 console.log('15s deadline, bots, shared start, two clients, boats, houses OK')
 now+=100000
 const selection=await send(a,'register',{name:'Merah',color:2})
@@ -54,9 +54,9 @@ await send(b,'register',{name:'Sama',color:2},409)
 await send(b,'register',{color:8},400)
 const pair=await send(b,'register',{name:'Hijau',color:3})
 assert.equal(pair.race.players.b.color,3)
-now+=3600
+now=pair.race.start
 const ready=await send(a,'poll',{id:selection.race.id})
-assert.equal(new Set(Object.values(ready.race.players).map(p=>p.color)).size,3)
+assert.equal(new Set(Object.values(ready.race.players).map(p=>p.color)).size,5)
 now+=47000
 const leader=await send(a,'poll',{id:selection.race.id})
 assert(leader.race.winner)
