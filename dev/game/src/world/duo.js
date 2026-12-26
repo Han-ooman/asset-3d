@@ -8,7 +8,7 @@ export async function request(payload,deadline=6000){
   return data
  }finally{clearTimeout(timeout)}
 }
-export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
+export function duo(open,resume,getPosition,receive,remove,begin,end,tip,onSeats){
  const $=id=>document.getElementById(id)
  let chat
  let session=null,timer=null,peer=null,latency=0,pending=false,info=''
@@ -27,7 +27,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
  }
  function close(){
   chat?.destroy();chat=null
-  const prev=session;session=null;peer=null;clearTimeout(timer);remove();end();update('')
+  onSeats?.([]);const prev=session;session=null;peer=null;clearTimeout(timer);remove();end();update('')
   if(prev)request({...prev,op:'leave'}).catch(()=>{})
  }
  async function sync(s){
@@ -47,13 +47,14 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
    if(list.length&&!peer)tip('Pemain terhubung. Dekati teman untuk melihat mereka.')
    peer=list.length
    chat?.receive(list)
+   onSeats?.(list,reply.denied&&pos.fishing===getPosition().fishing)
    remove(list.map(p=>'duo-'+p.side))
    for(const p of list)receive({...p,id:'duo-'+p.side,lag:latency,jitter:s.jitter})
    update((1+peer)+'/5 · '+(peer?latency+' ms':s.code))
    delay=peer?Math.min(700,Math.max(225,latency+35+s.jitter)):1100
   }catch(e){
    if(s!==session)return
-   chat?.reset();if(e.status===410){chat?.destroy();chat=null;peer=null;remove();session=null;end();update('Ruang ditutup');return}
+   chat?.reset();if(e.status===410){onSeats?.([]);chat?.destroy();chat=null;peer=null;remove();session=null;end();update('Ruang ditutup');return}
    update('Menyambung ulang…');s.failures=(s.failures||0)+1;delay=performance.now()-start+Math.min(2200,220*2**Math.min(4,s.failures-1))
   }
   timer=setTimeout(()=>sync(s),Math.max(35,delay-(performance.now()-start)))

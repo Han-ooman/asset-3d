@@ -1,3 +1,4 @@
+import {angling} from './fishing.js'
 import {finish,joinery} from './finish.js'
 import {festival as setupFestival} from './festival.js'
 import {streets,emblem,hall} from './detail.js'
@@ -86,7 +87,8 @@ function pin(parent,a,b,label,color='#0a4947',z=3.6){
  let m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false}));m.renderOrder=20;pos(m,a,b,z);parent.add(m);markers.push([m,width/112]);return m}
 function npc(r,a,b,name,c,txt){
  let p=person(rooms[r],c);pos(p,a,b,r?0.08:.14);p.rotation.y=-.55;let tag=pin(rooms[r],a,b,name,'#8d4425');people.push({r,a,b,name,txt,p,tag,x0:a,y0:b,t:0})}
-const dusk=sunset(scene,land,box,group,pin,walls)
+const fish=angling(land,pin,walls)
+const dusk=sunset(scene,land,box,group,pin,walls,fish)
 pin(land,desk.a,desk.b,'Daftar Bidar','#9b461d',4.15)
 npc(0,-12,-8,'Ayu',0xe86d31,'Selamat datang di Sambas! Ayo kumpulkan empat cap perjalanan. Mampir ke keraton dan masjid, lalu cari Pak Udin di seberang sungai. Sepeda tersedia di alun-alun.')
 npc(0,-15,-23.8,'Pak Nakhoda',green,'Turunlah ke ujung dermaga di balik gerbang kuning. Naik sampan, lalu ikuti tanda emas ke titian seberang. Daftar lomba di halaman keraton.')
@@ -500,7 +502,13 @@ function context(){
  let label='Peta kawasan';action=atlas
  let v=current(),near=vehicles.filter(o=>!o.water&&dist(o.a,o.b)<3.35).sort((a,b)=>dist(a.a,a.b)-dist(b.a,b.b))[0]
  const seat=dusk.near(px,py)
- if(!room&&!v&&!chat&&seat!==undefined){label='Duduk · Senja';action=()=>{release();closeChat();dusk.start(seat,()=>{hour=17.25})}}
+ const spot=fish.near(px,py)
+ if(!room&&!v&&!chat&&spot!==undefined){
+  label=fish.occupied(spot)?'Kursi terisi':'Memancing'
+  action=()=>{if(fish.occupied(spot)){tip('Pilih kursi kosong di sebelahnya');return}
+   release();closeChat();fish.start(spot);dusk.start(spot)}
+ }
+ else if(!room&&!v&&!chat&&seat!==undefined){label='Duduk · Senja';action=()=>{release();closeChat();dusk.start(seat,()=>{hour=17.25})}}
  else if(v&&!v.water){label='Turun '+ride;action=()=>park(v)}
  else if(v){if(d<10){label='Merapat';action=()=>{[px,py]=dock;dockAt(v,dock);ride='jalan';tip('Perahu ditambatkan')}}else{label='Cari titian';action=()=>tip('Dekati titian untuk turun')}}
  else if(chat){label='Tutup dialog';action=closeChat}
@@ -583,7 +591,7 @@ canvas.onwheel=e=>scale(e.deltaY<0?1.15:.87)
 canvas.onpointerdown=e=>{if(!active||dusk.active||festival?.active)return;canvas.setPointerCapture(e.pointerId);finger=[e.clientX,e.clientY,0,0];$('stick').hidden=false;$('stick').style.left=e.clientX-45+'px';$('stick').style.top=e.clientY-45+'px';$('nub').style.transform='none'}
 canvas.onpointermove=e=>{if(!finger)return;let x=e.clientX-finger[0],y=e.clientY-finger[1],l=Math.max(1,H(x,y)/34);finger[2]=x/l;finger[3]=y/l;$('nub').style.transform='translate('+x/l+'px,'+y/l+'px)'}
 canvas.onpointerup=canvas.onpointercancel=release
-if(!MOBILE){window.onkeydown=e=>{let k=e.key.toLowerCase();if(festival?.active||!account||!$('mainMenu').hidden||!$('splash').hidden||e.target.matches?.('input,select,textarea')||e.repeat)return;if(dusk.active){if(k==='escape'||k==='e')dusk.end();return}if(k==='escape'&&active&&chat){closeChat();return}if(k==='escape'&&ready&&$('race').hidden){if(active)pause();else if($('heading').textContent==='Pilih angkutan sungai')resume();else $('ok').click();return}if(!active)return
+if(!MOBILE){window.onkeydown=e=>{let k=e.key.toLowerCase();if(festival?.active||!account||!$('mainMenu').hidden||!$('splash').hidden||e.target.matches?.('input,select,textarea')||e.repeat)return;if(dusk.active){if(fish.fishing&&k===' '){e.preventDefault();fish.pull();return}if(k==='escape'||k==='e')dusk.end();return}if(k==='escape'&&active&&chat){closeChat();return}if(k==='escape'&&ready&&$('race').hidden){if(active)pause();else if($('heading').textContent==='Pilih angkutan sungai')resume();else $('ok').click();return}if(!active)return
  if(k===' '){e.preventDefault();jump();return}keys[k]=true;if(k=='b')account.profile();if(k=='t')settings();if(k=='e')interact();if(k=='q')$('turn').click();if(k=='m')atlas()}
 window.onkeyup=e=>keys[e.key.toLowerCase()]=false};onblur=release;onresize=()=>dirty=true
 function tick(dt){
@@ -632,7 +640,7 @@ function loop(t){let dt=Math.min(.083,(t-last)/1000);last=t
 function decode(id){let s=atob($('data'+id).textContent),arr=new Uint8Array(s.length);for(let i=0;i<s.length;i++)arr[i]=s.charCodeAt(i);return arr}
 function stateForPeer(){
  const water=ride==='sampan'?1:ride==='perahu motor'?2:0
- return {username:account.username(),room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
+ return {fishing:fish.seat,username:account.username(),room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
 }
 async function load(){
  let loader=new GLTFLoader()
@@ -673,7 +681,7 @@ async function load(){
  o.receiveShadow=!o.material.transparent
  })
  vehicles[1].obj=boat;const models=await Promise.all(['Jelajah-Sambas-V2','Jelajah-Putri'].map(n=>loader.loadAsync('./'+n+'.glb')))
- multiplayer=nearby(scene,models,open,resume,tip,stateForPeer,[boat,speedboat])
+ multiplayer=nearby(scene,models,open,resume,tip,stateForPeer,[boat,speedboat],(peers,denied)=>{fish.sync(peers);if(denied&&fish.fishing){dusk.end();tip("Kursi sudah diambil. Pilih kursi lain.")}})
  $('duoEntry').onclick=()=>multiplayer.online()
  account=profiles(models,hero,open,()=>{if(wantOnline){wantOnline=false;multiplayer.online()}else resume()},settings,{get:()=>stamps,set:v=>{stamps=v}})
  festival=setupFestival({visibility,scene,land,box,person,renderer,markers,hero,halo,walkers,batches,actors:people})

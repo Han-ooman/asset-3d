@@ -1,6 +1,6 @@
 import * as T from 'three'
-export function sunset(scene,land,box,group,pin,walls){
- const seats=[-21,1],z=33.45
+export function sunset(scene,land,box,group,pin,walls,fish){
+ const seats=[-21,1];let z=33.45
  for(const x of seats){
   const g=group(land)
   g.position.set(x,.12,z);g.rotation.y=-Math.PI/18
@@ -48,22 +48,25 @@ export function sunset(scene,land,box,group,pin,walls){
   get active(){return x!==null},end,
   near:(a,b)=>seats.find(s=>Math.hypot(s-a,b+z)<3.25),
   start(s,skip){
-   x=s;leaving=false;panel.firstChild.onclick=skip
+   x=s;leaving=false;z=fish.fishing?34.18:33.45
+   panel.firstChild.textContent='Tunggu senja';panel.firstChild.style.background=''
+   panel.firstChild.onclick=fish.fishing?fish.pull:skip
    document.body.classList.add('watch')
   },
   view(dt,cam,span,hero,halo,markers,batches,cycle,warm,light,hour){
+   fish.tick(dt,panel.firstChild)
    if(x===null)return cam
    t=T.MathUtils.clamp(t+dt*(leaving?-1:1)/2.15,0,1)
    if(leaving&&!t){
-    x=null;dome.visible=false;scene.fog=null;document.body.classList.remove('watch');return cam
+    fish.stop();x=null;dome.visible=false;scene.fog=null;document.body.classList.remove('watch');return cam
    }
-   panel.firstChild.hidden=hour>=17&&hour<18
+   panel.firstChild.hidden=!fish.fishing&&hour>=17&&hour<18
    const s=t*t*(3-2*t),aspect=innerWidth/innerHeight
-   const aim=new T.Vector3(x,1.43,z).lerp(new T.Vector3(x-.08,1.5,z+.45),s)
+   const aim=new T.Vector3(x,1.43,z).lerp(new T.Vector3(x-(fish.fishing?0:.08),fish.fishing?1.54:1.5,z+(fish.fishing?.12:.45)),s)
    const from=cam.position.clone().sub(aim)
-   const start=Math.atan2(from.x,from.z),diff=Math.PI-Math.PI/18-start
+   const start=Math.atan2(from.x,from.z),diff=Math.PI-(fish.fishing?0:Math.PI/18)-start
    const angle=start+s*Math.atan2(Math.sin(diff),Math.cos(diff))
-   const pitch=Math.asin(from.y/from.length())*(1-s)-.09*s
+   const pitch=Math.asin(from.y/from.length())*(1-s)+(fish.fishing?.27:-.09)*s
    const distance=from.length()**(1-s)-s
    const fov=Math.min(74,52/Math.min(1,aspect))
    eye.aspect=aspect

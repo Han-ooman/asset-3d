@@ -1,3 +1,4 @@
+import {sit} from './fishing.js'
 import {style} from './clothes.js'
 import {duo} from './duo.js'
 import * as T from 'three'
@@ -31,7 +32,7 @@ export function sample(p,now){
  const u=Math.max(0,(now-p.at)/p.duration),a=p.from,r=p.rot-a.rot
  return {...p,x:a.x+(p.x-a.x)*u,y:a.y+(p.y-a.y)*u,z:a.z+(p.z-a.z)*u,rot:a.rot+Math.atan2(Math.sin(r),Math.cos(r))*u}
 }
-export function nearby(scene,models,open,resume,tip,getPosition,craft=[]){
+export function nearby(scene,models,open,resume,tip,getPosition,craft=[],onSeats){
  const id=crypto.randomUUID?.()||Math.random().toString(36).slice(2),peers=new Map(),links=new Set(),slots=[]
  let enabled=false,channel,last=-1000,pending
  const dot=document.createElement('canvas');dot.width=dot.height=64
@@ -122,6 +123,7 @@ export function nearby(scene,models,open,resume,tip,getPosition,craft=[]){
    }
    walk.weight=p.cycling?0:Math.min(1,dist/Math.max(.001,dt*2));idle.weight=1-walk.weight;mixer.update(dt)
    if(p.cycling){bike.position.copy(base);bike.rotation.y=body.rotation.y-Math.PI/2;rig.advance(dist);rig.pose(body)}
+   if(p.fishing)sit(body,p.fishing)
    tag.position.copy(body.position);tag.position.y+=2.42
    const size=span*13/innerWidth;tag.scale.set(size,size,1)
   }
@@ -164,6 +166,6 @@ export function nearby(scene,models,open,resume,tip,getPosition,craft=[]){
   })
   button('Salin kode',async()=>{area.select();await navigator.clipboard.writeText(area.value);note.textContent='Kode disalin.'})
  }
- const online=duo(open,resume,getPosition,receive,(ids=[])=>{for(const id of peers.keys())if(id.startsWith('duo-')&&!ids.includes(id))peers.delete(id)},()=>{stop();enabled=true},stop,tip)
+ const online=duo(open,resume,getPosition,receive,(ids=[])=>{for(const id of peers.keys())if(id.startsWith('duo-')&&!ids.includes(id))peers.delete(id)},()=>{stop();enabled=true},stop,tip,onSeats)
  return {tick,panel:()=>online.active()?online.panel():panel(),online:online.panel,race:online.race,isOnline:online.active,disconnect:online.close,stop}
 }

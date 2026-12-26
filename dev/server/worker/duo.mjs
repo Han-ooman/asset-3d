@@ -58,10 +58,14 @@ export async function duo(req,db){
   const s=data.signals?.[k]
   if(k!==side&&valid(s?.id))signals[k]={id:s.id,to:valid(s.to)?s.to:undefined,sdp:typeof s.sdp==='string'&&s.sdp.length<12000?s.sdp:undefined}
  }
- const clean=JSON.stringify({signals,x,y,z,rot,room,look,gender:pos.gender===1?1:0,water:[1,2].includes(pos.water)?pos.water:0,cycling:!!pos.cycling})
+ const fishing=!room&&!pos.cycling&&!pos.water&&[-32,-30,-28,-26,-24].includes(pos.fishing)&&Math.hypot(x-pos.fishing,z-34.18)<2.5?pos.fishing:null
+ const clean=JSON.stringify({fishing,signals,x,y,z,rot,room,look,gender:pos.gender===1?1:0,water:[1,2].includes(pos.water)?pos.water:0,cycling:!!pos.cycling})
  const others=slots.filter(k=>k!==side)
  const cols=others.map(k=>'p'+k+',t'+k).join(',')
- const row=await db.prepare(`UPDATE duo SET p${side}=?,t${side}=?,expiry=? WHERE code=? AND ${side}=? AND expiry>? RETURNING ${cols},race`).bind(clean,now,now+lifetime,code,token,now).first()
+ const busy=others.map(k=>`(t${k}>? AND json_extract(p${k},'$.fishing')=?)`).join(' OR ')
+ const value=fishing?`CASE WHEN ${busy} THEN json_remove(?,'$.fishing') ELSE ? END`:'?'
+ const args=fishing?[...others.flatMap(()=>[now-6000,fishing]),clean,clean]:[clean]
+ const row=await db.prepare(`UPDATE duo SET p${side}=${value},t${side}=?,expiry=? WHERE code=? AND ${side}=? AND expiry>? RETURNING ${cols},race`).bind(...args,now,now+lifetime,code,token,now).first()
  if(!row)return error('Ruang sudah ditutup. Buat atau masuk ruang lagi.',410)
  const peers=[]
  for(const k of others){
@@ -71,5 +75,5 @@ export async function duo(req,db){
   peers.push({...state,side:k,sample,signal:signals?.[side]})
  }
  const wait=row.race&&JSON.parse(row.race)
- return reply({peers,waiting:!!(wait&&!wait.players[side]&&wait.until>now)})
+ return reply({peers,denied:!!fishing&&peers.some(p=>p.fishing===fishing),waiting:!!(wait&&!wait.players[side]&&wait.until>now)})
 }

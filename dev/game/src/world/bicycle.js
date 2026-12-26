@@ -66,7 +66,7 @@ export function bicycle(root){
  }}
 }
 // Solve a two-segment chain in world space, preserving the end bone orientation.
-function bend(a,b,c,target,pole){
+export function bend(a,b,c,target,pole){
  const pos=o=>o.getWorldPosition(new V()),rot=o=>o.getWorldQuaternion(new Q())
  const start=pos(a),mid=pos(b),end=pos(c),orientation=rot(c)
  const len=start.distanceTo(mid),lower=mid.distanceTo(end)
