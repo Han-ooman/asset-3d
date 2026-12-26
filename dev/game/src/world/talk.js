@@ -18,7 +18,7 @@ export function talk(side,exchange,username){
  .hot{background:#b63242}[hidden]{display:none!important}
  .icon{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%}
  svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
- .hot .slash{display:none}
+ .icon{flex-shrink:0}#sound{margin-left:auto}#sound:not(.muted) .slash,.hot .slash{display:none}
  header{margin-bottom:6px;position:sticky;top:0;z-index:1;background:#092f32}small{display:block;color:#c1ddd6;font-size:11px}
  #error,#feedback{color:#ffda86}
  @media(max-height:510px){section{padding:9px}#log{max-height:52px}}
@@ -28,23 +28,18 @@ export function talk(side,exchange,username){
  .compact .icon{height:32px;width:32px}
  </style>
  <section><header><div><b>Chat publik</b><small>Semua ruang · Jaga PIN dan kode ruang</small></div>
- <button class="icon" id="voice" title="Voice satu ruang" aria-label="Gabung voice satu ruang"></button>
- <button class="icon" id="mic" hidden aria-label="Aktifkan mikrofon"></button></header>
+ <button class="icon" id="sound" title="Bisukan teman" aria-label="Bisukan teman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q6 7 0 14"/><path class="slash" d="M3 3l18 18" stroke="#ffcf70"/></svg></button>
+ <button class="icon" id="mic" disabled aria-label="Aktifkan mikrofon"></button></header>
  <div id="log" role="log"></div>
  <form><input maxlength="240" placeholder="Tulis pesan…" aria-label="Pesan" autocomplete="off" required><button id="send">Kirim</button></form>
  <small id="error" role="status"></small>
- <small id="feedback" role="status"></small>
- <article hidden><p>Voice bersifat opsional. Koneksi langsung WebRTC dapat memperlihatkan alamat IP ke teman dan layanan STUN Google. Data koneksi sementara melewati server game. Suara dikirim langsung ke teman satu ruang. Game tidak merekam suara. Teman bisa merekam atau menyalin percakapan.</p>
- <p>Mic awalnya mati. Keluar voice untuk mencabut persetujuan.</p>
- <button id="join">Setuju &amp; gabung voice</button> <button id="no">Tolak</button></article>
- <aside hidden><p id="status"></p>
- <footer><button id="sound">Dengar ✓</button><button id="exit">Keluar voice</button></footer>
- <p id="note" role="status"></p></aside></section>`
+ <small id="status" role="status"></small>
+ <small id="note" role="status"></small></section>`
  const q=s=>root.querySelector(s),panel=q('section'),mic=q('#mic'),audio=new Audio()
  audio.autoplay=true
  let signal,remote,pc,channel,sender,track,pending=0,timeout
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path class="slash" d="M3 3l18 18" stroke="#ffcf70" stroke-width="2.5"/></svg>'
- mic.innerHTML=q('#voice').innerHTML=icon
+ mic.innerHTML=icon
  function label(){
   mic.title=track?'Matikan mikrofon':'Aktifkan mikrofon'
   mic.setAttribute('aria-label',mic.title)
@@ -75,9 +70,13 @@ export function talk(side,exchange,username){
  window.addEventListener('resize',layout)
  layout()
  label()
- q('#voice').onclick=()=>{q('#feedback').textContent='';q('article').hidden=false;q('#voice').hidden=true;panel.scrollTop=panel.scrollHeight}
- q('#no').onclick=()=>{q('article').hidden=true;q('#voice').hidden=false}
- host.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){q('input').blur();if(!signal)q('#no').onclick()}}
+ host.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')q('input').blur()}
+ let consent=false,blocked=false
+ function ready(){
+  mic.disabled=true
+  signal=!disposed&&window.RTCPeerConnection?{id:crypto.randomUUID()}:null
+  q('#status').textContent=signal?'Voice · Menunggu pemain':'Voice tidak tersedia'
+ }
  function mute(){
   pending++
   track?.stop();track=null
@@ -89,12 +88,11 @@ export function talk(side,exchange,username){
   const old=pc
   signal=remote=pc=sender=channel=null
   old?.close();audio.srcObject=null
-  q('article').hidden=true;q('aside').hidden=true;mic.hidden=true;q('#voice').hidden=false
   q('#note').textContent=''
-  label()
+  blocked=false
+  ready()
  }
- q('#exit').onclick=reset
- function fail(){reset();q('#feedback').textContent='Voice terputus · Ulangi'}
+ function fail(){reset();q('#status').textContent='Voice · Menghubungkan ulang…'}
  function line(who,msg,at){
   const log=q('#log'),row=document.createElement('div')
   row.dataset.at=at;row.textContent=who+' · '+msg
@@ -144,15 +142,30 @@ export function talk(side,exchange,username){
   }
   c.onclose=()=>{if(channel===c)fail()}
  }
- function play(){audio.play().catch(()=>{if(pc)q('#note').textContent='Ketuk Dengar untuk memutar suara.'})}
- q('#sound').onclick=()=>{
-  audio.muted=audio.paused?false:!audio.muted
+ function play(){
+  const current=pc
+  audio.play().catch(()=>{
+   if(pc===current&&pc&&!audio.muted){
+    blocked=true
+    q('#note').textContent='Ketuk ikon speaker untuk mendengar teman.'
+   }
+  })
+ }
+ const sound=q('#sound')
+ sound.onclick=()=>{
+  audio.muted=blocked?false:!audio.muted
+  if(blocked)q('#note').textContent=''
+  blocked=false
+  sound.classList.toggle('muted',audio.muted)
+  sound.title=audio.muted?'Dengarkan teman':'Bisukan teman'
+  sound.setAttribute('aria-label',sound.title)
   if(audio.srcObject&&!audio.muted)play()
-  q('#sound').textContent=audio.muted?'Dengar ×':'Dengar ✓'
  }
  mic.onclick=async()=>{
   if(track){mute();q('#note').textContent='';return}
-  if(!confirm('Aktifkan open mic? Suara di sekitarmu akan terdengar oleh teman satu ruang hingga mic dimatikan, tab disembunyikan, atau koneksi berakhir.'))return
+  if(channel?.readyState!=='open')return
+  if(!consent&&!confirm('Aktifkan open mic? Suara di sekitarmu akan terdengar oleh teman satu ruang hingga mic dimatikan, tab disembunyikan, atau koneksi berakhir.'))return
+  consent=true
   const id=++pending
   q('#note').textContent='Menunggu izin mikrofon…'
   try{
@@ -164,17 +177,12 @@ export function talk(side,exchange,username){
    if(id===pending)q('#note').textContent=''
   }catch{if(id===pending){mute();q('#note').textContent='Mic tidak tersedia. Periksa izin mikrofon di browser.'}}
  }
- q('#join').onclick=()=>{
-  if(!window.RTCPeerConnection){q('#no').onclick();q('#feedback').textContent='Voice tidak tersedia';return}
-  signal={id:crypto.randomUUID()}
-  q('article').hidden=true;q('aside').hidden=false;mic.hidden=false
-  mic.disabled=true
-  q('#status').textContent='Menunggu persetujuan teman…';panel.scrollTop=panel.scrollHeight
- }
+ ready()
  async function receive(s){
   if(!signal)return
-  if(!s||remote&&remote!==s.id){if(remote)fail();return}
-  if(s.to&&s.to!==signal.id){if(remote)fail();return}
+  if(!s){if(remote)reset();return}
+  if(remote&&remote!==s.id){reset();return}
+  if(s.to&&s.to!==signal.id)return
   try{
    if(!remote){
     remote=s.id;signal.to=s.id
@@ -186,7 +194,7 @@ export function talk(side,exchange,username){
     conn.onicecandidate=e=>{if(!e.candidate&&pc===conn)signal.sdp=conn.localDescription.sdp}
     if(side==='a'){
      sender=conn.addTransceiver('audio',{direction:'sendrecv'}).sender
-     bind(conn.createDataChannel('chat'))
+     bind(conn.createDataChannel('voice'))
      await conn.setLocalDescription(await conn.createOffer())
     }else conn.ondatachannel=e=>{if(pc===conn)bind(e.channel)}
    }

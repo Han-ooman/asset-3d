@@ -82,7 +82,7 @@ export function duo(open,resume,getPosition,receive,remove,begin,end,tip){
   b.innerHTML='<div class="duo"><div id="duoStatus" role="status"></div></div>'
   const el=b.firstElementChild
   if(!session){
-   el.insertAdjacentHTML('afterbegin','<p>Beda jaringan bisa. Pemain pertama membuat ruang, lalu mengirim kode ke pemain kedua.</p><button id="newRoom">Buat ruang</button><div class="duoRow"><input id="duoInput" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Kode ruang" aria-label="Kode ruang"><button id="joinRoom">Masuk</button></div><div class="note">Posisi game, arah, jenis karakter dan status sepeda dibagikan lewat server. Username dibagikan saat mendaftar Bidar. PIN tetap di perangkat. Mode lokal terputus saat terhubung.</div>')
+   el.insertAdjacentHTML('afterbegin','<p>Beda jaringan bisa. Pemain pertama membuat ruang, lalu mengirim kode ke pemain kedua.</p><button id="newRoom">Buat ruang</button><div class="duoRow"><input id="duoInput" maxlength="9" autocomplete="off" spellcheck="false" placeholder="Kode ruang" aria-label="Kode ruang"><button id="joinRoom">Masuk</button></div><div class="note">Posisi game, arah, jenis karakter dan status sepeda dibagikan lewat server. Username dibagikan saat mendaftar Bidar. PIN tetap di perangkat. Voice satu ruang otomatis tersambung dengan mic mati. Koneksi WebRTC dapat memperlihatkan IP ke teman dan layanan STUN Google. Teman bisa merekam suara. Mode lokal terputus saat terhubung.</div>')
    $('newRoom').onclick=()=>connect('create')
    $('joinRoom').onclick=()=>connect('join',$('duoInput').value.toUpperCase().replace(/[ -]/g,''))
   }else{
