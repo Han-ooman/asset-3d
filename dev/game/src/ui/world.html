@@ -25,8 +25,8 @@ section{background:#fffdf4;border:1px solid #fff9;padding:21px;color:#113e38}
 @keyframes appear{from{opacity:0;transform:scale(.91)}}
 #mainMenu{color:#fff9de;justify-items:start;padding:6vw;background:linear-gradient(95deg,#042c30ed,#06353294 38%,#03333805 78%),linear-gradient(0deg,#12292164,transparent 32%)}
 #landing{width:min(46vw,520px);text-align:center;animation:appear .55s ease-out}
-#landing h1{transform:rotate(-5deg);font:italic 1000 clamp(38px,6.9vw,102px)/.9 Georgia;letter-spacing:-.065em;color:#fff8d8;text-shadow:0 .065em #95502a,0 .095em #152e29,0 12px 24px #042f2c88;margin:4vh 0 6vh}
-#landing h1 em{font-size:1.32em;color:#ffcf51;display:block}
+
+
 #landing .kota{font-size:12px;color:#ffe6a7;letter-spacing:3px;font-weight:800}
 #landing nav{display:grid;grid-template-columns:1fr 1fr;gap:15px;width:min(95%,340px);margin:auto}
 #landing button{display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;border:1px solid #ffffff57;box-shadow:0 5px #062d29;background:#106457;padding:14px 5px;border-radius:18px;transition:.16s}
@@ -37,13 +37,13 @@ section{background:#fffdf4;border:1px solid #fff9;padding:21px;color:#113e38}
 .orn:before,.orn:after{content:'';width:72px;height:1px;background:#ffdc7e9c}
 #mainMenu .maker{position:absolute;bottom:20px;right:26px;background:white;border-radius:28px;width:145px;height:44px;object-fit:cover}
 #toMenu{width:100%;margin-top:12px;background:#e1eee5;color:#17423a}
-@media(max-aspect-ratio:1/1){#mainMenu{justify-items:center;background:linear-gradient(0deg,#032e2def,#073b3959 85%)}#landing{width:92vw}#landing h1{font-size:14vw}#mainMenu .maker{right:50%;transform:translateX(50%)}}
-@media(max-height:530px){#mainMenu{padding:2vh 5vw}#landing h1{font-size:min(11vh,7vw);margin:3vh 0 5vh}#landing nav{gap:11px}#landing button{padding:8px 4px;font-size:15px}#landing .orn,#mainMenu .maker{display:none}#landing .kota{font-size:10px}}
+@media(max-aspect-ratio:1/1){#mainMenu{justify-items:center;background:linear-gradient(0deg,#032e2def,#073b3959 85%)}#landing{width:92vw}#mainMenu .maker{right:50%;transform:translateX(50%)}}
+@media(max-height:530px){#mainMenu{padding:2vh 5vw}#landing nav{gap:11px}#landing button{padding:8px 4px;font-size:15px}#landing .orn,#mainMenu .maker{display:none}#landing .kota{font-size:10px}}
 #tools #duoEntry{display:flex;align-items:center;gap:6px;background:#09584c;color:#ffda78;padding:6px 11px}#tools #onlineChip{background:#134048;color:white}#tools #onlineChip[data-connected=yes]{background:#066a47}
 .duo{padding:6px 0}.duoRow{display:flex;gap:8px;align-items:center;margin:14px 0}.duoRow #joinRoom{margin:0}#duoInput{text-transform:uppercase;letter-spacing:2px}#roomKey{display:block;user-select:text;font:bold 30px monospace;letter-spacing:4px;margin-top:8px}#duoStatus{font-weight:bold;color:#985219;margin:6px 0}#newRoom{width:100%}
 @media(max-height:510px){#tools{top:108px;bottom:auto;align-items:start;gap:4px}#tools #duoEntry{padding:2px 9px}#tools #onlineChip{font-size:10px}}
-#landing #multi{grid-column:span 2;background:#0b8670;color:#fff9dc;font-size:19px}#landing #play{font-size:19px}#landing h1{margin:2vh 0 4vh}#mainMenu{overflow:auto;touch-action:pan-y}
-@media(max-height:530px){#landing nav{gap:8px}#landing #multi,#landing #play{font-size:16px;padding:7px}#landing h1{font-size:9vh}.orn{display:none}}
+#landing #multi{grid-column:span 2;background:#0b8670;color:#fff9dc;font-size:19px}#landing #play{font-size:19px}#mainMenu{overflow:auto;touch-action:pan-y}
+@media(max-height:530px){#landing nav{gap:8px}#landing #multi,#landing #play{font-size:16px;padding:7px}.orn{display:none}}
 #senja{display:none;position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));justify-content:center;gap:12px;z-index:90}
 .watch #senja{display:flex}.watch #hud{display:none!important}
 #senja button{border-radius:22px;background:#132729dc;color:white;padding:10px 19px;font:600 15px system-ui;border:1px solid #fff6}
@@ -66,11 +66,18 @@ body:after{bottom:0;top:auto}.watch:before,.watch:after{height:7vh}
 #festival.winner .roster{display:none}#festival.winner .dock{width:auto;min-width:240px}
 @media(max-height:530px){#festival .dock{padding:5px;bottom:3px}.roster span{padding:2px}.noteLine{margin:3px}#festival button,#festival .options button{padding:5px 8px}#festival .mast{margin:5px}}
 @media(max-width:420px){#festival .options button{font-size:12px;padding:9px 5px}.roster span{font-size:12px}}
+
+#landing h1{margin:10px auto 18px;width:min(100%,62vh);line-height:0}
+#landing h1 img{display:block;width:100%;height:auto;filter:drop-shadow(0 7px 9px #00282166)}
+@media(max-height:740px){#landing .orn{display:none}#landing h1{width:min(100%,53vh);margin:6px auto 12px}}
+@media(max-height:640px){#mainMenu{padding:2vh 4vw}#mainMenu .maker{display:none}#landing nav{gap:10px}#landing button{padding:8px 4px}}
+@media(max-height:530px){#landing h1{width:min(100%,55vh);margin:4px auto 8px}}
+@media(max-height:360px) and (min-width:520px){#landing{display:grid;width:min(86vw,660px);grid-template-columns:42% 58%;align-items:center}#landing .kota{display:none}#landing h1{width:96%}}
 </style>
 <div id=splash><img src="./logo.png" alt="SambasKu"></div>
 <div id=mainMenu hidden><div id=landing>
 <div class=kota>◆　JELAJAH SAMBAS　◆</div>
-<h1>Bejanjang<em>Lok!</em></h1>
+<h1><img src="./branding/Bejanjang-Lok.svg" alt="Bejanjang Lok!" width="1200" height="800" fetchpriority="high"></h1>
 <nav><button id=play><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 3L21 12 6 21Z"/></svg>Bejanjang Sendiri</button><button id=multi>Multiplayer</button>
 <button id=mainProfile><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0Z"/></svg>Profil</button>
 <button id=quit><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h13m-5-5 5 5-5 5"/></svg>Keluar</button></nav>
