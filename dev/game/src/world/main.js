@@ -8,7 +8,7 @@ let multiplayer
 import {bicycle} from './bicycle.js'
 import {profiles} from './profile.js'
 import {compass,solar,gates,sx,sy,reference} from '../systems/compass.js'
-import {garden,mosqueFloor,palaceBlocked,junction} from '../systems/physics.js'
+import {balaiX,balaiY,garden,mosqueFloor,palaceBlocked,junction} from '../systems/physics.js'
 import {movingWater} from '../systems/river.js'
 import {Visibility,obstacle} from '../systems/visibility.js'
 const visibility=new Visibility()
@@ -240,7 +240,7 @@ for(let j=0;j<42;j++){
  box(g,0,0,1.75,0,0,0,j%3?ink:cream,new THREE.CylinderGeometry(.238,.24,.19,8))
  walkers.push(g)
 }
-const trails=[[-30,-24,-17,-23],[-19,-17,6,-17],[-8,5,-8,20],[-26,6,-17,-4],[-2,-10,-2,6],[-29,-7,-29,4],[-14,-21,-8,-31],[10,16,40,16],[-25,-31,-11,-31],[0,-31,11,-30]]
+const trails=[[-30,-24,-17,-23],[-19,-17,6,-17],[-8,5,-8,20],[-20,6,-17,-4],[-2,-10,-2,6],[-20,-7,-20,4],[-14,-21,-8,-31],[10,16,40,16],[-25,-31,-11,-31],[0,-31,11,-30]]
 function life(dt){
  hour+=dt/(dusk.active?90:20);if(hour>=24){hour-=24;day++;coins+=15;tip('Hari baru • +15 koin')}
  let stage=phase(),w=sky(),night=stage===3,light=clamp((7.6-Math.abs(hour-12))/2,0,1),warm=clamp(1-Math.abs(Math.abs(hour-12)-5.8)/2,0,1)
@@ -599,7 +599,7 @@ function tick(dt){
  context()
  let elev=.15+floorY
  if(!room&&!aquatic()&&bridges.some(u=>Math.abs(px-u)<2.35)&&Math.abs(py-bank(canal,px)-3)<5)elev+=.33
- if(!room&&Math.abs(py-12)<3&&(Math.abs(px+30)<4||Math.abs(px-11)<4))elev+=.37
+ if(!room&&Math.abs(py-balaiY)<3&&balaiX.some(c=>Math.abs(px-c)<4))elev+=.37
  pos(halo,px,py,elev+.04);halo.visible=!aquatic();halo.scale.setScalar(ride==='jalan'?.68:1.35)
  pos(hero,px,py,elev+jumpY);hero.visible=!aquatic()
  drive(a,b,elev)
@@ -640,6 +640,11 @@ async function load(){
  g.updateMatrixWorld(true)
  let groups=new Map()
  for(let o of [...g.children]){
+ if(o.name.startsWith('Balai_terbuka')){
+  o.position.x=balaiX[o.position.x<0?0:1]
+  o.position.z=-balaiY
+  o.updateMatrixWorld(true)
+ }
  let a=o.position.x,b=-o.position.z,k=o.name
  if(/^(Jalan_kampung|Warung|Pengunjung|Tenda)/.test(k))continue
  if(k.startsWith('Sampan')){if(!boat){boat=o.clone();land.add(boat)}continue}

@@ -1,3 +1,4 @@
+export const balaiX=[-26,5],balaiY=2
 export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 export const junction=(x,y,r=0)=>x>=22+(-86-y)*.48+r&&x<=40+(-71-y)*.3-r&&y>=-111+r&&y<=-86+(x-22)*5/6+12
 export function mosqueFloor(x,y,prev){
@@ -21,8 +22,8 @@ export function garden(x,y,r,air){
  if(a>3.53-r&&a<21.65+r&&Math.abs(y+26)<r+.25)return true
  if(Math.abs(a-3.65)<.94+r&&(Math.abs(y-13)<2+r||Math.abs(y+29)<2+r))return true
  if(Math.abs(a-3.35)<.25+r&&[8.6,19,24,-25].some(b=>Math.abs(y-b)<.25+r))return true
- for(const c of [-30,11]){
-  let u=Math.abs(x-c),v=Math.abs(y-12)
+ for(const c of balaiX){
+  let u=Math.abs(x-c),v=Math.abs(y-balaiY)
   if(Math.abs(u-3.8)<r+.1&&v<2.9+r||Math.abs(v-2.8)<r+.1&&u>1.78-r&&u<3.8+r)return true
  }
  if(Math.abs(y+3.95)<r+.5&&a<3.5+r&&air<1.1)return true

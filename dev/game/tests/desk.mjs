@@ -17,6 +17,15 @@ globalThis.Path2D=class{lineTo(){} closePath(){}}
 await load()
 import assert from 'node:assert/strict'
 account={username:()=>'Hanafi',home:()=>1}
+const huts=land.children.filter(o=>o.name.startsWith("Balai_terbuka"))
+assert.equal(huts.length,2)
+for(const hut of huts){
+ const bounds=new THREE.Box3().setFromObject(hut,true),x=hut.position.x,y=-hut.position.z
+ console.log(hut.name,bounds.min,bounds.max)
+ assert(-bounds.min.z<9.25 && bounds.max.x<12.1)
+ assert(walkable(x,y) && walkable(x,y-2.8) && !walkable(x+3.8,y))
+ assert(walkable(x,10) && !walkable(x,10.95))
+}
 assert.equal(vehicles.length,3)
 assert(!walkable(-9,-40));assert(walkable(-9,-37))
 for(const [x,y] of docks){assert(walkable(x,y));if(x!==-9)assert(!walkable(x,y+3))}
