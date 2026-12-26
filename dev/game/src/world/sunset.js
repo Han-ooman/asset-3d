@@ -62,13 +62,13 @@ export function sunset(scene,land,box,group,pin,walls,fish){
    }
    panel.firstChild.hidden=!fish.fishing&&hour>=17&&hour<18
    const s=t*t*(3-2*t),aspect=innerWidth/innerHeight
-   const aim=new T.Vector3(x,1.43,z).lerp(new T.Vector3(x-(fish.fishing?0:.08),fish.fishing?1.54:1.5,z+(fish.fishing?.12:.45)),s)
+   const aim=new T.Vector3(x,1.43,z).lerp(new T.Vector3(x-(fish.fishing?0:.08),fish.fishing?1.54:1.5,z+(fish.fishing?-.26:.45)),s)
    const from=cam.position.clone().sub(aim)
    const start=Math.atan2(from.x,from.z),diff=Math.PI-(fish.fishing?0:Math.PI/18)-start
    const angle=start+s*Math.atan2(Math.sin(diff),Math.cos(diff))
-   const pitch=Math.asin(from.y/from.length())*(1-s)+(fish.fishing?.27:-.09)*s
+   const pitch=Math.asin(from.y/from.length())*(1-s)+(fish.fishing?.31:-.09)*s
    const distance=from.length()**(1-s)-s
-   const fov=Math.min(74,52/Math.min(1,aspect))
+   const fov=Math.min(78,(fish.fishing?62:52)/Math.min(1,aspect))
    eye.aspect=aspect
    eye.fov=360/Math.PI*Math.atan((span/(2*aspect)*(1-s)**2+Math.tan(fov*Math.PI/360)*s*s*s*(distance+1))/(distance+1))
    eye.position.copy(aim).addScaledVector(new T.Vector3(Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),Math.cos(angle)*Math.cos(pitch)),distance)

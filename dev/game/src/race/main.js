@@ -43,6 +43,48 @@ for(let s of [-1,1]){
  }
  for(let x=0;x<=150;x+=5)prop(x%10?0xfff1ce:0xf25734,x,.03,s*2.95,.4,.38,.4,dot)
 }
+// Rows of spectators behind the river edge. Animate only the cheering arms.
+const fans=[],shirts=[0xf3b129,0x127766,0xc54443,0x5867a8,0xffefc7,0x1687a2]
+for(const side of [-1,1]){
+ for(let i=0;i<182;i++){
+  const x=i*.94-8
+  if((i%23)>17&&x<141)continue
+  for(let row=0;row<(x>140?3:2);row++){
+   if(row&&i%3===0)continue
+   const z=side*(17.38+row*.92),a=x+row*.31
+   const shirt=shirts[(i*7+row*3+(side+1))%shirts.length],skin=i%3?0xd58b55:0xad633c
+   const y=.4+row*.16,k=i%6===0?.79:1
+   if(row)prop(0x855039,a,.39+row*.08,z,1,row*.16,.92)
+   for(const sign of [-1,1])prop(0x21303c,a+.105*sign,y+.26*k,z,.17,.52*k,.21)
+   prop(shirt,a,y+.79*k,z,.46,.61*k,.31)
+   prop(0x772e39,a,y+.57*k,z,.48,.22*k,.33)
+   prop(0xffc954,a,y+.64*k,z,.49,.037,.34)
+   prop(skin,a,y+1.31*k,z,.4,.44*k,.36)
+   prop(i%3===0?shirt:0x192031,a,y+1.55*k,z,.45,.18,.4)
+   if(i%3===0)prop(shirt,a,y+1.26*k,z+side*.16,.48,.46,.19)
+   for(const sign of [-1,1])prop(0x192031,a+sign*.091,y+1.34*k,z-side*.187,.038,.048,.025)
+   prop(shirt,a-.28,y+.85*k,z,.13,.42,.18,box,-.35)
+   fans.push([a+.22,y+1.01*k,z,i+row])
+   if(i%11===1&&!row){
+    prop(0x714527,a-.35,y+1.45,z,.035,1.9,.035)
+    prop(shirt,a+.04,y+2.22,z,.8,.42,.045)
+    prop(0xffe9aa,a+.04,y+2.22,z,.22,.22,.052,box,Math.PI/4)
+   }
+  }
+ }
+}
+const cheering=new T.InstancedMesh(box,new T.MeshLambertMaterial({color:0xd58b55}),fans.length)
+cheering.frustumCulled=false;scene.add(cheering)
+const arm=new T.Object3D()
+function cheer(t){
+ fans.forEach(([x,y,z,phase],i)=>{
+  const angle=.65+.56*Math.sin(t*5+phase)
+  arm.position.set(x+.265*Math.sin(angle),y+.265*Math.cos(angle),z)
+  arm.scale.set(.135,.56,.15);arm.rotation.z=-angle;arm.updateMatrix()
+  cheering.setMatrixAt(i,arm.matrix)
+ })
+ cheering.instanceMatrix.needsUpdate=true
+}
 for(let i=0;i<36;i++)for(let j=0;j<2;j++)prop((i+j)%2?0xfefefe:0x142e35,156.8+j*.58,-.086,(i-17.5)*.6,.58,.03,.6)
 for(let {c,g,ms} of batches.values()){
  let o=new T.InstancedMesh(g,new T.MeshLambertMaterial({color:c}),ms.length)
@@ -163,7 +205,7 @@ function frame(now){
  }
  const intro=state==='intro'
  zoom+=((intro? .88:1)-zoom)*.085
- let a=innerWidth/innerHeight,w=Math.max(25,(ticket.online?26:19)*a)*zoom,h=w/a
+ let a=innerWidth/innerHeight,w=Math.max(25,(ticket.online?32:29)*a)*zoom,h=w/a
  cam.left=-w/2;cam.right=w/2;cam.top=h/2;cam.bottom=-h/2;cam.updateProjectionMatrix()
  let x=p.x+(intro?0:2),z=intro?Math.min(h*.22,6):0
  cam.position.set(x-8, intro?15:24,z+25);cam.lookAt(x,0,z);cam.updateMatrixWorld()
@@ -181,7 +223,7 @@ function frame(now){
  b.crew.forEach(m=>m.rotation.z=-angle)
  b.foam.forEach((m,i)=>{let f=(i%12+now*.009)%12;m.visible=b.v>.6;m.position.set(b.x-4-f*.55,-.06,b.o.position.z+(i<12?1:-1)*(.38+f*.14));m.scale.set(.9,.11,.19)})
  }
- water.value=now*.001
+ cheer(now*.001);water.value=now*.001
  boats.forEach((b,i)=>water.wake.value[i].set(b.x,b.o.position.z,0,Math.min(1,b.v/8)))
  renderer.render(scene,cam)
 }

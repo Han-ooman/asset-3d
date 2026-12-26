@@ -134,9 +134,15 @@ export function profiles(models,hero,open,resume,settings,progress){
  function profile(){
  if(!$('hud').hidden)home=null
  open(user.name,'',home?'Menu utama':'Kembali bermain',home||resume,'Pengaturan',settings)
- body('<canvas id=avatar width=280 height=360></canvas><div id=summary></div><button id=style>Busana</button> <button id=logout>Keluar akun</button>')
+ body('<canvas id=avatar width=280 height=360></canvas><div id=summary></div><button id=style>Busana</button> <button id=ember>Ember</button> <button id=logout>Keluar akun</button>')
  draw(user.gender,$('avatar'),user.look)
  $('summary').textContent=genders[user.gender]+'   ·   '+progress.get().length+' / 4 cap'+(user.home?' · Rumah '+user.home:'')
+ $('ember').textContent='Ember · '+(user.ember?.count||0)
+ $('ember').onclick=()=>{
+  const e=user.ember||{count:0,grams:0,best:0,last:0}
+  open('Ember','', 'Kembali ke profil',profile)
+  body('<div style="padding:20px;background:#0c4944;color:#fff;border-radius:18px"><strong style="font-size:26px;color:#ffda76">'+e.count+' ikan</strong><p>Total berat · '+(e.grams/1000).toLocaleString('id-ID')+' kg</p><p>Terbesar · '+e.best+' g</p><p>Terakhir · '+e.last+' g</p></div><p>Memancing di kursi dekat bangku Senja. Hasil tersimpan di profil pada perangkat ini.</p>')
+ }
  $('style').onclick=wardrobe
  $('logout').onclick=()=>{localStorage.removeItem(sessionKey);location.reload()}
  }
@@ -169,5 +175,10 @@ export function profiles(models,hero,open,resume,settings,progress){
   wantProfile=showProfile;home=menu
   if(user?.name)enter();else login()
  }
- return {look:()=>user?.look||[0,0,0,0],preview,start,restore,home:()=>user?.home,move:id=>{user.home=id;store()},gender:()=>user?.gender,username:()=>user?.name,profile,rename,save(){user.stamps=progress.get();store()}}
+ function addFish(grams){
+  const prev=user.ember,e=prev||{count:0,grams:0,best:0}
+  user.ember={count:e.count+1,grams:e.grams+grams,best:Math.max(e.best,grams),last:grams}
+  try{store();return true}catch{user.ember=prev;return false}
+ }
+ return {addFish,look:()=>user?.look||[0,0,0,0],preview,start,restore,home:()=>user?.home,move:id=>{user.home=id;store()},gender:()=>user?.gender,username:()=>user?.name,profile,rename,save(){user.stamps=progress.get();store()}}
 }

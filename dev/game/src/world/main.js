@@ -10,7 +10,7 @@ import {bicycle} from './bicycle.js'
 import {profiles} from './profile.js'
 import {compass,solar,gates,sx,sy,reference} from '../systems/compass.js'
 import {balaiX,balaiY,garden,mosqueFloor,palaceBlocked,junction} from '../systems/physics.js'
-import {movingWater} from '../systems/river.js'
+import {movingWater,schools} from '../systems/river.js'
 import {Visibility,obstacle} from '../systems/visibility.js'
 const visibility=new Visibility()
 import * as THREE from 'three'
@@ -87,7 +87,7 @@ function pin(parent,a,b,label,color='#0a4947',z=3.6){
  let m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false}));m.renderOrder=20;pos(m,a,b,z);parent.add(m);markers.push([m,width/112]);return m}
 function npc(r,a,b,name,c,txt){
  let p=person(rooms[r],c);pos(p,a,b,r?0.08:.14);p.rotation.y=-.55;let tag=pin(rooms[r],a,b,name,'#8d4425');people.push({r,a,b,name,txt,p,tag,x0:a,y0:b,t:0})}
-const fish=angling(land,pin,walls)
+const fish=angling(land,pin,walls,g=>account.addFish(g))
 const dusk=sunset(scene,land,box,group,pin,walls,fish)
 pin(land,desk.a,desk.b,'Daftar Bidar','#9b461d',4.15)
 npc(0,-12,-8,'Ayu',0xe86d31,'Selamat datang di Sambas! Ayo kumpulkan empat cap perjalanan. Mampir ke keraton dan masjid, lalu cari Pak Udin di seberang sungai. Sepeda tersedia di alun-alun.')
@@ -334,6 +334,7 @@ function dist(a,b){return H(px-a,py-b)}
 function closest(){return docks.reduce((p,q)=>dist(p[0],p[1])<dist(q[0],q[1])?p:q)}
 let floorY=0,jumpY=0,vy=0,vx=0,vz=0,smoothYaw=reference-pi/4,followX=null,followY=0
 const waters=[]
+const swim=schools(land,bank,north,south)
 function stopMotion(){floorY=jumpY=vy=vx=vz=0;followX=null;chat=null}
 function jump(){if(active&&!(room===2&&px< -10.5)&&ride==='jalan'&&jumpY===0&&vy===0)vy=6.7}
 $('jump').onclick=jump
@@ -596,6 +597,7 @@ if(!MOBILE){window.onkeydown=e=>{let k=e.key.toLowerCase();if(festival?.active||
 window.onkeyup=e=>keys[e.key.toLowerCase()]=false};onblur=release;onresize=()=>dirty=true
 function tick(dt){
  time+=dt;life(dt)
+ if(!room)swim(time)
  let u=0,v=0;if(!MOBILE){u=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0);v=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)}
  if(finger&&H(finger[2],finger[3])>6){u=finger[2];v=finger[3]}
  smoothYaw=THREE.MathUtils.damp(smoothYaw,yaw,12,dt);let theta=pi/4+smoothYaw,co=Math.cos(theta),si=Math.sin(theta),a=u*co-v*si,b=-u*si-v*co
@@ -640,7 +642,7 @@ function loop(t){let dt=Math.min(.083,(t-last)/1000);last=t
 function decode(id){let s=atob($('data'+id).textContent),arr=new Uint8Array(s.length);for(let i=0;i<s.length;i++)arr[i]=s.charCodeAt(i);return arr}
 function stateForPeer(){
  const water=ride==='sampan'?1:ride==='perahu motor'?2:0
- return {fishing:fish.seat,username:account.username(),room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
+ return {reel:fish.reel,fishing:fish.seat,username:account.username(),room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
 }
 async function load(){
  let loader=new GLTFLoader()

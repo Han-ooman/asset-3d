@@ -123,7 +123,7 @@ export function nearby(scene,models,open,resume,tip,getPosition,craft=[],onSeats
    }
    walk.weight=p.cycling?0:Math.min(1,dist/Math.max(.001,dt*2));idle.weight=1-walk.weight;mixer.update(dt)
    if(p.cycling){bike.position.copy(base);bike.rotation.y=body.rotation.y-Math.PI/2;rig.advance(dist);rig.pose(body)}
-   if(p.fishing)sit(body,p.fishing)
+   if(p.fishing)sit(body,p.fishing,p.reel)
    tag.position.copy(body.position);tag.position.y+=2.42
    const size=span*13/innerWidth;tag.scale.set(size,size,1)
   }

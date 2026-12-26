@@ -26,8 +26,9 @@ function shoreline(banks){
 }
 export function movingWater(mat,banks=null){
  const clock={value:0,sheen:{value:0},day:{value:1},rain:{value:0},wake:{value:Array.from({length:5},()=>new T.Vector4(0,0,0,0))}}
+ if(banks){mat.transparent=true;mat.depthWrite=false;mat.forceSinglePass=false}
  const coast={value:shoreline(banks)}
- mat.customProgramCacheKey=()=> 'sambas-ripple-3'
+ mat.customProgramCacheKey=()=> 'sambas-clear-4'
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{flowTime:clock,sheenGold:clock.sheen,dayLevel:clock.day,storm:clock.rain,bankMap:coast,craft:clock.wake})
   s.vertexShader='varying vec3 riverPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -79,6 +80,13 @@ export function movingWater(mat,banks=null){
    float fresnel=pow(1.-clamp(viewRay.y+.06*ripple,0.,1.),3.);
    float glint=exp(-13.*abs(viewRay.x-.174+.052*b+.03*c));
    float surfaceMask=smoothstep(-1.13,-1.01,riverPos.y);
+   float lace=sin(3.7*p.x+.9*b+t*.63)+cos(4.2*p.y+1.3*a-t*.74);
+   float caustic=fine*pow(max(0.,1.-abs(lace)*.98),5.);
+   vec3 bed=mix(vec3(.009,.19,.22),vec3(.27,.53,.38),shallow);
+   bed+=vec3(.09,.17,.12)*caustic*(.25+.75*shallow);
+   bed*=.88+.12*sin(1.8*p.x+b)*cos(1.5*p.y+a);
+   diffuseColor.rgb=mix(bed,diffuseColor.rgb,surfaceMask);
+   diffuseColor.a=mix(1.,clamp(.24+.19*coast.x+.39*fresnel+.19*storm+.37*fleck+wakeFoam,.2,1.),surfaceMask);
    `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     normal=normalize(normal+mat3(viewMatrix)*vec3(.068*a,0.,.12*b+.06*c*fine)*surfaceMask);`)
     .replace('#include <opaque_fragment>',`
@@ -88,4 +96,34 @@ export function movingWater(mat,banks=null){
     #include <opaque_fragment>`)
  }
  return clock
+}
+
+// Schools share a single draw call. Keep each swimming loop inside both banks.
+export function schools(parent,bank,north,south){
+ const groups=[[-28,40],[-17,44],[-48,48],[-78,52],[-91,66],[-60,68],[-33,69],[-6,59],[8,43],[20,64],[39,48],[58,36],[77,32],[96,25]]
+ const shapes=new T.InstancedMesh(new T.SphereGeometry(1,9,6),new T.MeshLambertMaterial({flatShading:true}),groups.length*6*4)
+ shapes.frustumCulled=false
+ parent.add(shapes)
+ const pose=new T.Object3D(),c=new T.Color()
+ for(let i=0;i<shapes.count;i++)shapes.setColorAt(i,c.setHex([0x075066,0xbde2a2,0xff7942,0xe89131][i%4]))
+ return time=>{
+  let n=0
+  groups.forEach(([x,z],i)=>{
+   const t=time*(.35+i%4*.05)+i*2
+   for(let j=0;j<6;j++){
+    const u=t-j*.24,a=x+(3+j*.23)*Math.sin(u),b=T.MathUtils.clamp(z+(1.5+j*.23)*Math.cos(u)+j*.26,-bank(north,a)+2,-bank(south,a)-2)
+    const h=-1.36-.18*Math.sin(time+j),yaw=Math.atan2(.55*Math.sin(u),Math.cos(u)),swim=Math.sin(time*9+j)
+    function part(offset,y,w,r,d,angle){
+     pose.position.set(a+offset*Math.cos(yaw),h+y,b-offset*Math.sin(yaw))
+     pose.rotation.set(0,yaw+angle,0);pose.scale.set(w,r,d);pose.updateMatrix()
+     shapes.setMatrixAt(n++,pose.matrix)
+    }
+    part(0,0,.43,.13,.112,.06*swim)
+    part(.03,-.04,.35,.118,.116,0)
+    part(-.45,0,.15,.16,.032,.65*swim)
+    part(-.07,.12,.108,.06,.024,0)
+   }
+  })
+  shapes.instanceMatrix.needsUpdate=true
+ }
 }
