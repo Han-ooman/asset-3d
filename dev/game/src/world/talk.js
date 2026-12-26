@@ -22,6 +22,10 @@ export function talk(side,exchange,username){
  header{margin-bottom:6px;position:sticky;top:0;z-index:1;background:#092f32}small{display:block;color:#c1ddd6;font-size:11px}
  #error,#feedback{color:#ffda86}
  @media(max-height:510px){section{padding:9px}#log{max-height:52px}}
+ .compact{padding:7px}.compact header{position:static;margin-bottom:3px}
+ .compact header small{display:none}.compact #log{max-height:38px}
+ .compact #log div{margin:2px 0;padding:4px 7px}
+ .compact .icon{height:32px;width:32px}
  </style>
  <section><header><div><b>Chat publik</b><small>Semua ruang · Jaga PIN dan kode ruang</small></div>
  <button class="icon" id="voice" title="Voice satu ruang" aria-label="Gabung voice satu ruang"></button>
@@ -47,17 +51,27 @@ export function talk(side,exchange,username){
   mic.setAttribute('aria-pressed',String(!!track))
   mic.classList.toggle('hot',!!track)
  }
+ const tools=room.parentElement
+ const blockers=[...document.querySelectorAll('#hud aside,#hud footer,#jump,#bearing,#tip,#stick,#chat')]
  function layout(){
-  if(panel.hidden)return
-  const rect=room.parentElement.getBoundingClientRect()
-  const beside=rect.right+12+324+12<=innerWidth
-  const top=beside?Math.min(rect.top,innerHeight*.19):rect.bottom+8
-  panel.style.left=(beside?rect.right+12:12)+'px'
-  panel.style.top=top+'px'
-  panel.style.maxHeight='calc(100dvh - '+(top+12)+'px)'
+  const rect=tools.getBoundingClientRect()
+  if(!rect.height)return
+  const left=rect.left,top=rect.bottom+10
+  let width=Math.min(324,innerWidth-left-10),bottom=innerHeight-10
+  for(const el of blockers){
+   const r=el.getBoundingClientRect()
+   if(!r.width||!r.height||r.bottom<=top||r.left>=left+width+10)continue
+   // Keep the right controls accessible, or stop above a centered action.
+   if(r.left-left>=244)width=Math.min(width,r.left-left-10)
+   else bottom=Math.min(bottom,r.top-10)
+  }
+  const available=bottom-top
+  Object.assign(panel.style,{left:left+'px',top:top+'px',width:width+'px',
+   maxHeight:Math.max(0,available)+'px',visibility:available<48?'hidden':'visible'})
+  panel.classList.toggle('compact',available<180)
  }
  const observer=new ResizeObserver(layout)
- observer.observe(room.parentElement)
+ for(const el of [tools,...blockers])observer.observe(el)
  window.addEventListener('resize',layout)
  layout()
  label()
