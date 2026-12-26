@@ -2,8 +2,9 @@ export const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 export const junction=(x,y,r=0)=>x>=22+(-86-y)*.48+r&&x<=40+(-71-y)*.3-r&&y>=-111+r&&y<=-86+(x-22)*5/6+12
 export function mosqueFloor(x,y,prev){
  if(Math.abs(x)>9.39||Math.abs(y)>7.44)return -1
- if(x< -7.92&&y>=-2.65&&y<=5.35){
-  const h=clamp((y+2.56)*.567,0,4.4)
+ if(x< -7.53&&y>=-2.53&&y<=5.35){
+  if(x> -8.12)return -1
+  const h=clamp(Math.ceil((y+2.45)/.35)*.2,0,4.4)
   return Math.abs(h-prev)<.41?h:-1
  }
  if(prev>4.05){
@@ -11,7 +12,7 @@ export function mosqueFloor(x,y,prev){
   if(x< -7.92||y<5.61&&x<0||x<7.04&&y<0||x>=0&&y>=0&&Math.hypot(x/6.65,y/5.25)<1.07)return -1
   return 4.4
  }
- if(prev>.36||x< -7.53&&y> -2.55||Math.abs(x-3.12)<1.26&&Math.abs(y+5.88)<1.35||Math.hypot(x-5.8,y+5.9)<1.47)return -1
+ if(prev>.15||x< -7.53&&y> -2.55||Math.abs(x-3.12)<1.26&&Math.abs(y+5.88)<1.35||Math.hypot(x-5.8,y+5.9)<1.47)return -1
  return 0
 }
 export function garden(x,y,r,air){
@@ -25,7 +26,7 @@ export function garden(x,y,r,air){
   if(Math.abs(u-3.8)<r+.1&&v<2.9+r||Math.abs(v-2.8)<r+.1&&u>1.78-r&&u<3.8+r)return true
  }
  if(Math.abs(y+3.95)<r+.5&&a<3.5+r&&air<1.1)return true
- if(Math.abs(x+27.6)<.91+r&&Math.abs(y+11)<1.3+r||Math.abs(x+24.6)<.91+r&&Math.abs(y+20)<1.3+r)return true
+
  return false
 }
 export function palaceBlocked(x,y){

@@ -1,6 +1,6 @@
 import * as T from 'three'
-export function makeHouse(){
- const root=new T.Group(),walls=[],wood=0x914929,honey=0xc37841,cream=0xffedc5,teal=0x267a71,gold=0xfcb741,navy=0x244657
+export function makeHouse(type=0){
+ const root=new T.Group(),walls=[],wood=0x914929,honey=0xc37841,cream=0xffedc5,teal=[0x267a71,0x99434c,0x335480][type],gold=0xfcb741,navy=0x244657
  const mat=new Map()
  function part(name,x,z,y,w,d,h,c,geo){
   if(!mat.has(c))mat.set(c,new T.MeshLambertMaterial({color:c,flatShading:true}))
@@ -36,6 +36,13 @@ export function makeHouse(){
  for(let x of [-6.34,-4.9])part('Bantal',x,5.08,.94,1.2,.7,.33,0xfff9e8)
  block('Lemari',-2.95,4.95,2.44,1.24,1.25,wood)
  for(let x of [-3.25,-2.65])part('Daun lemari',x,4.27,1.25,.54,.09,2.16,honey)
+ if(type===2){
+  block('Rak buku',-7.1,-2,1.7,.76,4,wood)
+  for(let j=0;j<13;j++)part('Buku',-6.68,-3.7+j*.27,1.25,.15,.21,.65,[gold,teal,cream][j%3])
+  part('Tikar anyam',-3.8,-2,.13,4.9,4,.04,teal)
+  block('Meja lesehan',-3.9,-2,.4,2.4,1.1,honey)
+  for(let j of [-1,1])for(let x of [-4.62,-3.17])block('Bantal duduk',x,-2+j*1.19,.25,1,.86,gold)
+ }else{
  block('Sofa',-5.8,-2,.56,1.72,4,teal)
  part('Sandaran',-6.5,-2,.89,.4,4,1,teal)
  for(let i=-1;i<2;i++)part('Bantal sofa',-6.12,-2+i*1.26,.98,.46,1.14,.8,i?0xffb64d:cream).rotation.z=.21
@@ -43,6 +50,7 @@ export function makeHouse(){
  for(let x of [-5.8,-1.8])part('Corak',x,-2,.134,.1,4.27,.02,gold)
  block('Meja tamu',-3.45,-2,.59,1.28,2.4,honey)
  for(let z of [-2.45,-1.6])part('Cangkir',-3.4,z,.71,0,0,0,cream,new T.CylinderGeometry(.15,.11,.24,10))
+ }
  block('Meja dapur',4.5,5.18,1.03,6,.99,teal)
  part('Permukaan dapur',4.5,5.18,1.09,6.1,1.12,.14,cream)
  part('Bak cuci',2.6,5.18,1.18,1.4,.72,.05,navy)
@@ -56,5 +64,13 @@ export function makeHouse(){
  for(let [x,z] of [[7,3],[-7,-4.9],[.1,5],[7,-5]])pot(x,z)
  part('Permadani',4.1,-3.2,.118,4.3,2.83,.04,navy)
  for(let i=-2;i<=2;i++)part('Motif songket',4.1+i*.74,-3.2,.15,.44,.44,.03,gold).rotation.y=.785
- return {root,valid:(x,z)=>Math.abs(x)<7.55&&Math.abs(z)<5.64&&!walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)}
+ if(type===1){
+  block('Meja tulis',4.4,-4.65,.93,3.45,.85,honey)
+  block('Bangku',4.4,-3.7,.54,1,.62,wood)
+  part('Buku terbuka',4.4,-4.65,.98,.85,.55,.05,cream)
+  root.scale.x=-1
+  for(const wall of walls)wall[0]*=-1
+ }
+ for(let x of [3.6,5.5])for(let s of [-1,1])part('Nasi',x,1.48+s*.44,1.04,0,0,0,0xfff5d6,new T.SphereGeometry(.19,8,6)).scale.y=.6
+ return {root,sign:type===1?-1:1,valid:(x,z)=>Math.abs(x)<7.55&&Math.abs(z)<5.64&&!walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)}
 }

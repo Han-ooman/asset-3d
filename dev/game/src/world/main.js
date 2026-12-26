@@ -1,3 +1,5 @@
+import {festival as setupFestival} from './festival.js'
+import {streets,emblem,hall} from './detail.js'
 import {sunset} from './sunset.js'
 import {makeHouse} from './house.js'
 import {nearby} from './nearby.js'
@@ -35,8 +37,8 @@ function closestGate(){
 const north=[[-108,-28],[-90,-33],[-70,-36],[-52,-35],[-10,-35],[9,-34],[52,-25],[67,-19],[89,-5],[108,4]],south=[[-108,-75],[-72,-80],[-41,-82],[-18,-87],[4,-91],[22,-86],[40,-71],[55,-59],[72,-51],[90,-44],[108,-38]]
 function bank(P,a){let j=1;while(j<P.length-1&&a>P[j][0])j++;let [b,c]=P[j-1],[e,f]=P[j];return c+(a-b)*(f-c)/(e-b)}
 const canal=[[-108,82],[-75,80],[-39,73],[-16,75],[16,70],[54,64],[82,68],[108,63]],bridges=[-88,-55,48,86]
-const land=new THREE.Group(),palace=new THREE.Group(),mosque=new THREE.Group(),house=makeHouse(),houses=[],rooms=[land,palace,mosque,house.root],walls=[],batches=[]
-scene.add(...rooms);house.root.visible=false;let address=null,returnPoint=null
+const land=new THREE.Group(),palace=new THREE.Group(),mosque=new THREE.Group(),homes=[0,1,2].map(makeHouse),houses=[];let house=homes[0],rooms=[land,palace,mosque,house.root],walls=[],batches=[]
+scene.add(...rooms,...homes.slice(1).map(h=>h.root));homes.forEach(h=>h.root.visible=false);let address=null,returnPoint=null
 const pos=(g,x,y,z=0)=>g.position.set(x,z,-y)
 function box(g,x,y,z,w,d,h,c,geo){let m=new THREE.Mesh(geo||new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c,flatShading:true}));pos(m,x,y,z);g.add(m);return m}
 function group(g){let u=new THREE.Group;g.add(u);return u}
@@ -218,9 +220,9 @@ let routes=[]
 for(let j=0;j<4;j++){
  let o=group(land);for(let i of [-1,1])box(o,0,i*.34,0,.19,.79,.105,ink).rotation.x=i*.38;routes.push(o)
 }
-const market=[[-26,-11,'Mak Ani','Bubur pedas',8],[-23,-20,'Bang Ali','Jeruk sambal',5]]
+const market=[[-26,-11,'Mak Ani','Bubur pedas',8],[-26,-16,'Bang Ali','Jeruk sambal',5],[-26,-21,'Kak Siti','Kue lapis',4]]
 for(let [a,b,n,food,price] of market){
- npc(0,a,b,n,0x9b366a,'');let p=people.at(-1);p.sale={food,price};p.shop=group(land);pos(p.shop,a-1.6,b,.11)
+ walls.push([a-1.6,b,1.18,1.7]);npc(0,a,b,n,0x9b366a,'');let p=people.at(-1);p.sale={food,price};p.shop=group(land);pos(p.shop,a-1.6,b,.11)
  box(p.shop,0,0,.5,1.55,2.5,.96,brown);box(p.shop,0,0,1,1.77,2.7,.14,cream)
  for(let j of [-1,1])box(p.shop,0,j,1.85,.11,.11,2,brown)
  for(let k=0;k<7;k++){box(p.shop,0,k*.43-1.29,2.85,2.45,.43,.26,k%2?cream:green);box(p.shop,0,k*.31-.93,1.22,.45,.24,.28,k%2?gold:0xed5825)}
@@ -258,18 +260,22 @@ function life(dt){
  if(shower.visible){
  for(let i=0;i<540;i++){let k=i*6,t=24-(i*3.17+time*22)%24;rainArray[k]=px+(i*13.97%48)-24+.18*t;rainArray[k+1]=t;rainArray[k+2]=-py+(i*5.381%48)-24;rainArray[k+3]=rainArray[k]-.19;rainArray[k+4]=t-1;rainArray[k+5]=rainArray[k+2]}
  rainGeo.attributes.position.needsUpdate=true}
- routes.forEach((g,i)=>{g.visible=!night&&w!=2;pos(g,40*Math.sin(time*.15+i*.23)-10,24*Math.cos(time*.17)+i*2,12+Math.sin(time+i));g.children.forEach((wing,k)=>wing.rotation.x=(k?1:-1)*Math.sin(time*7+i)*.63)})
+ routes.forEach((g,i)=>{g.visible=!night&&w!=2;pos(g,40*Math.sin(time*.15+i*.23)-10,24*Math.cos(time*.17)+i*2,17+Math.sin(time+i)+18*THREE.MathUtils.smoothstep(40*Math.sin(time*.15+i*.23)-10,-5,11));g.children.forEach((wing,k)=>wing.rotation.x=(k?1:-1)*Math.sin(time*7+i)*.63)})
  walkers.forEach((g,j)=>{
  let [a,b,u,v]=trails[j%trails.length],f=.5+.49*Math.sin(time*(.12+.02*(j%4))+j*2.34),waiting=stage===1&&j%6===0
  if(waiting){a=u=-25+j%5;b=v=-13-j%4}
  g.visible=j<(night?8:w===2?15:stage===0?34:42)
  pos(g,a+(u-a)*f+(j%3)*.39,b+(v-b)*f,.11+(waiting?0:.049*Math.abs(Math.sin(5*time+j))))
+ if(!room&&!aquatic()&&g.visible){
+ const dx=g.position.x-px,dz=g.position.z+py,r=ride==='jalan'?.75:.96,len=H(dx,dz)
+ if(len<r){g.position.x=px+r*(len?dx/len:1);g.position.z=-py+r*(len?dz/len:0)}
+ }
  g.rotation.y=Math.atan2(u-a,b-v);g.children[0].rotation.x=waiting?0:.42*Math.sin(time*6+j);g.children[1].rotation.x=-g.children[0].rotation.x
  })
  people.forEach((p,j)=>{
  if(p.sale){p.closed=hour<6||hour>=19;p.p.visible=p.shop.visible=!p.closed;p.tag.visible=!p.closed&&chat?.p!==p;return}
  p.tag.visible=chat?.p!==p;let l=p.r?1.3:2.05,dist0=dist(p.a,p.b),walk=night||dist0<3.6?0:1
- if(walk){p.a=p.x0+l*Math.sin(p.t+j*.5);p.b=p.y0+.47*Math.cos(p.t+j*.5);p.t+=dt*.53}
+ if(walk){p.t+=dt*.53;p.a=THREE.MathUtils.damp(p.a,p.x0+l*Math.sin(p.t+j*.5),4,dt);p.b=THREE.MathUtils.damp(p.b,p.y0+.47*Math.cos(p.t+j*.5),4,dt)}
  pos(p.p,p.a,p.b,p.r?.15:.13);pos(p.tag,p.a,p.b,2.89);p.p.walk(walk*.39*Math.sin(time*5+j));p.p.rotation.y=walk?Math.atan2(l*Math.cos(p.t+j*.5),.47*Math.sin(p.t+j*.5)):Math.atan2(px-p.a,p.b-py)
  })
 }
@@ -315,17 +321,23 @@ function closest(){return docks.reduce((p,q)=>dist(p[0],p[1])<dist(q[0],q[1])?p:
 let floorY=0,jumpY=0,vy=0,vx=0,vz=0,smoothYaw=reference-pi/4,followX=null,followY=0
 const waters=[]
 function stopMotion(){floorY=jumpY=vy=vx=vz=0;followX=null;chat=null}
-function jump(){if(active&&ride==='jalan'&&jumpY===0&&vy===0)vy=6.7}
+function jump(){if(active&&!(room===2&&px< -10.5)&&ride==='jalan'&&jumpY===0&&vy===0)vy=6.7}
 $('jump').onclick=jump
 function onDeck(a,b){
  if(Math.abs(a+9)<1.86&&b>=-37.85&&b<=-30.5)return true
  return docks.slice(1).some(([x])=>Math.abs(a-x)<.83&&b>=bank(south,x)-2.25&&b<=bank(south,x)+5.8)
 }
 function walkable(a,b){
+ if(floorY<.55&&jumpY<1.75){
+ const hit=(x,y,r)=>H(a-x,b-y)<r&&H(a-x,b-y)<H(px-x,py-y)
+ if(people.some(p=>p.r===room&&!p.closed&&hit(p.a,p.b,.79)))return false
+ if(!room&&walkers.some(g=>g.visible&&hit(g.position.x,-g.position.z,ride==='jalan'?.71:.92)))return false
+ }
  if(room===3)return house.valid(a,b)
  if(room===1)return !palaceBlocked(a,b)
  if(room===2){
-  if(mosqueFloor(a/sx,b/sy,floorY)<0)return false
+  if(jumpY>0&&a< -10.5&&b> -3.55)return false
+  if(mosqueFloor(a/sx,b/sy,floorY)<0||b< -7.65&&Math.abs(a)<3.95)return false
   return ![[0,5.5],[5,4],[7,0],[7,-6],[-6,0],[-7,5.5]].some(([u,v])=>H(u*sx-a,v*sy-b)<.72)
  }
  if(Math.abs(a)>106||b>113||b< -109||junction(a,b))return false
@@ -403,12 +415,12 @@ function open(title,desc,btn='Lanjutkan',fn=resume,extra='',other=null){
 function resume(){followX=null;if(!account?.username()){mainMenu();return}active=true;dirty=true;$('hud').hidden=false;$('shade').hidden=true;last=performance.now();context()}
 function tip(t){$('tip').textContent=t;notice=time+3}
 function visit(h){
- address=h;returnPoint=[px,py];room=3;px=0;py=-4.65;stopMotion();release()
+ house=homes[(h.id-1)%3];rooms[3]=house.root;address=h;returnPoint=[px,py];room=3;px=0;py=-4.65;stopMotion();release()
  rooms.forEach((o,i)=>o.visible=i===3);yaw=0;zoom=1;resume()
 }
 function homeMenu(h){
  const mine=account.home()===h.id
- open('Rumah '+h.id,mine?'Ini tempat tinggalmu. Dekati tempat tidur untuk beristirahat.':'Masuk sebagai tamu atau jadikan rumah ini tempat tinggal profilmu.','Masuk',()=>visit(h),mine?'Batal':'Jadikan rumahku',mine?resume:()=>{account.move(h.id);visit(h)})
+ open(['Rumah Zamrud','Rumah Delima','Rumah Nilam'][(h.id-1)%3]+' · '+h.id,mine?'Ini tempat tinggalmu. Dekati tempat tidur untuk beristirahat.':'Masuk sebagai tamu atau jadikan rumah ini tempat tinggal profilmu.','Masuk',()=>visit(h),mine?'Batal':'Jadikan rumahku',mine?resume:()=>{account.move(h.id);visit(h)})
  if(!mine){const c=document.createElement('button');c.textContent='Batal';c.onclick=resume;$('body').append(document.createElement('br'),c)}
 }
 function leaveHouse(){
@@ -484,7 +496,8 @@ function context(){
  else if(p&&(!near||room||dist(p.a,p.b)<dist(near.a,near.b))){label=(p.sale?'Belanja · ':'Bicara · ')+p.name;action=()=>p.sale?trade(p):speak(p)}
  else if(home){label=account.home()===home.id?'Rumahku':'Rumah '+home.id;action=()=>homeMenu(home)}
  else if(room===3){
- if(dist(-5.62,4)<3.5&&account.home()===address.id){label='Istirahat';action=()=>{hour=7;tip('Selamat pagi!')}}
+ if(dist(-5.62*house.sign,4)<3.45&&py>1.65){label='Tidur';action=()=>open('Istirahat','Tidur sampai pukul 07.00?','Tidur',()=>{if(hour>=7)day++;hour=7;resume();tip('Selamat pagi!')},'Batal',resume)}
+ else if(dist(4.55*house.sign,1.48)<3.05){label='Makan';action=()=>{fast=time+25;tip('Sudah makan · Langkah lebih cepat 25 detik')}}
  else{label='Keluar rumah';action=leaveHouse}
  }
  else if(room===2){
@@ -527,26 +540,38 @@ function pause(){open('Jeda',MOBILE?'Seret untuk berjalan. Ketuk tombol aksi di 
 function atDesk(){return !room&&ride==='jalan'&&dist(desk.a,desk.b)<3.85}
 function registerRace(){
  if(!atDesk()){seeking=!seeking;tip(seeking?'Ikuti panah ke meja Bidar di halaman keraton':'Petunjuk Bidar dimatikan');context();return}
- open('Pendaftaran Bidar',multiplayer?.isOnline?.()?'Daftar bersama teman satu ruang. Username terlihat oleh peserta. Bot mengisi jalur kosong setelah 15 detik.':account.username()+' · Sampan 02 · Tim Kuning. Lintasan 150 meter dengan delapan pendayung.','Daftar & mulai lomba',race,'Batal',resume)
+ active=false;release();closeChat();$('hud').hidden=true
+ festival.open(account.username(),multiplayer.isOnline()?multiplayer.race:null,race,resume)
 }
-function race(){
+let festival
+function race(color,registration){
  if(!atDesk()||!account.username())return
- window.raceLink=multiplayer?.race;sessionStorage.setItem('bidarTicket',JSON.stringify({online:!!multiplayer?.isOnline?.(),name:account.username(),expires:Date.now()+60000}))
- seeking=false;release();active=false;$('shade').hidden=$('hud').hidden=true;$('race').hidden=$('back').hidden=false
- $('race').src='./race.html';$('race').focus()}
-$('back').onclick=()=>{window.cancelBidar?.();window.cancelBidar=null;$('race').src='about:blank';$('race').hidden=$('back').hidden=true;resume()}
+ window.raceLink=multiplayer?.race
+ window.waitBidar=(r,t)=>festival.wait(r,t)
+ window.startBidar=()=>{festival.stop();$('race').style.opacity='1';$('race').style.visibility='visible';$('back').hidden=false;$('race').focus()}
+ window.champion=(title,color)=>{
+  $('race').hidden=$('back').hidden=true
+  festival.victory(title,color)
+  $('race').src='about:blank';window.cancelBidar=null
+ }
+ sessionStorage.setItem('bidarTicket',JSON.stringify({color,registration,online:!!registration,name:account.username(),expires:Date.now()+60000}))
+ seeking=false;release();active=false;$('shade').hidden=$('hud').hidden=true;$('race').hidden=false
+ $('back').hidden=!!registration;$('race').style.visibility='visible';$('race').style.opacity=registration?'0':'1'
+ $('race').src='./race.html';$('race').focus()
+}
+$('back').onclick=()=>{festival.stop();window.cancelBidar?.();window.cancelBidar=null;$('race').src='about:blank';$('race').hidden=$('back').hidden=true;resume()}
 $('stop').onclick=pause;$('atlas').onclick=atlas;$('challenge').onclick=registerRace;$('home').onclick=()=>enter(0)
-function interact(){if(dusk.active){dusk.end();return}if(active){if(jumpY>0)return;context();let old=ride;action();if(old!=ride){vx=vz=0;closeChat()}if(active)context()}}
+function interact(){if(festival?.active)return;if(dusk.active){dusk.end();return}if(active){if(jumpY>0)return;context();let old=ride;action();if(old!=ride){vx=vz=0;closeChat()}if(active)context()}}
 $('act').onclick=interact
 $('turn').onclick=()=>yaw+=pi/2
 function scale(f){zoom=clamp(zoom*f,.52,1.9)}
 $('plus').onclick=()=>scale(1.25);$('minus').onclick=()=>scale(.8)
 let canvas=$('c')
 canvas.onwheel=e=>scale(e.deltaY<0?1.15:.87)
-canvas.onpointerdown=e=>{if(!active||dusk.active)return;canvas.setPointerCapture(e.pointerId);finger=[e.clientX,e.clientY,0,0];$('stick').hidden=false;$('stick').style.left=e.clientX-45+'px';$('stick').style.top=e.clientY-45+'px';$('nub').style.transform='none'}
+canvas.onpointerdown=e=>{if(!active||dusk.active||festival?.active)return;canvas.setPointerCapture(e.pointerId);finger=[e.clientX,e.clientY,0,0];$('stick').hidden=false;$('stick').style.left=e.clientX-45+'px';$('stick').style.top=e.clientY-45+'px';$('nub').style.transform='none'}
 canvas.onpointermove=e=>{if(!finger)return;let x=e.clientX-finger[0],y=e.clientY-finger[1],l=Math.max(1,H(x,y)/34);finger[2]=x/l;finger[3]=y/l;$('nub').style.transform='translate('+x/l+'px,'+y/l+'px)'}
 canvas.onpointerup=canvas.onpointercancel=release
-if(!MOBILE){window.onkeydown=e=>{let k=e.key.toLowerCase();if(!account||!$('mainMenu').hidden||!$('splash').hidden||e.target.matches?.('input,select,textarea')||e.repeat)return;if(dusk.active){if(k==='escape'||k==='e')dusk.end();return}if(k==='escape'&&active&&chat){closeChat();return}if(k==='escape'&&ready&&$('race').hidden){if(active)pause();else if($('heading').textContent==='Pilih angkutan sungai')resume();else $('ok').click();return}if(!active)return
+if(!MOBILE){window.onkeydown=e=>{let k=e.key.toLowerCase();if(festival?.active||!account||!$('mainMenu').hidden||!$('splash').hidden||e.target.matches?.('input,select,textarea')||e.repeat)return;if(dusk.active){if(k==='escape'||k==='e')dusk.end();return}if(k==='escape'&&active&&chat){closeChat();return}if(k==='escape'&&ready&&$('race').hidden){if(active)pause();else if($('heading').textContent==='Pilih angkutan sungai')resume();else $('ok').click();return}if(!active)return
  if(k===' '){e.preventDefault();jump();return}keys[k]=true;if(k=='b')account.profile();if(k=='t')settings();if(k=='e')interact();if(k=='q')$('turn').click();if(k=='m')atlas()}
 window.onkeyup=e=>keys[e.key.toLowerCase()]=false};onblur=release;onresize=()=>dirty=true
 function tick(dt){
@@ -583,12 +608,16 @@ function tick(dt){
  visibility.update(cam,new THREE.Vector3(px,aquatic()?-.7:elev+jumpY,-py),room,dt);renderer.render(scene,dusk.view(dt,cam,span,hero,halo,markers,batches,solar(hour),clamp(1-Math.abs(Math.abs(hour-12)-5.8)/2,0,1),clamp((7.6-Math.abs(hour-12))/2,0,1),hour))
 }
 function loop(t){let dt=Math.min(.083,(t-last)/1000);last=t
+ if(festival?.active){
+ if(dirty){renderer.setSize(innerWidth,innerHeight,false);dirty=false}
+ festival.frame(dt);requestAnimationFrame(loop);return
+ }
  if(dirty){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight,false);dirty=false;tick(0)}
  else if(active)tick(dt);if(!active)account.preview(t);requestAnimationFrame(loop)}
 function decode(id){let s=atob($('data'+id).textContent),arr=new Uint8Array(s.length);for(let i=0;i<s.length;i++)arr[i]=s.charCodeAt(i);return arr}
 function stateForPeer(){
  const water=ride==='sampan'?1:ride==='perahu motor'?2:0
- return {room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),cycling:ride==='sepeda',water}
+ return {room:room===3?address.id+3:room,x:px,y:water?current().obj.position.y:ride==='sepeda'?cycle.position.y:hero.position.y,z:-py,rot:water?current().obj.rotation.y:hero.rotation.y,gender:account.gender(),look:account.look(),cycling:ride==='sepeda',water}
 }
 async function load(){
  let loader=new GLTFLoader()
@@ -597,15 +626,16 @@ async function load(){
  let groups=new Map()
  for(let o of [...g.children]){
  let a=o.position.x,b=-o.position.z,k=o.name
- if(/^(Pengunjung|Tenda)/.test(k))continue
+ if(/^(Jalan_kampung|Warung|Pengunjung|Tenda)/.test(k))continue
  if(k.startsWith('Sampan')){if(!boat){boat=o.clone();land.add(boat)}continue}
  if(k.startsWith('Rumah')){const r=3.7*o.scale.x;walls.push([a,b,r,r]);houses.push({a,b,r,id:houses.length+1})}
  if(/^(Pohon|Palem)/.test(k))walls.push([a,b,.66,.66])
  if(obstacle.test(k)){land.add(o);visibility.add(o);batches.push([o,a,b]);continue}
- o.traverse(m=>{if(!m.isMesh)return;let key=m.geometry.uuid+m.material.uuid+'_'+Math.floor(a/20)+'_'+Math.floor(b/20)
+ o.traverse(m=>{if(!m.isMesh||k==='Daratan'&&['pave','path'].includes(m.material.name))return;let key=m.geometry.uuid+m.material.uuid+'_'+Math.floor(a/20)+'_'+Math.floor(b/20)
  if(!groups.has(key))groups.set(key,[m,a,b,[]]);groups.get(key)[3].push(m.matrixWorld.clone())})}
  walls.push([-9,37,9,13],[-26,37,4.6,12],[8,37,4.6,12],[29,-4,16.9,14.8],[-9,-1,1.3,1.4],[-35,-8,2.8,16])
  for(let [m,a,b,ms] of groups.values()){let batch=new THREE.InstancedMesh(m.geometry,new THREE.MeshLambertMaterial({color:m.material.color,side:THREE.DoubleSide}),ms.length);batch.material.name=m.material.name;if(m.material.name==='river')waters.push(movingWater(batch.material));ms.forEach((mat,i)=>batch.setMatrixAt(i,mat));batch.computeBoundingSphere();land.add(batch);if(a||b)batches.push([batch,a,b])}
+ streets(land);const crest=emblem(land);hall(mosque,box)
  let interior=(await loader.loadAsync('./jami.glb')).scene
  for(const o of interior.children){
  if(o.name.startsWith('Mimbar')||o.name.startsWith('Sajadah')){o.position.z*=-1;o.rotateOnWorldAxis(new THREE.Vector3(0,1,0),Math.PI)}
@@ -623,6 +653,7 @@ async function load(){
  multiplayer=nearby(scene,models,open,resume,tip,stateForPeer,[boat,speedboat])
  $('duoEntry').onclick=()=>multiplayer.online()
  account=profiles(models,hero,open,()=>{if(wantOnline){wantOnline=false;multiplayer.online()}else resume()},settings,{get:()=>stamps,set:v=>{stamps=v}})
+ festival=setupFestival({scene,land,box,person,renderer,markers,hero,halo,walkers,batches,actors:people})
  ready=true
  let menuOnce=false
  try{menuOnce=sessionStorage.getItem('sambas.menuOnce')==='1';sessionStorage.removeItem('sambas.menuOnce')}catch{}

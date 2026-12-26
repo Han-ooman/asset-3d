@@ -1,3 +1,4 @@
+import {style} from './clothes.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 const $=id=>document.getElementById(id)
@@ -52,16 +53,6 @@ export function profiles(models,hero,open,resume,settings,progress){
  const light=new T.DirectionalLight(0xffecd1,1.9);light.position.set(3,4,5)
  scene.add(light,new T.HemisphereLight(0xffffff,0xffdfc0,2.1))
  const previews=models.map(g=>clone(g.scene))
- function style(obj,look){
- obj.traverse(m=>{
- if(!m.isMesh)return
- m.castShadow=true;m.receiveShadow=true
- if(!m.userData.own){m.material=m.material.clone();m.userData.own=true}
- if(/^(Baju|Kurung|Lengan|Kerah)/.test(m.name))m.material.color.setHex([0xffffff,0xff9366,0x63e1c3,0xa5a4ff][look[0]])
- if(m.name==='Samping')m.material.color.setHex([0xffffff,0xffb649,0x82cafa,0xe786ad][look[1]])
- if(/^(Tas|Tali)$/.test(m.name))m.visible=!look[2]
- })
- }
  const idle=previews.map((obj,i)=>rig(obj,models[i]))
  const screens=new Map()
  let clock=0
@@ -122,7 +113,9 @@ export function profiles(models,hero,open,resume,settings,progress){
  if(existing&&existing.hash!==hash)return err('PIN tidak cocok dengan profil ini.')
  user=existing||{name:'',salt,hash,look:[0,0,0],stamps:accounts.length?[]:progress.get()}
  if(!existing)accounts.push(user)
- user.gender=choice;store();equip();progress.set(user.stamps)
+ user.outfits??={}
+ if(existing)user.outfits[user.gender]=[...user.look]
+ user.gender=choice;user.look=[...(user.outfits[choice]||[0,0,0,0])];store();equip();progress.set(user.stamps)
  if(user.name)enter();else rename(true)
  }catch(e){console.error(e);err('Tidak dapat membuka profil. Aktifkan penyimpanan lokal dan gunakan HTTPS atau localhost.')}
  finally{$('ok').disabled=$('alt').disabled=false}
@@ -149,12 +142,12 @@ export function profiles(models,hero,open,resume,settings,progress){
  }
  function wardrobe(){
  let look=[...user.look]
- open('Busana','','Simpan busana',()=>{user.look=look;store();style(hero.children[0],look);profile()},'Batal',profile)
+ open('Busana','','Simpan busana',()=>{user.look=[...look];user.outfits??={};user.outfits[user.gender]=[...look];store();style(hero.children[0],look);profile()},'Batal',profile)
  body('<canvas id=avatar width=280 height=360></canvas>')
  const show=()=>draw(user.gender,$('avatar'),look)
- ;[['Baju','Asli','Senja','Mint','Nila'],['Songket','Asli','Emas','Langit','Mawar'],['Tas','Pakai','Lepas']].forEach(([title,...options],i)=>{
+ ;[['Baju','Asli','Senja','Mint','Nila'],['Songket','Asli','Emas','Langit','Mawar'],['Tas','Pakai','Lepas'],[user.gender?'Jilbab':'Kopiah','Asli','Emas','Hijau','Ungu']].forEach(([title,...options],i)=>{
  const l=document.createElement('label'),s=document.createElement('select')
- l.textContent=title;options.forEach(n=>s.add(new Option(n)));s.selectedIndex=look[i]
+ l.textContent=title;options.forEach(n=>s.add(new Option(n)));s.selectedIndex=look[i]||0
  s.onchange=()=>{look[i]=s.selectedIndex;show()};l.append(s);$('body').append(l)
  });show()
  }
@@ -176,5 +169,5 @@ export function profiles(models,hero,open,resume,settings,progress){
   wantProfile=showProfile;home=menu
   if(user?.name)enter();else login()
  }
- return {preview,start,restore,home:()=>user?.home,move:id=>{user.home=id;store()},gender:()=>user?.gender,username:()=>user?.name,profile,rename,save(){user.stamps=progress.get();store()}}
+ return {look:()=>user?.look||[0,0,0,0],preview,start,restore,home:()=>user?.home,move:id=>{user.home=id;store()},gender:()=>user?.gender,username:()=>user?.name,profile,rename,save(){user.stamps=progress.get();store()}}
 }

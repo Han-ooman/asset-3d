@@ -9,6 +9,8 @@ const models=await Promise.all(['Sambas-V2','Putri'].map(key=>new GLTFLoader().p
 let nodes={},data={},title,active=false
 function el(){return {children:[],firstChild:{getContext:()=>({clearRect(){},drawImage(){}})},getContext(){return this.firstChild.getContext()},append(...a){this.children.push(...a)},add(a){this.append(a)},click(){return this.onclick()},setAttribute(){},selectedIndex:0}}
 const doc={createElement:el,getElementById:id=>nodes[id]??=el()},ls={removeItem:k=>delete data[k],getItem:k=>data[k],setItem:(k,v)=>data[k]=v}
+import {style} from '../src/world/clothes.js'
+globalThis.style=style
 const src=fs.readFileSync('src/world/profile.js','utf8').replace(/^import .*$/gm,'').replace('export function','function').replace('new T.WebGLRenderer({antialias:true,alpha:true})','({render(){},setSize(){}})')
 const profiles=Function('T','clone','document','localStorage','Option','crypto',src+';return profiles')(T,clone,doc,ls,class{},webcrypto)
 function open(t,_,label,fn){title=t;nodes={ok:{click:fn}}}
@@ -33,3 +35,4 @@ assert(active);assert.equal(profile.home(),8);assert(hero.getObjectByName('Jilba
 profile.profile();assert.equal(title,'Phi');console.log('Profil lokal, PIN, dua avatar, busana, username dan login ulang OK')
 
 profile=boot();assert(profile.restore());assert(hero.getObjectByName('Jilbab'));console.log('Session restore and logout OK')
+

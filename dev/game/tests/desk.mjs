@@ -11,6 +11,8 @@ globalThis.FileReader=class {async readAsArrayBuffer(blob){this.result=await blo
 const window={}
 let onresize,onkeydown,onkeyup,onblur,innerWidth=1280,innerHeight=760,requestAnimationFrame=()=>{},devicePixelRatio=1
 let el={},fake=()=>({style:{setProperty(){}},getContext:()=>new Proxy({measureText:()=>({width:80})},{get:(a,b)=>a[b]||(()=>{})})}),document={getElementById:n=>el[n]??=fake(),createElement:fake}
+globalThis.document={...document,body:{append(){}},createElement:()=>({...fake(),firstChild:{},lastChild:{}})}
+globalThis.Path2D=class{lineTo(){} closePath(){}}
 `+source+`
 await load()
 import assert from 'node:assert/strict'
@@ -38,8 +40,11 @@ for(let [a,b] of queue){
 assert(atDesk())
 $('race').focus=()=>{}
 context();assert.equal($('act').textContent,'Daftar Bidar')
-action();assert(!ticket);$('ok').onclick();assert.equal(ticket.name,'Hanafi')
+multiplayer={isOnline:()=>false}
+festival={open:(n,a,go)=>{$('joinBidar').onclick=()=>go(2,null)}}
+action();assert(!ticket);$('joinBidar').onclick();assert.equal(ticket.name,'Hanafi')
 console.log('Akses meja dari spawn dan pendaftaran OK',px,py)
 `
 await build({stdin:{contents,resolveDir:process.cwd()+'/src/world'},platform:'node',format:'esm',bundle:true,outfile:'tests/.tmp.mjs'})
 try{await import('./.tmp.mjs')}finally{fs.unlinkSync('tests/.tmp.mjs')}
+

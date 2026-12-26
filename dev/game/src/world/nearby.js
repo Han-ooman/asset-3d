@@ -1,3 +1,4 @@
+import {style} from './clothes.js'
 import {duo} from './duo.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -103,6 +104,9 @@ export function nearby(scene,models,open,resume,tip,getPosition,craft=[]){
    }
    rig.release()
    const {obj,mixer,idle,walk}=s.avatars[i]
+   const clothes=Array.isArray(p.look)?p.look.slice(0,4):[0,0,0,0]
+   const signature=clothes.join(',')
+   if(s.avatars[i].signature!==signature){style(obj,clothes);s.avatars[i].signature=signature}
    if(obj.parent!==body){body.clear();body.add(obj);body.scale.setScalar(1.19)}
    const t=1-Math.exp(-15*dt)
    const base=s.base??=new T.Vector3()

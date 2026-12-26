@@ -1,3 +1,4 @@
+import {repaint,palette,names} from './colors.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,200)
@@ -46,8 +47,14 @@ for(let {c,g,ms} of batches.values()){
  ms.forEach((m,i)=>o.setMatrixAt(i,m));scene.add(o)
 }
 let boats=[],state='loading',time=0,prev=0,zoom=1,last=-1
-const touch=MOBILE?'Ketuk layar':'Tekan Spasi',instruction=touch+' berulang untuk mendayung. Tim kamu berbaju kuning di tengah.'
+const touch=MOBILE||globalThis.navigator?.maxTouchPoints>0?'Ketuk layar':'Tekan Spasi',instruction=touch+' berulang untuk mendayung. Tim '+names[ticket.color]+' di tengah.'
 function menu(mode,title,desc,btn){
+ if(mode==='end'&&ticket.online&&window.parent.startBidar)window.parent.startBidar()
+ if(mode==='end'&&boats.some(b=>b.finish)){
+  const ix=remote?.winner?[side,side==='a'?'b':'a','c'].indexOf(remote.winner):boats.reduce((k,b,i)=>(b.finish||Infinity)<(boats[k].finish||Infinity)?i:k,0)
+  state='end';window.parent.champion('Tim '+labels[ix],boats[ix].color);return
+ }
+ $('go').hidden=false
  state=mode;$('panel').hidden=false;$('hud').hidden=$('tip').hidden=true
  $('title').textContent=title;$('desc').textContent=desc;$('go').textContent=btn;$('go').disabled=false
 }
@@ -66,9 +73,8 @@ window.onblur=pause
 document.onvisibilitychange=()=>{if(document.hidden)pause()}
 function stroke(b){b.v=Math.min(10,b.v+2.45);b.age=0}
 function push(){if(state==='run'&&time-last>=.19&&!boats[0].finish){stroke(boats[0]);last=time;if(ticket.online)taps++}}
-if(MOBILE){
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,section'))push()})
-}else{
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,section'))push()})
+if(!MOBILE){
  window.onkeydown=e=>{if(e.code==='Space'&&state==='run'){e.preventDefault();if(!e.repeat)push()}if(e.code==='Escape')pause()}
 }
 let remote=null,taps=0,closed=false,offset=0,bestRTT=Infinity,side,started=false
@@ -80,14 +86,16 @@ async function poll(){
   if(closed){window.parent.raceLink({action:'cancel',id:reply.race.id}).catch(()=>{});return}
   const now=Date.now(),rtt=now-sent,estimate=reply.now-(sent+now)/2
   bestRTT=Math.min(bestRTT+5,rtt)
-  if(!remote)offset=estimate
+  if(bestRTT===rtt)offset=estimate
   else if(rtt<=bestRTT+90)offset+=Math.max(-20,Math.min(20,(estimate-offset)*.2))
   side=reply.side;remote=reply.race
   if(state==='wait')$('title').textContent='Daftar tunggu Bidar'
   const keys=[side,side==='a'?'b':'a','c']
   keys.forEach((k,i)=>{
    const row=remote.players[k]
+   boats[i].o.visible=!!row
    if(!row)return
+   paint(i,row.color??i)
    const number=k==='c'?'03':k===remote.first?'02':'01'
    labels[i]=number+'  ·  '+row.name+(row.bot?' (Bot)':'')
    $('lane'+i).textContent=labels[i]
@@ -95,7 +103,7 @@ async function poll(){
    if(row.n!==b.n)b.age=0
    b.n=row.n;b.finish=row.finish;b.target=row.x;b.v=row.v
   })
-  if(remote.done||boats[0].finish){
+  if(remote.done||remote.winner){
    const p=boats[0],rank=1+boats.slice(1).filter(b=>b.finish&&b.finish<(p.finish||Infinity)).length
    menu('end',p.finish?(rank===1?'Juara Bidar!':'Finis • Peringkat '+rank):'Waktu habis',labels[0]+(p.finish?' · '+p.finish.toFixed(2)+' detik':' · Belum finis'),'Kembali ke kota')
    $('go').onclick=()=>window.parent.document.getElementById('back').click()
@@ -112,15 +120,16 @@ async function poll(){
  if(!closed)setTimeout(poll,remote?(started?Math.max(45,275-(Date.now()-sent)):480):1200)
 }
 function onlineFrame(dt){
- if(!remote||closed||state==='end')return
+ if(!remote||closed||state==='end'||!remote.players.c&&Date.now()+offset>=remote.start)return
  time=(Date.now()+offset-remote.start)/1000
  const count=Object.keys(remote.players).length
- if(time<0){
+ if(time<0&&!started){
+  window.parent.waitBidar(remote,-time)
   $('desc').textContent=count===1?'Menunggu lawan · '+Math.ceil(-time)+' detik. Jika tidak ada lawan, bot akan ikut.':'Lawan siap. Mulai dalam '+Math.ceil(-time)+' detik.'
   if(time>=-3){$('panel').hidden=true;$('count').textContent=Math.ceil(-time)}
   return
  }
- if(!started){started=true;state='run';play();$('count').textContent='';$('pause').hidden=true}
+ if(!started){window.parent.startBidar();started=true;state='run';play();$('count').textContent='';$('pause').hidden=true}
  for(const b of boats){
   b.age+=dt;b.x=T.MathUtils.damp(b.x,b.target||0,10,dt)
  }
@@ -133,6 +142,7 @@ function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(.08,(now-prev)/1000);prev=now
  if(ticket.online)onlineFrame(dt)
+ if(state==='wait'||state==='end')return
  if(state==='start'){
  time+=dt;$('count').textContent=Math.ceil(-time)
  if(time>=0){state='run';time=0;$('count').textContent='';$('pause').disabled=false}
@@ -147,7 +157,7 @@ function frame(now){
  })
  let rank=1+boats.slice(1).filter(b=>p.finish?b.finish&&b.finish<p.finish:b.x>p.x).length
  $('rank').textContent='#'+rank+' / 3';$('bar').value=p.x;$('meters').textContent=Math.min(150,Math.floor(p.x))+' m';$('speed').textContent=(p.v*3.6).toFixed(1)+' km/j'
- if(p.finish)menu('end',rank===1?'Juara Bidar!':'Finis • Peringkat '+rank,labels[0]+' · 150 m dalam '+p.finish.toFixed(2)+' detik','Lomba lagi')
+ if(p.finish||boats.some(b=>b.finish))menu('end',rank===1?'Juara Bidar!':'Finis • Peringkat '+rank,labels[0]+' · 150 m dalam '+p.finish.toFixed(2)+' detik','Lomba lagi')
  }
  const intro=state==='intro'
  zoom+=((intro? .88:1)-zoom)*.085
@@ -171,35 +181,35 @@ function frame(now){
  }
  renderer.render(scene,cam)
 }
+function paint(i,color){
+ repaint(boats[i],color,T)
+ const el=$('lane'+i);el.style.background='#'+palette[color].toString(16).padStart(6,'0');el.style.color=color===0?'#172e31':'white'
+}
 window.onresize=()=>renderer.setSize(innerWidth,innerHeight,false);window.onresize()
 new GLTFLoader().load('./bidar.glb',({scene:model})=>{
  for(let i=0;i<3;i++){
  $('lane'+i).textContent=labels[i]
  let o=model.clone(),crew=[],foam=[]
  o.position.z=[0,-5.9,5.9][i]
- let cache=new Map()
+ 
  o.traverse(m=>{
  if(!m.isMesh)return
  if(m.name.startsWith('Atlet'))crew.push(m)
- if(!i)return
- if(!cache.has(m.geometry)){
- let g=m.geometry.clone(),c=g.attributes.color,col=new T.Color(i===1?0x1255c8:0xdd203c)
- for(let j=0;j<c.count;j++)if(c.getX(j)>.95&&c.getY(j)<.7&&c.getY(j)>.43||c.getX(j)<.01&&c.getY(j)>.14)c.setXYZ(j,col.r,col.g,col.b)
- cache.set(m.geometry,g)
- }
- m.geometry=cache.get(m.geometry)
  })
  const mat=new T.MeshBasicMaterial({color:0xc6f5e4})
  for(let j=0;j<24;j++){let m=new T.Mesh(dot,mat);scene.add(m);foam.push(m)}
  scene.add(o);boats.push({o,crew,foam,x:0,v:0,age:1})
  }
+ const order=[ticket.color,...palette.map((_,i)=>i).filter(i=>i!==ticket.color)]
+ boats.forEach((b,i)=>{paint(i,order[i]);b.o.visible=!ticket.online})
  if(ticket.online){
+  remote=ticket.registration.race;side=ticket.registration.side;offset=ticket.registration.now-Date.now()
   window.parent.cancelBidar=()=>{closed=true;if(remote)window.parent.raceLink({action:'cancel',id:remote.id}).catch(()=>{})}
   menu('wait','Mendaftar…',instruction,'Menunggu');$('go').hidden=true
   $('lane1').textContent='Menunggu';$('lane2').textContent='03 · Hasan (Bot)'
   poll()
  }else menu('intro','Lomba Sampan Bidar',instruction,'Mulai lomba')
  requestAnimationFrame(frame)
-},undefined,()=>{$('desc').textContent='Model bidar gagal dimuat. Buka ulang lomba.'})
+},undefined,()=>{window.parent.startBidar?.();$('desc').textContent='Model bidar gagal dimuat. Buka ulang lomba.'})
 
 }
