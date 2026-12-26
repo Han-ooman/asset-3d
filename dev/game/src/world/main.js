@@ -630,12 +630,13 @@ async function load(){
  if(k.startsWith('Sampan')){if(!boat){boat=o.clone();land.add(boat)}continue}
  if(k.startsWith('Rumah')){const r=3.7*o.scale.x;walls.push([a,b,r,r]);houses.push({a,b,r,id:houses.length+1})}
  if(/^(Pohon|Palem)/.test(k))walls.push([a,b,.66,.66])
+ if(k.startsWith("Istana")&&k.includes("ruang_utama"))emblem(o)
  if(obstacle.test(k)){land.add(o);visibility.add(o);batches.push([o,a,b]);continue}
  o.traverse(m=>{if(!m.isMesh||k==='Daratan'&&['pave','path'].includes(m.material.name))return;let key=m.geometry.uuid+m.material.uuid+'_'+Math.floor(a/20)+'_'+Math.floor(b/20)
  if(!groups.has(key))groups.set(key,[m,a,b,[]]);groups.get(key)[3].push(m.matrixWorld.clone())})}
  walls.push([-9,37,9,13],[-26,37,4.6,12],[8,37,4.6,12],[29,-4,16.9,14.8],[-9,-1,1.3,1.4],[-35,-8,2.8,16])
  for(let [m,a,b,ms] of groups.values()){let batch=new THREE.InstancedMesh(m.geometry,new THREE.MeshLambertMaterial({color:m.material.color,side:THREE.DoubleSide}),ms.length);batch.material.name=m.material.name;if(m.material.name==='river')waters.push(movingWater(batch.material));ms.forEach((mat,i)=>batch.setMatrixAt(i,mat));batch.computeBoundingSphere();land.add(batch);if(a||b)batches.push([batch,a,b])}
- streets(land);const crest=emblem(land);hall(mosque,box)
+ streets(land);hall(mosque,box)
  let interior=(await loader.loadAsync('./jami.glb')).scene
  for(const o of interior.children){
  if(o.name.startsWith('Mimbar')||o.name.startsWith('Sajadah')){o.position.z*=-1;o.rotateOnWorldAxis(new THREE.Vector3(0,1,0),Math.PI)}
@@ -653,7 +654,7 @@ async function load(){
  multiplayer=nearby(scene,models,open,resume,tip,stateForPeer,[boat,speedboat])
  $('duoEntry').onclick=()=>multiplayer.online()
  account=profiles(models,hero,open,()=>{if(wantOnline){wantOnline=false;multiplayer.online()}else resume()},settings,{get:()=>stamps,set:v=>{stamps=v}})
- festival=setupFestival({scene,land,box,person,renderer,markers,hero,halo,walkers,batches,actors:people})
+ festival=setupFestival({visibility,scene,land,box,person,renderer,markers,hero,halo,walkers,batches,actors:people})
  ready=true
  let menuOnce=false
  try{menuOnce=sessionStorage.getItem('sambas.menuOnce')==='1';sessionStorage.removeItem('sambas.menuOnce')}catch{}

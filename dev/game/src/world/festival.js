@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {palette,names} from '../race/colors.js'
-export function festival({scene,land,box,person,renderer,markers,hero,halo,walkers,batches,actors}){
+export function festival({visibility,scene,land,box,person,renderer,markers,hero,halo,walkers,batches,actors}){
  const $=id=>document.getElementById(id),ui=document.createElement('div')
  ui.id='festival';ui.hidden=true;document.body.append(ui)
  ui.innerHTML=`<div class="mast"><small>KERATON SAMBAS　◆　150 M</small><h2>Sampan Bidar</h2></div>
@@ -54,6 +54,7 @@ export function festival({scene,land,box,person,renderer,markers,hero,halo,walke
   })
  }
  function start(){
+  visibility.restoreExterior()
   saved=[hero,halo,...walkers,...actors.map(p=>p.p),...markers.map(e=>e[0]),...land.children.filter(o=>/^Tiang|^Gerbang_istana/.test(o.name))].map(o=>[o,o.visible])
   for(const [o] of saved)o.visible=false
   for(const [o] of batches)if(!/^Tiang|^Gerbang_istana/.test(o.name))o.visible=true
@@ -113,7 +114,7 @@ export function festival({scene,land,box,person,renderer,markers,hero,halo,walke
   camera.aspect=aspect;camera.fov=win?45:49;camera.updateProjectionMatrix()
   const d=win?Math.max(8,7/aspect):Math.max(13,14/aspect)
   camera.position.set(-9+(win?Math.sin((u-.5)*1.2)*d:0),win?4.6-u:5+d*.13,4+d*(win?Math.cos((u-.5)*1.2)+.24*(1-u):1))
-  camera.lookAt(-9,win?1.9:1.1,4);camera.updateMatrixWorld()
+  camera.lookAt(-9,win?2.42:1.1,4);camera.updateMatrixWorld()
   for(const {crew,team} of crews)if(team.visible)crew.forEach((p,i)=>{
    p.position.y=(win?1:.11)+(win?.12:.03)*Math.abs(Math.sin(clock*(win?5:2)+i))
    if(win){

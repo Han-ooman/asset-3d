@@ -17,6 +17,17 @@ export class Visibility {
     this.entries.push(entry)
     return entry
   }
+  restoreExterior(){
+    for(const e of this.entries){
+      if(e.room!==0)continue
+      e.alpha=1
+      for(const m of e.meshes){
+        const mat=m.material
+        if(mat.transparent||!mat.depthWrite)mat.needsUpdate=true
+        mat.transparent=false;mat.depthWrite=true;mat.opacity=1
+      }
+    }
+  }
   update(camera,point,room,dt){
     const dir=camera.position.clone().sub(point).normalize()
     camera.getWorldDirection(dir).negate()
