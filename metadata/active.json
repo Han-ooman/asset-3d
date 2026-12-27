@@ -1,0 +1,13 @@
+{
+  "release_version": 1,
+  "schema_version": 1,
+  "min_app_version": "1.3.7",
+  "released_at": "2026-12-27T06:31:15Z",
+  "pack": {
+    "file": "asset-3d.zip",
+    "url": "https://github.com/sambasku/asset-3d/releases/download/v1/asset-3d.zip",
+    "size": 8266679,
+    "sha256": "51fd408d4216be02e4934a82ac61a940e17e2fb2075592afa20f802f7df00094"
+  },
+  "manifest_url": "https://github.com/sambasku/asset-3d/releases/download/v1/manifest.json"
+}
