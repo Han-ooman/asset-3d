@@ -1,0 +1,84 @@
+name: Release asset-3d pack
+
+# Manual: Actions → Release asset-3d pack → Run workflow
+# Branch: main only. First release = v1, then auto increment.
+# Skip new Release if pack sha256 matches metadata/active.json.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asset-3d-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s scripts/tests -v
+
+      - name: Resolve next version
+        id: ver
+        run: |
+          VERSION="$(python3 scripts/pack_release.py --print-next-version)"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Next release version: ${VERSION}"
+
+      - name: Pack
+        run: python3 scripts/pack_release.py --release-version "${{ steps.ver.outputs.version }}"
+
+      - name: Skip if pack unchanged
+        id: skip
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          active_path = "metadata/active.json"
+          manifest = json.load(open("out/manifest.json", encoding="utf-8"))
+          new_sha = manifest["pack"]["sha256"]
+          if os.path.isfile(active_path):
+              old = json.load(open(active_path, encoding="utf-8"))
+              old_sha = (old.get("pack") or {}).get("sha256")
+              if old_sha == new_sha:
+                  print("skip=true")
+                  open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8").write("skip=true\n")
+                  sys.exit(0)
+          open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8").write("skip=false\n")
+          PY
+
+      - name: Create GitHub Release
+        if: steps.skip.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.ver.outputs.version }}"
+          gh release create "$TAG" \
+            out/asset-3d.zip \
+            out/manifest.json \
+            out/SHA256SUMS \
+            --repo sambasku/asset-3d \
+            --title "asset-3d ${TAG}"
+
+      - name: Commit pointer to main
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          mkdir -p metadata
+          cp out/active.json metadata/active.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metadata/active.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Point active asset pack to v${{ steps.ver.outputs.version }}."
+          git push origin HEAD:main
