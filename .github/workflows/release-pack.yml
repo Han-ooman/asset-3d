@@ -1,8 +1,9 @@
 name: Release asset-3d pack
 
 # Manual: Actions → Release asset-3d pack → Run workflow
-# Branch: main only. First release = v1, then auto increment.
-# Skip new Release if pack sha256 matches metadata/active.json.
+# Branch: main only. Version auto increment from metadata/active.json.
+# Every run makes a new Release: Godot output is not byte-identical, so an
+# unchanged city cannot be detected from the pack hash.
 
 on:
   workflow_dispatch:
@@ -13,6 +14,11 @@ permissions:
 concurrency:
   group: asset-3d-release
   cancel-in-progress: false
+
+env:
+  # Harus sama dengan versi Godot yang dibundel di aplikasi.
+  GODOT_VERSION: 4.8-stable
+  GODOT_SHA256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
 
 jobs:
   release:
@@ -30,55 +36,26 @@ jobs:
       - name: Unit tests
         run: python3 -m unittest discover -s scripts/tests -v
 
-      - name: Resolve next version
-        id: ver
+      - name: Install Godot
         run: |
-          VERSION="$(python3 scripts/pack_release.py --print-next-version)"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Next release version: ${VERSION}"
+          NAME="Godot_v${GODOT_VERSION}_linux.x86_64"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${NAME}.zip"
+          echo "${GODOT_SHA256}  godot.zip" | sha256sum -c -
+          unzip -q godot.zip
+          echo "GODOT=$RUNNER_TEMP/$NAME" >> "$GITHUB_ENV"
 
-      - name: Pack
-        run: python3 scripts/pack_release.py --release-version "${{ steps.ver.outputs.version }}"
-
-      - name: Skip if pack unchanged
-        id: skip
-        run: |
-          python3 - <<'PY'
-          import json, os, sys
-          active_path = "metadata/active.json"
-          manifest = json.load(open("out/manifest.json", encoding="utf-8"))
-          new_sha = manifest["pack"]["sha256"]
-          if os.path.isfile(active_path):
-              old = json.load(open(active_path, encoding="utf-8"))
-              old_sha = (old.get("pack") or {}).get("sha256")
-              if old_sha == new_sha:
-                  print("skip=true")
-                  open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8").write("skip=true\n")
-                  sys.exit(0)
-          open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8").write("skip=false\n")
-          PY
-
-      - name: Create GitHub Release
-        if: steps.skip.outputs.skip != 'true'
+      - name: Build and release kota.pck
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="v${{ steps.ver.outputs.version }}"
-          gh release create "$TAG" \
-            out/asset-3d.zip \
-            out/manifest.json \
-            out/SHA256SUMS \
-            --repo sambasku/asset-3d \
-            --title "asset-3d ${TAG}"
+        run: python3 scripts/pack_release.py --publish
 
       - name: Commit pointer to main
-        if: steps.skip.outputs.skip != 'true'
         run: |
-          mkdir -p metadata
-          cp out/active.json metadata/active.json
+          VERSION="$(jq -r .release_version metadata/active.json)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add metadata/active.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Point active asset pack to v${{ steps.ver.outputs.version }}."
+          git commit -m "Point active asset pack to v${VERSION}."
           git push origin HEAD:main

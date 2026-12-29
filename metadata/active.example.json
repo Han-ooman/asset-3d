@@ -1,13 +1,12 @@
 {
-  "release_version": 1,
-  "schema_version": 1,
-  "min_app_version": "1.3.7",
-  "released_at": "2026-12-27T00:00:00Z",
+  "release_version": 2,
+  "schema_version": 2,
+  "released_at": "2026-12-29T00:00:00Z",
   "pack": {
-    "file": "asset-3d.zip",
-    "url": "https://github.com/sambasku/asset-3d/releases/download/v1/asset-3d.zip",
+    "file": "kota.pck",
+    "url": "https://github.com/sambasku/asset-3d/releases/download/v2/kota.pck",
     "size": 0,
-    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
-  },
-  "manifest_url": "https://github.com/sambasku/asset-3d/releases/download/v1/manifest.json"
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "format": 1
+  }
 }

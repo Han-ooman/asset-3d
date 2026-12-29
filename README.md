@@ -79,19 +79,20 @@ Folder `dev/game/` dan `dev/server/` disimpan sebagai arsip prototipe web. Janga
 
 ## Release untuk aplikasi
 
-Aplikasi SambasKu mengunduh pack dari GitHub Release, bukan dari clone git.
+Aplikasi SambasKu mengunduh `kota.pck` dari GitHub Release, bukan dari clone git.
+Isinya peta, model pemain, audio, dan `data/kota.json`. Kode dan shader ikut aplikasi, bukan paket ini.
 Repo ini hanya branch `main`. Tag `vN` bukan branch.
 
 Rilis resmi: tab **Actions**, **Release asset-3d pack**, **Run workflow** (pilih `main`).
-Versi naik otomatis. Rilis pertama = `v1`. Jika isi pack tidak berubah, Action tidak membuat rilis baru.
+Versi naik otomatis. Setiap run membuat rilis baru, jadi jalankan hanya kalau isi kota berubah.
 
-Pack lokal (tanpa Release):
+Paket lokal (tanpa Release). Butuh Godot 4.8 di `PATH`, atau isi env `GODOT`:
 
 ```bash
 python3 scripts/pack_release.py
 ```
 
-Output: `out/asset-3d.zip`, `out/manifest.json`, `out/SHA256SUMS`, `out/active.json`.
+Output: `out/kota.pck` dan `out/active.json`.
 
 Pointer klien: `metadata/active.json` di `main`. Action yang menulis dan push pointer itu setelah Release sukses.
 
