@@ -15,6 +15,11 @@ const GROUND := ["Daratan", "Riak"]
 const Boot := preload("res://boot.gd")
 
 
+var surfaces := {}
+var layer := ""
+var garden := false
+var cleared := 0
+
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var runtime := ProjectSettings.globalize_path("res://").path_join("../../assets/runtime")
@@ -38,6 +43,11 @@ func _init() -> void:
 		if kind.begins_with("Balai_terbuka") or kind.begins_with("Balai terbuka"):
 			node.position.x = city.balai_x[0 if node.position.x < 0 else 1]
 			node.position.z = -city.balai_y
+		# Pindahkan dua pohon tepi akses bersama penghalangnya.
+		if kind.begins_with("Palem") and node.position.distance_to(Vector3(26,0,-15)) < 0.1:
+			node.position.x -= 2.5
+		if kind.begins_with("Pohon") and node.position.distance_to(Vector3(32,0,24)) < 0.1:
+			node.position.x += 2.5
 		var p := node.position
 		if kind.begins_with("Rumah"):
 			var r := 3.7 * node.scale.x
@@ -45,9 +55,17 @@ func _init() -> void:
 		elif kind.begins_with("Pohon") or kind.begins_with("Palem"):
 			walls.append([p.x, -p.z, 0.66, 0.66])
 		var ground := GROUND.any(func(s): return kind.begins_with(s))
+		garden = kind.begins_with("Taman")
+		layer = ""
+		for key in ["Istana", "Serambi", "Rumah", "Masjid", "Jembatan", "Dermaga", "Balai", "Daratan", "Lantai", "Atap", "Tangga"]:
+			if kind.begins_with(key):
+				layer = key
+				break
 		source += _collect(node, node.transform, ground, chunks)
 		_joinery(kind, node.transform, chunks)
+	layer = "Daratan"
 	_streets(chunks)
+	layer = ""
 	for at in city.stalls:
 		walls.append([at[0], at[1], 1.18, 1.7])
 		_stall(Vector3(at[0], 0.11, -at[1]), chunks)
@@ -72,6 +90,7 @@ func _init() -> void:
 		root.add_child(mi)
 		mi.owner = root
 	root.set_meta("walls", walls)
+	root.set_meta("surfaces", surfaces)
 	var packed := PackedScene.new()
 	packed.pack(root)
 	err = ResourceSaver.save(packed, OUT + "map.scn", ResourceSaver.FLAG_COMPRESS)
@@ -85,6 +104,7 @@ func _init() -> void:
 		if DirAccess.copy_absolute(pair[0], ProjectSettings.globalize_path(OUT + pair[1])) != OK:
 			push_error("gagal menyalin " + pair[0])
 			err = FAILED
+	print("Taman: ", cleared, " objek dibersihkan")
 	print("BAKE ok=%s surface_asal=%d petak=%d penghalang=%d" % [err == OK, source, chunks.size(), walls.size()])
 	scene.free()
 	root.free()
@@ -104,7 +124,22 @@ func _collect(node: Node, xf: Transform3D, ground: bool, chunks: Dictionary) -> 
 				key = "Sungai"
 			elif not ground:
 				key = _cell(xf.origin)
-			_append(chunks, key, node.mesh.surface_get_arrays(s), xf,
+			var arrays: Array = node.mesh.surface_get_arrays(s)
+			if layer == "Serambi" and label in ["base", "wood", "gold", "sun"]:
+				# Geser tangga dan pegangan bersama. Pintu kayu tetap di tempatnya.
+				var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var front := 16.5 if absf(xf.basis.z.x) > 0.5 else 14.5
+				for vi in verts.size():
+					var p := verts[vi]
+					if label in ["gold","sun"] or (absf(p.x) < 2.6 and p.z >= front-0.01 and (label != "wood" or absf(p.x)>2.0)):
+						p.z += 0.60
+						verts[vi] = p
+				arrays[Mesh.ARRAY_VERTEX] = verts
+			if garden:
+				_clear_path(arrays, xf)
+			if layer != "" and label not in ["river", "glass", "sun", "jade"]:
+				_capture(arrays, xf, label)
+			_append(chunks, key, arrays, xf,
 				mat.albedo_color if mat else Color.WHITE, FINISH.get(label, 0))
 			count += 1
 	for child in node.get_children():
@@ -157,6 +192,15 @@ func _joinery(kind: String, xf: Transform3D, chunks: Dictionary) -> void:
 				_box(chunks, xf, Vector3(x, 5.88, side * 10.73), Vector3(2.83, 0.14, 0.19), 0x126453)
 				for k in range(-2, 3):
 					_box(chunks, xf, Vector3(x + k * 0.51, 5.71, side * 10.75), Vector3(0.205, 0.205, 0.11), BRASS, 4, PI / 4)
+	elif kind.begins_with("Serambi"):
+		# Perpanjang bordes sampai melewati batas kaki di depan pintu.
+		var offset := 2.0 if absf(xf.basis.z.x) > 0.5 else 0.0
+		var lip := Vector3(0,1.375,14.80 + offset)
+		var size := Vector3(5.0,0.25,0.60)
+		_box(chunks, xf, lip, size, 0x783f32, 2)
+		var landing := BoxMesh.new()
+		landing.size = size
+		_capture(landing.get_mesh_arrays(), xf * Transform3D(Basis.IDENTITY,lip), "wood")
 	elif kind == "Dermaga":
 		for j in 24:
 			_box(chunks, xf, Vector3(0, 0.172, -7.15 + j * 0.3), Vector3(4.43, 0.025, 0.282), 0xae7044 if j % 3 else 0x975d37, 2)
@@ -222,6 +266,7 @@ func _flat(chunks: Dictionary, poly: PackedVector2Array, color: Color) -> void:
 	a[Mesh.ARRAY_VERTEX] = v
 	a[Mesh.ARRAY_NORMAL] = n
 	a[Mesh.ARRAY_INDEX] = idx
+	_capture(a, Transform3D.IDENTITY, "path")
 	_append(chunks, "Tanah", a, Transform3D.IDENTITY, color, 6)
 
 
@@ -257,3 +302,66 @@ func _append(chunks: Dictionary, key: String, a: Array, xf: Transform3D, color: 
 	var n: PackedVector3Array = c.n; n.append_array(normals); c.n = n
 	var cc: PackedColorArray = c.c; cc.append_array(colors); c.c = cc
 	var ii: PackedInt32Array = c.i; ii.append_array(idx); c.i = ii
+
+# Bake only upward facing triangles. Keep roofs separate from ordinary steps.
+func _capture(arrays: Array, xf: Transform3D, material: String) -> void:
+	var vertices: PackedVector3Array = xf * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vertices.size()))
+	var roof := material in ["roof", "tile", "slate", "slate2"] or layer == "Atap"
+	var key := "Atap" if roof else layer
+	var faces: PackedVector3Array = surfaces.get(key, PackedVector3Array())
+	var sign_y := signf(xf.basis.determinant())
+	for i in range(0, ids.size(), 3):
+		var a := vertices[ids[i]]
+		var b := vertices[ids[i+1]]
+		var c := vertices[ids[i+2]]
+		var n := (c-a).cross(b-a) * sign_y
+		if n.y < 0.001 or n.y < n.length() * (0.5 if roof else 0.7):
+			continue
+		if not roof and layer != "Daratan" and n.y < 0.18:
+			continue
+		faces.append(a)
+		faces.append(b)
+		faces.append(c)
+	if not faces.is_empty():
+		surfaces[key] = faces
+
+
+# Taman GLB terdiri dari bola-bola terpisah. Kelompokkan segitiga berdasarkan
+# posisi sudut agar bunga dan semak diangkat utuh meski indeks terpisah.
+func _clear_path(a: Array, xf: Transform3D) -> void:
+	var v: PackedVector3Array = xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var ids: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var linked := {}
+	for i in range(0,ids.size(),3):
+		for j in 3:
+			var p := v[ids[i+j]]
+			if not linked.has(p):
+				linked[p] = []
+			linked[p].append(i)
+	var seen := {}
+	var keep := PackedInt32Array()
+	for first in range(0, ids.size(), 3):
+		if seen.has(first):
+			continue
+		var stack := [first]
+		var part := PackedInt32Array()
+		var box := AABB(v[ids[first]], Vector3.ZERO)
+		while not stack.is_empty():
+			var i: int = stack.pop_back()
+			if seen.has(i):
+				continue
+			seen[i] = true
+			for j in 3:
+				var p := v[ids[i+j]]
+				part.append(ids[i+j])
+				box = box.expand(p)
+				if linked.has(p):
+					stack.append_array(linked[p])
+					linked.erase(p)
+		var rect := Rect2(box.position.x,box.position.z,box.size.x,box.size.z)
+		if rect.intersects(Rect2(25.9,-16.5,6.2,41)) or rect.intersects(Rect2(6.5,0.9,45,6.2)):
+			cleared += 1
+		else:
+			keep.append_array(part)
+	a[Mesh.ARRAY_INDEX] = keep
