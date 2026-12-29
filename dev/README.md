@@ -1,4 +1,10 @@
-# Bejanjang Lok! — Web
+<p align="center">
+  <img src="../sambasku-v2.svg" alt="SambasKu" width="160" />
+</p>
+
+# Bejanjang Lok! - prototipe web (deprecated)
+
+**Deprecated.** Engine aktif adalah Godot 4.8 di [`../godot/`](../godot/). Jangan menambah fitur atau memperbaiki gameplay di folder ini. Three.js di sini hanya arsip prototipe.
 
 Game Three.js dengan layanan ruang dua pemain. Website live berada di https://jelajah-sambas-kota-hidup.luminousjasmine256.chatgpt.site
 
