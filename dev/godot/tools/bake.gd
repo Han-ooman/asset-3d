@@ -17,6 +17,7 @@ const Boot := preload("res://boot.gd")
 
 var surfaces := {}
 var layer := ""
+var removed := 0
 var garden := false
 var cleared := 0
 
@@ -63,6 +64,24 @@ func _init() -> void:
 				break
 		source += _collect(node, node.transform, ground, chunks)
 		_joinery(kind, node.transform, chunks)
+	layer = ""
+	garden = false
+	var crest := GLTFState.new()
+	var file := runtime.path_join("../eksterior/Kuda-Laut-Keraton.glb").simplify_path()
+	if removed == 0 or doc.append_from_file(file, crest) != OK:
+		push_error("Periksa lambang lama dan " + file + ". Peta tidak ditimpa.")
+		scene.free()
+		quit(1)
+		return
+	var badge := doc.generate_scene(crest)
+	var inserted := _collect(badge, Transform3D(Basis.IDENTITY, Vector3(-9,7.15,-22.68)) * badge.transform, false, chunks)
+	badge.free()
+	print("Keraton: ",removed," segitiga lama, ",inserted," bagian baru")
+	if inserted != 10:
+		push_error("Lambang tidak lengkap")
+		scene.free()
+		quit(1)
+		return
 	layer = "Daratan"
 	_streets(chunks)
 	layer = ""
@@ -125,6 +144,10 @@ func _collect(node: Node, xf: Transform3D, ground: bool, chunks: Dictionary) -> 
 			elif not ground:
 				key = _cell(xf.origin)
 			var arrays: Array = node.mesh.surface_get_arrays(s)
+			if layer == "Istana" and label in ["gold","light"]:
+				_strip_crest(arrays, xf)
+				if arrays[Mesh.ARRAY_INDEX].is_empty():
+					continue
 			if layer == "Serambi" and label in ["base", "wood", "gold", "sun"]:
 				# Geser tangga dan pegangan bersama. Pintu kayu tetap di tempatnya.
 				var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -364,4 +387,24 @@ func _clear_path(a: Array, xf: Transform3D) -> void:
 			cleared += 1
 		else:
 			keep.append_array(part)
+	a[Mesh.ARRAY_INDEX] = keep
+
+# Batas relief bawaan map.glb mengikuti emblem() versi awal.
+func _strip_crest(a: Array, xf: Transform3D) -> void:
+	var vertices: PackedVector3Array = xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var ids: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var keep := PackedInt32Array()
+	for i in range(0, ids.size(), 3):
+		var inside := true
+		for j in 3:
+			var p := vertices[ids[i+j]]
+			if absf(p.x + 9.0) >= 2.5 or p.z <= -23.5 or p.z >= -22.5 or p.y <= 6.75:
+				inside = false
+				break
+		if inside:
+			removed += 1
+		else:
+			keep.append(ids[i])
+			keep.append(ids[i+1])
+			keep.append(ids[i+2])
 	a[Mesh.ARRAY_INDEX] = keep

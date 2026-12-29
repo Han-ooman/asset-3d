@@ -18,6 +18,22 @@ func _init():
 	var map=load("res://baked/map.scn").instantiate()
 	game._prepare_surfaces(map)
 	game._walls.append_array(map.get_meta("walls"))
+	route("Taman",Vector2(-9,-8),Vector2(-9,-3),0.485)
+	route("Bibir taman",Vector2(-9,-8),Vector2(-9,-7.5),0.385)
+	if absf(game._npc_ground(Vector2(-9,-6))-0.485)>0.001:
+		errors+=1
+	for x in [-12,-10,-8,-6]:
+		for air in [0.0,0.95]:
+			game._pos=Vector2(x,-7.9)
+			game._floor=0.131
+			game._takeoff=0.131
+			for frame in 12:
+				game._advance(Vector2(0,0.4),air)
+			if game._pos.y > -5.92 or game._pos.y < -6.11:
+				print("Laras ",x," ",game._pos)
+				errors+=1
+			if game._walkable(x,-4,air) or game._walkable(x,-2.95,air):
+				errors+=1
 	route("Keraton",Vector2(-9,21),Vector2(-9,25),1.335)
 	for axis in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
 		var center=Vector2(29,-4)
@@ -57,6 +73,6 @@ func _init():
 		errors += 1
 	print("errors=",errors)
 	map.free()
-	for obj in [game._hero,game._cam,game._ring,game._online,game._self_tag,game._hud,game._music,game._chirp,game]:
+	for obj in [game._grass,game._hero,game._cam,game._ring,game._online,game._self_tag,game._hud,game._music,game._chirp,game]:
 		obj.free()
 	quit(errors)

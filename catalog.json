@@ -1,5 +1,12 @@
 [
   {
+    "path": "assets/eksterior/Kuda-Laut-Keraton.glb",
+    "bytes": 513264,
+    "meshes": 10,
+    "animations": [],
+    "sha256": "6b52489947ebc091f720c063e5fc717b7a8fdcdf7a08a90c807b9750ec85b46f"
+  },
+  {
     "path": "assets/eksterior/kampung/balai-terbuka.glb",
     "bytes": 54768,
     "meshes": 1,

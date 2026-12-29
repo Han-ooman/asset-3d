@@ -50,6 +50,7 @@ var _back := Vector3.BACK
 var _theta := THETA
 var _theta_goal := THETA
 var _zoom := 1.0
+var _grass := preload("res://rumput/taman.gd").new()
 var _zoom_goal := 1.0
 var _crowd: MultiMesh
 var _crowd_at := PackedVector2Array()
@@ -91,6 +92,8 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	_setup_light()
 	_setup_map()
+	_grass.position = Vector3(PLAZA_CENTER.x,0.452,-PLAZA_CENTER.y)
+	add_child(_grass)
 	_cfg.load(SETTINGS)
 	_restore()
 	_visual_floor = _floor
@@ -198,6 +201,8 @@ func _restore() -> void:
 				at.y = -4 + signf(offset.y)*15.16
 			elif absf(offset.y) < 2.5 and absf(offset.x) > 13.5:
 				at.x = 29 + signf(offset.x)*17.16
+		if _cannon_blocked(at,0.32):
+			at.y = -6.15
 		var saved := float(_cfg.get_value("tempat", "tinggi", 1.55))
 		_floor = _ground(at, saved + STEP)
 		if _walkable(at.x, at.y, 0.0):
@@ -428,7 +433,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 
 ## Pagar, taman, lampu, dan balai: port dari `garden` di systems/physics.js.
-func _garden(x: float, y: float, r: float, air: float) -> bool:
+func _garden(x: float, y: float, r: float, _air: float) -> bool:
 	var a := absf(x + 9)
 	if a > 3.12 - r and a < 31.7 + r and absf(y - 10.95) < r + 0.23:
 		return true
@@ -445,7 +450,43 @@ func _garden(x: float, y: float, r: float, air: float) -> bool:
 			return true
 		if absf(v - 2.8) < r + 0.1 and u > 1.78 - r and u < 3.8 + r:
 			return true
-	return absf(y + 3.95) < r + 0.5 and a < 3.5 + r and air < 1.1
+	return _cannon_blocked(Vector2(x,y),r)
+
+
+const PLAZA_CENTER := Vector2(-9,-1)
+
+
+# Dua cakram 48 sisi pada mesh Tiang dan meriam. Ikuti sisi datar di tepi.
+func _plaza_height(at: Vector2) -> float:
+	var q := at - PLAZA_CENTER
+	if q.length_squared() > 43.57:
+		return 0.0
+	var angle := fposmod(q.angle(), TAU / 48.0) - PI / 48.0
+	var radius := q.length() * cos(angle) / cos(PI / 48.0)
+	if radius <= 6.37:
+		return 0.45
+	return 0.35 if radius <= 6.6 else 0.0
+
+
+func _cannon_blocked(at: Vector2, r: float) -> bool:
+	var q := (at - PLAZA_CENTER).abs()
+	if q.x > 4.1 or q.y > 4.63+r:
+		return false
+	# Penopang miring dari tiang ke empat sudut taman.
+	var brace := Geometry2D.get_closest_point_to_segment(q, Vector2(2.52,2.52), Vector2(3.3,3.3))
+	if q.distance_squared_to(brace) < (0.16+r)*(0.16+r):
+		return true
+	var z := PLAZA_CENTER.y - at.y
+	var dx := minf(absf(q.x-1.0),absf(q.x-3.0))
+	if dx < 0.36+r and absf(z-3.0) < 0.5+r:
+		return true
+	# Laras lebih panjang dari dudukan. Sisakan jalan di antara meriam.
+	var dz := z - clampf(z,1.96,4.33)
+	return dx*dx + dz*dz < (0.29+r)*(0.29+r)
+
+
+func _npc_ground(at: Vector2) -> float:
+	return maxf(0.13, _plaza_height(at) + SOLE)
 
 
 # Pintu tertutup menonjol 0.125 dari serambi. Tambahkan ruang untuk avatar.
@@ -523,6 +564,9 @@ func _upper(at: Vector2, top: float) -> float:
 
 
 func _ground(at: Vector2, top: float) -> float:
+	var plaza := _plaza_height(at)
+	if plaza > 0.0 and top < 2.5:
+		return plaza + SOLE
 	if _surfaces.is_empty():
 		return _legacy_floor(at)
 	var dock := _hit("Dermaga", at, 0.3)
@@ -625,6 +669,7 @@ func _move(dt: float) -> void:
 	_visual_floor = maxf(_floor, lerpf(_visual_floor, _floor, 1.0 - exp(-32.0 * dt)))
 	var feet := maxf(_visual_floor, _floor + air)
 	_hero.position = Vector3(_pos.x, feet, -_pos.y)
+	_grass.ikuti(_hero.position,_zoom)
 	_ring.position = Vector3(_pos.x, _floor + 0.03, -_pos.y)
 	var wide := maxf(1.0, 1.0 / _zoom)
 	_ring.scale = Vector3(wide, 1.0, wide)
@@ -645,6 +690,8 @@ func _live_crowd(dt := 0.0) -> void:
 		var gap := at - _pos
 		if gap.length() < 0.75:
 			at = _pos + (gap.normalized() if gap != Vector2.ZERO else Vector2.RIGHT) * 0.75
+		if _cannon_blocked(at,0.30):
+			at = _crowd_at[j]
 		_crowd_at[j] = at
 		course *= signf(rate)
 		var face := atan2(course.x, -course.y)
@@ -653,7 +700,7 @@ func _live_crowd(dt := 0.0) -> void:
 		_crowd.set_instance_custom_data(j, _custom(swing, _data.shirts[j % _data.shirts.size()]))
 		# Badan turun saat kaki terbuka, jadi telapak tetap di tanah.
 		_crowd.set_instance_transform(j, Transform3D(Basis(Vector3.UP, _crowd_turn[j]),
-			Vector3(at.x, 0.13 - CROWD_LEG * (1.0 - cos(swing)), -at.y)))
+			Vector3(at.x, _npc_ground(at) - CROWD_LEG * (1.0 - cos(swing)), -at.y)))
 
 
 func _live_folk(dt: float) -> void:
@@ -665,7 +712,9 @@ func _live_folk(dt: float) -> void:
 			_folk_time[j] += dt * 0.53
 			var t := _folk_time[j] + j * 0.5
 			var goal := Vector2(p.x + 2.05 * sin(t), p.y + 0.47 * cos(t))
-			_folk_at[j] = _folk_at[j].lerp(goal, 1.0 - exp(-4.0 * dt))
+			var next := _folk_at[j].lerp(goal, 1.0 - exp(-4.0 * dt))
+			if not _cannon_blocked(next,0.30):
+				_folk_at[j] = next
 			_folk_turn[j] = lerp_angle(_folk_turn[j], atan2(2.05 * cos(t), 0.47 * sin(t)), 1.0 - exp(-10.0 * dt))
 		elif not p.sells:
 			var gap := _pos - _folk_at[j]
@@ -674,7 +723,7 @@ func _live_folk(dt: float) -> void:
 		_folk.set_instance_custom_data(j, _custom(swing, p.shirt))
 		_folk.set_instance_transform(j, Transform3D(
 			Basis(Vector3.UP, _folk_turn[j]).scaled(Vector3.ONE * FOLK_SIZE),
-			Vector3(_folk_at[j].x, 0.13 - FOLK_LEG * FOLK_SIZE * (1.0 - cos(swing)), -_folk_at[j].y)))
+			Vector3(_folk_at[j].x, _npc_ground(_folk_at[j]) - FOLK_LEG * FOLK_SIZE * (1.0 - cos(swing)), -_folk_at[j].y)))
 
 
 func _live_birds() -> void:
@@ -744,7 +793,7 @@ func _tag_people() -> void:
 		var away := _folk_at[j].distance_to(_pos)
 		if away > 17.0:
 			continue
-		var at := Vector3(_folk_at[j].x, 2.1, -_folk_at[j].y)
+		var at := Vector3(_folk_at[j].x, 1.97 + _npc_ground(_folk_at[j]), -_folk_at[j].y)
 		_hud.tags.append({
 			at = _cam.unproject_position(at), name = _people[j].name,
 			line = _people[j].line if away < 3.0 else "",
