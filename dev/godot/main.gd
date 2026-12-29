@@ -72,7 +72,12 @@ var _pos := Vector2(_data.start[0], _data.start[1])
 var _vel := Vector2.ZERO
 var _spin := 0.0
 var _follow := _pos
+var _visual_floor := 0.15
 var _floor := 0.15
+var _surfaces := {}
+var _takeoff := 0.0
+const STEP := 0.41
+const SOLE := 0.035
 var _jump := -1.0
 var _jump_again := false
 var _time := 0.0
@@ -88,6 +93,7 @@ func _ready() -> void:
 	_setup_map()
 	_cfg.load(SETTINGS)
 	_restore()
+	_visual_floor = _floor
 	_setup_crowd()
 	_setup_folk()
 	_setup_birds()
@@ -144,6 +150,7 @@ func _setup_light() -> void:
 func _setup_map() -> void:
 	var map: Node3D = load("res://baked/map.scn").instantiate()
 	_walls.append_array(map.get_meta("walls"))
+	_prepare_surfaces(map)
 	_city.shader = load("res://shaders/city.gdshader")
 	_city_cut.shader = load("res://shaders/city_cut.gdshader")
 	var river := ShaderMaterial.new()
@@ -183,9 +190,20 @@ func _set_sound(on: bool, save: bool) -> void:
 ## peta yang menentukan apakah titik itu masih bisa dipijak.
 func _restore() -> void:
 	var at: Variant = _cfg.get_value("tempat", "posisi", false)
-	if at is Vector2 and at.is_finite() and _walkable(at.x, at.y, 0.0):
-		_pos = at
-		_follow = at
+	if at is Vector2 and at.is_finite():
+		# Geser posisi lama yang tersimpan di balik pintu ke ujung tangga.
+		if _mosque_blocked(at.x, at.y):
+			var offset: Vector2 = at - Vector2(29,-4)
+			if absf(offset.x) < 2.5 and absf(offset.y) > 10.9:
+				at.y = -4 + signf(offset.y)*15.16
+			elif absf(offset.y) < 2.5 and absf(offset.x) > 13.5:
+				at.x = 29 + signf(offset.x)*17.16
+		var saved := float(_cfg.get_value("tempat", "tinggi", 1.55))
+		_floor = _ground(at, saved + STEP)
+		if _walkable(at.x, at.y, 0.0):
+			_pos = at
+			_follow = at
+	_floor = _ground(_pos, _floor + STEP)
 	_zoom_goal = clampf(float(_cfg.get_value("tempat", "zoom", 1.0)), ZOOM_MIN, ZOOM_MAX)
 	_zoom = _zoom_goal
 	_theta_goal = THETA + posmod(int(_cfg.get_value("tempat", "sudut", 0)), 4) * PI / 2
@@ -194,6 +212,7 @@ func _restore() -> void:
 
 func _save_place() -> void:
 	_cfg.set_value("tempat", "posisi", _pos)
+	_cfg.set_value("tempat", "tinggi", _floor)
 	_cfg.set_value("tempat", "zoom", _zoom_goal)
 	_cfg.set_value("tempat", "sudut", posmod(roundi((_theta_goal - THETA) / (PI / 2)), 4))
 	_cfg.save(SETTINGS)
@@ -395,6 +414,7 @@ func _part(st: SurfaceTool, mesh: PrimitiveMesh, at: Vector3, color: int, swing 
 
 func _start_jump() -> void:
 	if _jump < 0.0:
+		_takeoff = _floor
 		_jump = 0.0
 		_hero.launch(_vel.length())
 		Input.vibrate_handheld(18)
@@ -428,8 +448,17 @@ func _garden(x: float, y: float, r: float, air: float) -> bool:
 	return absf(y + 3.95) < r + 0.5 and a < 3.5 + r and air < 1.1
 
 
+# Pintu tertutup menonjol 0.125 dari serambi. Tambahkan ruang untuk avatar.
+func _mosque_blocked(x: float, y: float) -> bool:
+	var dx := absf(x - 29.0)
+	var dy := absf(y + 4.0)
+	return (dx < 5.84 and dy < 15.06) or (dy < 5.84 and dx < 17.06)
+
+
 func _walkable(x: float, y: float, air: float) -> bool:
 	var at := Vector2(x, y)
+	if _floor < 5.7 and _mosque_blocked(x, y):
+		return false
 	if air < 1.75:
 		# Hanya menahan langkah yang mendekat, supaya pemain tidak terkunci.
 		for p in _folk_at:
@@ -453,13 +482,80 @@ func _walkable(x: float, y: float, air: float) -> bool:
 	var q := y - _bank(_canal, x)
 	if q > -0.3 and q < 6.3 and not _bridges.any(func(u): return absf(x - u) < 2.05):
 		return false
+	# Dinding lama mencakup teras. Buka hanya tapak pijakan asli.
 	for w in _walls:
 		if absf(x - w[0]) < w[2] + 0.02 and absf(y - w[1]) < w[3] + 0.02:
+			if not _surfaces.is_empty():
+				if w[0] == -9 and w[1] == 37 and y < 25.65 and _hit("Istana", at, 1.35) > 1.26:
+					continue
+				if w[0] == 29 and w[1] == -4 and _hit("Serambi", at, 1.53) > 0.0:
+					if absf(x - 29) > 13.55 or absf(y + 4) > 10.95:
+						continue
+				if is_equal_approx(w[2], 3.7) and _hit("Rumah", at, 1.29) > 0.0:
+					if maxf(absf(x-w[0]), absf(y-w[1])) > 3.21:
+						continue
+				if _floor > 2.0 and _upper(at, _floor + STEP) >= _floor - STEP:
+					continue
 			return false
 	return true
 
 
-func _ground(at: Vector2) -> float:
+func _prepare_surfaces(map: Node3D) -> void:
+	var data: Dictionary = map.get_meta("surfaces", {})
+	for key in data:
+		var mesh := TriangleMesh.new()
+		if mesh.create_from_faces(data[key]):
+			_surfaces[key] = mesh
+	if _surfaces.is_empty():
+		push_warning("Bake ulang peta dengan tools/bake.gd untuk mengaktifkan pijakan.")
+
+
+func _hit(key: String, at: Vector2, top: float) -> float:
+	var mesh: TriangleMesh = _surfaces.get(key)
+	if mesh == null:
+		return -INF
+	var hit := mesh.intersect_segment(Vector3(at.x, top, -at.y), Vector3(at.x, -32.0, -at.y))
+	return hit.position.y if not hit.is_empty() else -INF
+
+
+func _upper(at: Vector2, top: float) -> float:
+	return maxf(_hit("Atap", at, top), _hit("Lantai", at, top))
+
+
+func _ground(at: Vector2, top: float) -> float:
+	if _surfaces.is_empty():
+		return _legacy_floor(at)
+	var dock := _hit("Dermaga", at, 0.3)
+	if dock > -INF:
+		return dock + SOLE
+	if absf(at.x + 9) <= 2.3 and at.y <= -30.57 and at.y >= -38.22:
+		# Celah sempit antar papan.
+		return lerpf(0.16, -0.20, clampf((-at.y-30.8)/7.2, 0, 1)) + SOLE
+	var h := _hit("Daratan", at, top)
+	for key in ["Istana", "Serambi", "Rumah", "Masjid", "Jembatan", "Balai"]:
+		var limit := 1.54 if key == "Serambi" else 1.32
+		h = maxf(h, _hit(key, at, limit))
+	for key in ["Tangga", "Atap", "Lantai"]:
+		h = maxf(h, _hit(key, at, top))
+	return (h if h > -INF else 0.11) + SOLE
+
+
+func _advance(delta: Vector2, air: float) -> bool:
+	var count := maxi(1, ceili(delta.length() / 0.14))
+	for i in count:
+		var next := _pos + delta / count
+		if not _walkable(next.x, next.y, air):
+			return false
+		var reach := maxf(_floor + STEP, _takeoff + air if air > 0 else _floor)
+		var h := _ground(next, reach)
+		if h > reach + 0.001 or _floor - h > 0.60:
+			return false
+		_pos = next
+		_floor = h
+	return true
+
+
+func _legacy_floor(at: Vector2) -> float:
 	if absf(at.y - _bank(_canal, at.x) - 3) < 5 and _bridges.any(func(u): return absf(at.x - u) < 2.35):
 		return 0.48
 	if absf(at.y - _balai_y) < 3 and _balai_x.any(func(c): return absf(at.x - c) < 4):
@@ -480,7 +576,7 @@ func _process(dt: float) -> void:
 	_move(step)
 	_follow = _follow.lerp(_pos, 1.0 - exp(-15.0 * step))
 	# Ortho: jarak kamera tidak mengubah gambar. Dekat = bayangan lebih tajam.
-	var target := Vector3(_follow.x, 1.15, -_follow.y)
+	var target := Vector3(_follow.x, 1.0 + _visual_floor, -_follow.y)
 	_cam.look_at_from_position(target + _back * 85.0, target)
 	_reveal(step)
 	# Bar chat tampil selama sesi online diminta. Kirim tetap menunggu soket hidup.
@@ -512,13 +608,9 @@ func _move(dt: float) -> void:
 		grip = 3.1 if want != Vector2.ZERO else 0.65
 	_vel = _vel.lerp(want, 1.0 - exp(-grip * dt))
 	var from := _pos
-	if _walkable(_pos.x + _vel.x * dt, _pos.y, air):
-		_pos.x += _vel.x * dt
-	else:
+	if not _advance(Vector2(_vel.x * dt, 0), air):
 		_vel.x = 0.0
-	if _walkable(_pos.x, _pos.y + _vel.y * dt, air):
-		_pos.y += _vel.y * dt
-	else:
+	if not _advance(Vector2(0, _vel.y * dt), air):
 		_vel.y = 0.0
 	if _vel.length() > 0.1:
 		# Putaran dibatasi supaya badan berbalik, bukan berpindah arah sekejap.
@@ -527,13 +619,17 @@ func _move(dt: float) -> void:
 	else:
 		_spin = lerpf(_spin, 0.0, 1.0 - exp(-20.0 * dt))
 	_hero.rotation.y = wrapf(_hero.rotation.y + _spin * dt, -PI, PI)
-	_floor = lerpf(_floor, _ground(_pos), 1.0 - exp(-18.0 * dt))
-	_hero.position = Vector3(_pos.x, _floor + air, -_pos.y)
+	if air > 0.0:
+		air = maxf(0.0, _takeoff + air - _floor)
+	# Turun dengan lembut. Saat naik jangan pernah berada di bawah pijakan.
+	_visual_floor = maxf(_floor, lerpf(_visual_floor, _floor, 1.0 - exp(-32.0 * dt)))
+	var feet := maxf(_visual_floor, _floor + air)
+	_hero.position = Vector3(_pos.x, feet, -_pos.y)
 	_ring.position = Vector3(_pos.x, _floor + 0.03, -_pos.y)
 	var wide := maxf(1.0, 1.0 / _zoom)
 	_ring.scale = Vector3(wide, 1.0, wide)
 	_hero.animate(dt, from.distance_to(_pos) / dt if dt > 0.0 else 0.0, _jump)
-	_online.tick(dt, _pos, _floor + air, _hero.rotation.y, _jump >= 0.0)
+	_online.tick(dt, _pos, feet, _hero.rotation.y, _jump >= 0.0)
 
 
 func _live_crowd(dt := 0.0) -> void:
