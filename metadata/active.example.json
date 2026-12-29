@@ -1,12 +1,14 @@
 {
-  "release_version": 2,
-  "schema_version": 2,
+  "release_version": 3,
+  "schema_version": 3,
   "released_at": "2026-12-29T00:00:00Z",
-  "pack": {
-    "file": "kota.pck",
-    "url": "https://github.com/sambasku/asset-3d/releases/download/v2/kota.pck",
-    "size": 0,
-    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-    "format": 1
+  "cities": {
+    "sambas": {
+      "file": "kota-sambas.pck",
+      "url": "https://github.com/sambasku/asset-3d/releases/download/v3/kota-sambas.pck",
+      "size": 0,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "format": 2
+    }
   }
 }

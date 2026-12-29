@@ -7,6 +7,13 @@ name: Release asset-3d pack
 
 on:
   workflow_dispatch:
+    inputs:
+      city:
+        description: Kota yang dirilis
+        type: choice
+        default: sambas
+        options:
+          - sambas
 
 permissions:
   contents: write
@@ -46,10 +53,11 @@ jobs:
           unzip -q godot.zip
           echo "GODOT=$RUNNER_TEMP/$NAME" >> "$GITHUB_ENV"
 
-      - name: Build and release kota.pck
+      - name: Build and release city pack
         env:
+          CITY: ${{ inputs.city }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/pack_release.py --publish
+        run: python3 scripts/pack_release.py --publish --city "$CITY"
 
       - name: Commit pointer to main
         run: |

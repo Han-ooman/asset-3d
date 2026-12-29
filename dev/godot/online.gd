@@ -24,8 +24,12 @@ var _self_id := ""
 var _bubbles := {}
 
 
+## Boleh dipanggil lagi saat game dibuka ulang: sambungan lama diganti.
 func start(root: Node3D) -> void:
 	_root = root
+	_ws.close()
+	_ws = WebSocketPeer.new()
+	_clear()
 	var relay := Boot.relay_url()
 	var ticket := Boot.ticket()
 	if relay.is_empty() or ticket.is_empty():
@@ -69,7 +73,7 @@ func tick(dt: float, pos: Vector2, height: float, yaw: float, jump: bool) -> voi
 	_ws.poll()
 	var state := _ws.get_ready_state()
 	if state == WebSocketPeer.STATE_OPEN and not _hello:
-		_ws.send_text(JSON.stringify({"t": "hello", "ticket": Boot.ticket()}))
+		_ws.send_text(JSON.stringify({"t": "hello", "ticket": Boot.ticket(), "city": Boot.city_id()}))
 		_hello = true
 	_glide(dt)
 	if state != WebSocketPeer.STATE_OPEN:

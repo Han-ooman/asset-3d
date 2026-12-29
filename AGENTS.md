@@ -26,7 +26,8 @@ Kalau Godot dan Three.js beda, Godot yang benar. Port sisa perilaku ke Godot. Ja
 
 - Ubah `dev/godot/` untuk gameplay, shader, bake, ekspor Android/iOS.
 - Ganti atau tambah GLB di `assets/` lalu perbarui `catalog.json`.
-- Jaga `kota.pck` bebas kode dan shader. Apple melarang aplikasi mengunduh kode.
+- Isi khusus satu kota masuk `dev/godot/kota/<id>/`. Yang dipakai bersama tetap di `baked/`. Baca path lewat `Boot.city_file()`.
+- Jaga `kota-<id>.pck` bebas kode dan shader. Apple melarang aplikasi mengunduh kode.
 - Kalau bentuk `kota.json` berubah, naikkan `format` di sana, `FORMAT` di `boot.gd`, dan `BejanjangLokPackInfo.format` di repo mobile bersamaan.
 
 ## Kerja yang dilarang

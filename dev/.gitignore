@@ -4,6 +4,8 @@ build/
 server/dist/
 android/
 ios/
+# Jembatan game untuk iPhone, bukan hasil build.
+!/godot/ios/
 .env*
 *.jks
 *.keystore

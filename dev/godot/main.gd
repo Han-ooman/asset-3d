@@ -25,9 +25,12 @@ const BIRDS := 4
 const INK := 0x192237
 const BROWN := 0x693528
 const SKIN := 0xf1b779
-## Isi kota dari data/kota.json (ikut paket unduhan, bukan kode).
+## Isi kota dari kota/<id>/kota.json (ikut paket unduhan, bukan kode).
 ## Penjual (`sells`) diam di lapaknya, warga lain mondar-mandir.
 var _data := Boot.city()
+var _city_id := Boot.city_id()
+## Posisi terakhir disimpan per kota.
+var _place := "tempat-" + _city_id
 var _north: Array = _data.north
 var _south: Array = _data.south
 var _canal: Array = _data.canal
@@ -151,7 +154,7 @@ func _setup_light() -> void:
 
 
 func _setup_map() -> void:
-	var map: Node3D = load("res://baked/map.scn").instantiate()
+	var map: Node3D = load(Boot.city_file("map.scn")).instantiate()
 	_walls.append_array(map.get_meta("walls"))
 	_prepare_surfaces(map)
 	_city.shader = load("res://shaders/city.gdshader")
@@ -192,7 +195,7 @@ func _set_sound(on: bool, save: bool) -> void:
 ## Lanjut dari tempat terakhir. Dipanggil sebelum warga ada, jadi hanya
 ## peta yang menentukan apakah titik itu masih bisa dipijak.
 func _restore() -> void:
-	var at: Variant = _cfg.get_value("tempat", "posisi", false)
+	var at: Variant = _cfg.get_value(_place, "posisi", false)
 	if at is Vector2 and at.is_finite():
 		# Geser posisi lama yang tersimpan di balik pintu ke ujung tangga.
 		if _mosque_blocked(at.x, at.y):
@@ -203,29 +206,34 @@ func _restore() -> void:
 				at.x = 29 + signf(offset.x)*17.16
 		if _cannon_blocked(at,0.32):
 			at.y = -6.15
-		var saved := float(_cfg.get_value("tempat", "tinggi", 1.55))
+		var saved := float(_cfg.get_value(_place, "tinggi", 1.55))
 		_floor = _ground(at, saved + STEP)
 		if _walkable(at.x, at.y, 0.0):
 			_pos = at
 			_follow = at
 	_floor = _ground(_pos, _floor + STEP)
-	_zoom_goal = clampf(float(_cfg.get_value("tempat", "zoom", 1.0)), ZOOM_MIN, ZOOM_MAX)
+	_zoom_goal = clampf(float(_cfg.get_value(_place, "zoom", 1.0)), ZOOM_MIN, ZOOM_MAX)
 	_zoom = _zoom_goal
-	_theta_goal = THETA + posmod(int(_cfg.get_value("tempat", "sudut", 0)), 4) * PI / 2
+	_theta_goal = THETA + posmod(int(_cfg.get_value(_place, "sudut", 0)), 4) * PI / 2
 	_theta = _theta_goal
 
 
 func _save_place() -> void:
-	_cfg.set_value("tempat", "posisi", _pos)
-	_cfg.set_value("tempat", "tinggi", _floor)
-	_cfg.set_value("tempat", "zoom", _zoom_goal)
-	_cfg.set_value("tempat", "sudut", posmod(roundi((_theta_goal - THETA) / (PI / 2)), 4))
+	_cfg.set_value(_place, "posisi", _pos)
+	_cfg.set_value(_place, "tinggi", _floor)
+	_cfg.set_value(_place, "zoom", _zoom_goal)
+	_cfg.set_value(_place, "sudut", posmod(roundi((_theta_goal - THETA) / (PI / 2)), 4))
 	_cfg.save(SETTINGS)
 
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
 		_save_place()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready() and Boot.reopened():
+		if Boot.city_id() == _city_id:
+			_online.start(self)
+		else:
+			get_tree().change_scene_to_file.call_deferred(Boot.SCENE)
 
 
 ## Penanda pemain. Membesar saat kamera menjauh supaya tetap terlihat.

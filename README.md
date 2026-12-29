@@ -56,7 +56,7 @@ Tanpa argumen, game jalan offline. Untuk uji online, kirim argumen setelah `--`:
 godot --path dev/godot -- --api=https://sambasku-staging.iamutaki.com --relay=wss://relay-sambasku.iamutaki.com --ticket=TICKET
 ```
 
-Paket kota opsional: `--pack=/path/ke/kota.pck`.
+Paket kota opsional: `--city=sambas --pack=/path/ke/kota-sambas.pck`.
 
 ## Relay online (Rust)
 
@@ -79,22 +79,39 @@ Folder `dev/game/` dan `dev/server/` disimpan sebagai arsip prototipe web. Janga
 
 ## Release untuk aplikasi
 
-Aplikasi SambasKu mengunduh `kota.pck` dari GitHub Release, bukan dari clone git.
-Isinya peta, model pemain, audio, dan `data/kota.json`. Kode dan shader ikut aplikasi, bukan paket ini.
+Aplikasi SambasKu mengunduh satu paket per kota (`kota-<id>.pck`) dari GitHub Release, bukan dari clone git.
+Isinya peta dan `kota.json` di `kota/<id>/`, ditambah model pemain dan audio bersama di `baked/`. Kode dan shader ikut aplikasi, bukan paket ini.
 Repo ini hanya branch `main`. Tag `vN` bukan branch.
 
-Rilis resmi: tab **Actions**, **Release asset-3d pack**, **Run workflow** (pilih `main`).
-Versi naik otomatis. Setiap run membuat rilis baru, jadi jalankan hanya kalau isi kota berubah.
+Rilis resmi: tab **Actions**, **Release asset-3d pack**, **Run workflow** (pilih `main` dan kotanya).
+Versi naik otomatis. Setiap run membuat rilis baru, jadi jalankan hanya kalau isi kota berubah. Kota lain di `active.json` tidak ikut berubah.
 
 Paket lokal (tanpa Release). Butuh Godot 4.8 di `PATH`, atau isi env `GODOT`:
 
 ```bash
-python3 scripts/pack_release.py
+python3 scripts/pack_release.py --city sambas
 ```
 
-Output: `out/kota.pck` dan `out/active.json`.
+Output: `out/kota-sambas.pck` dan `out/active.json`.
 
 Pointer klien: `metadata/active.json` di `main`. Action yang menulis dan push pointer itu setelah Release sukses.
+
+### Menambah kota
+
+Kota default (tempat pemain mendarat) adalah `sambas`. Untuk kota baru, misalnya `singkawang`:
+
+1. Buat `dev/godot/kota/singkawang/kota.json` dan `map.scn`. Id hanya huruf kecil dan angka.
+2. Tambah preset ekspor `kota-singkawang`, dan kecualikan folder kota lain di semua preset kota.
+3. Tambah id di pilihan `city` pada `.github/workflows/release-pack.yml`.
+4. Tambah id di `CITIES` relay.
+
+Belum per kota: `tools/bake.gd` serta aturan pijakan di `main.gd` (masjid, taman, dermaga, percabangan sungai) masih khusus Sambas.
+
+Tes pindah kota tanpa mematikan mesin (yang terjadi di iOS), setelah bake:
+
+```bash
+godot --headless --path dev/godot --script tools/test_kota.gd
+```
 
 Tes script:
 
