@@ -22,6 +22,8 @@ var _moves := {}
 var _root: Node3D
 var _self_id := ""
 var _bubbles := {}
+## Mati = chat pemain lain tidak ditampilkan.
+var chat_on := true
 
 
 ## Boleh dipanggil lagi saat game dibuka ulang: sambungan lama diganti.
@@ -39,6 +41,11 @@ func start(root: Node3D) -> void:
 	if err != OK:
 		print("BJL online gagal sambung")
 		_ws.close()
+
+
+func stop() -> void:
+	_ws.close()
+	_clear()
 
 
 func live() -> bool:
@@ -134,12 +141,32 @@ func _hear(msg: Dictionary) -> void:
 	var id := str(msg.get("id", ""))
 	var nama := str(msg.get("name", ""))
 	var text := str(msg.get("text", "")).strip_edges()
-	if id.is_empty() or text.is_empty():
+	if not chat_on or id.is_empty() or text.is_empty():
 		return
 	_bubbles[id] = {"text": text, "until": Time.get_ticks_msec() / 1000.0 + BUBBLE_SEC}
 	chat_received.emit(id, nama, text)
 	if _peers.has(id):
 		_paint_bubble(id, nama)
+
+
+func set_chat(on: bool) -> void:
+	chat_on = on
+	if not on:
+		_bubbles.clear()
+		for id: String in _peers:
+			_paint_bubble(id)
+
+
+## Label di atas kepala pemain, untuk nama dan balon chat.
+static func name_tag() -> Label3D:
+	var tag := Label3D.new()
+	tag.name = "Nama"
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 28
+	tag.pixel_size = 0.012
+	tag.position = Vector3(0, 1.7, 0)
+	tag.modulate = Color.hex(0x192237ff)
+	return tag
 
 
 func _show(id: String, peer: Dictionary) -> void:
@@ -149,14 +176,7 @@ func _show(id: String, peer: Dictionary) -> void:
 		var hero := Hero.new()
 		hero.name = "Hero"
 		node.add_child(hero)
-		var tag := Label3D.new()
-		tag.name = "Nama"
-		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		tag.font_size = 28
-		tag.pixel_size = 0.012
-		tag.position = Vector3(0, 1.7, 0)
-		tag.modulate = Color.hex(0x192237ff)
-		node.add_child(tag)
+		node.add_child(name_tag())
 		_root.add_child(node)
 		_peers[id] = node
 		_moves[id] = {"from": Vector3.INF, "to": Vector3.INF, "yaw": 0.0, "t": 0.0, "span": SEND_EVERY, "jump": false, "air": -1.0}

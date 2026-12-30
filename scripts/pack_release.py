@@ -69,6 +69,9 @@ def check_pack(pack: Path, project: Path, city: str) -> None:
         path = "kota/{}/{}".format(city, name)
         if path.encode() not in data:
             raise PackError("isi paket kurang: " + path)
+    sabo = project / "kota" / city / "geratak-sabo.scn"
+    if sabo.is_file() and "kota/{}/geratak-sabo.scn".format(city).encode() not in data:
+        raise PackError("isi paket kurang: kota/{}/geratak-sabo.scn".format(city))
     for other in sorted(p.name for p in (project / "kota").iterdir() if p.is_dir()):
         if other != city and "kota/{}/".format(other).encode() in data:
             raise PackError("kota lain ikut masuk paket: " + other)

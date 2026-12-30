@@ -6,6 +6,7 @@ extends SceneTree
 const Boot := preload("res://boot.gd")
 const PACK := "user://uji.pck"
 var errors := 0
+var _left_at := Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -19,7 +20,7 @@ func _initialize() -> void:
 	_same("kota kedua", Boot.city_id(), "uji")
 	_same("tiket kedua", Boot.ticket(), "dua")
 	# Bukan posisi terakhir di Sambas, dan bukan data Sambas.
-	_same("titik awal kota kedua", second._pos, Vector2(-9, -14))
+	_same("titik awal kota kedua", second._player.pos, Vector2(-9, -14))
 
 	_open(["--city=uji", "--ticket=tiga"])
 	for i in 5:
@@ -27,12 +28,77 @@ func _initialize() -> void:
 	_same("kota sama tidak dimuat ulang", current_scene, second)
 	_same("tiket baru", Boot.ticket(), "tiga")
 
+	await _check_play(second)
+
 	_open(["--city=sambas", "--ticket="])
-	await _city_scene(second)
+	var back := await _city_scene(second)
 	_same("kembali ke kota awal", Boot.city_id(), "sambas")
 	_same("tiket lama tidak dipakai lagi", Boot.ticket(), "")
+
+	_open(["--pack=" + ProjectSettings.globalize_path(PACK), "--city=uji", "--ticket="])
+	var again := await _city_scene(back)
+	_same("posisi tersimpan", again._player.pos, _left_at)
+	_same("sudut kamera tersimpan", snappedf(again._cam.angle(), 0.01), snappedf(PI / 2 + 0.3, 0.01))
+	_same("zoom kamera tersimpan", snappedf(again._cam.zoom, 0.01), 1.5)
+	again._cfg.erase_section("tempat-uji")
+	again._cfg.save(again.SETTINGS)
 	print("errors=", errors)
 	quit(errors)
+
+
+## Jalan, lompat, dan kamera lewat sinyal HUD, lalu simpan tempat terakhir.
+func _check_play(game: Node) -> void:
+	var player = game._player
+	var hud = game._hud
+	var heard := []
+	player.acted.connect(func(kind: String, _s: float): heard.append(kind))
+	var start: Vector2 = player.pos
+	hud.direction = Vector2.RIGHT
+	await create_timer(0.3).timeout
+	hud.direction = Vector2.ZERO
+	_same("pemain berjalan", player.pos.distance_to(start) > 0.1, true)
+	hud.jump_pressed.emit()
+	_same("pemain melompat", player.jump >= 0.0, true)
+	hud.view_pressed.emit()
+	hud.zoomed.emit(1.5)
+	_same("kamera berputar", snappedf(game._cam.angle(), 0.01), snappedf(PI / 2, 0.01))
+	var right := Vector2(hud.size.x * 0.75, hud.size.y * 0.5)
+	hud._press(5, right)
+	hud._zoom_with(5, right + Vector2(20, 0))
+	hud._zoom_with(5, right + Vector2(20 + 0.3 / hud.ORBIT, 30))
+	hud._release(5)
+	_same("geser mendatar memutar kamera", snappedf(game._cam.angle(), 0.01), snappedf(PI / 2 + 0.3, 0.01))
+	_same("memutar kamera tidak mengubah zoom", snappedf(game._cam.zoom_goal, 0.01), 1.5)
+	await create_timer(1.5).timeout
+	_same("pemain mendarat", player.jump, -1.0)
+	player._collide(0.5, 2.0, 2.0)
+	_same("terbentur saat jalan", player.hero._bump > 0.0 and not player.hero._bump_hard and heard.has("tap"), true)
+	player._collide(0.5, 0.0)
+	player._collide(0.5, 4.5, 4.5)
+	_same("terbentur saat lari", player.hero._bump > 0.0 and player.hero._bump_hard, true)
+	_same("suara gerak", ["jump", "land", "bump"].all(func(k): return heard.has(k)), true)
+	player.hero._bump = 0.0
+	player._collide(0.5, 3.0)
+	_same("menekan dinding tidak terbentur lagi", player.hero._bump, 0.0)
+	player._collide(0.5, 0.0)
+	var folk = game._townsfolk
+	var back: Vector2 = player.pos
+	player.pos = folk._folk_at[0] + Vector2(1.5, 0)
+	await process_frame
+	await process_frame
+	_same("tombol sapa muncul", hud.listener, folk._people[0].name)
+	_same("balon tertutup sebelum disapa", hud.tags.all(func(t): return t.line == ""), true)
+	hud._press(6, hud._talk_rect().get_center())
+	hud._release(6)
+	await process_frame
+	await process_frame
+	_same("balon terbuka setelah disapa", hud.tags.any(func(t): return t.line == folk._people[0].line), true)
+	player.pos = back
+	await process_frame
+	await process_frame
+	_same("menjauh menutup balon", folk.talking(), false)
+	game._save_place()
+	_left_at = player.pos
 
 
 ## Yang dilakukan ios/BejanjangLok.mm setiap game dibuka.

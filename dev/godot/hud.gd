@@ -1,19 +1,23 @@
 extends Control
-## Kontrol layar: separuh kiri untuk berjalan, separuh kanan untuk zoom, plus
-## tombol lompat, suara, sudut pandang, keluar, dan chat.
+## Kontrol layar: separuh kiri untuk berjalan, separuh kanan untuk zoom dan
+## memutar kamera, plus tombol lompat, suara, sudut pandang, dan chat.
 
 signal jump_pressed
 signal sound_pressed
-signal exit_pressed
 signal view_pressed
+signal talk_pressed
 ## Pengali zoom sejak event terakhir. Lebih dari 1 = mendekat.
 signal zoomed(factor: float)
+## Putaran kamera dalam radian.
+signal orbited(angle: float)
 signal hint_done(id: String)
 signal chat_submitted(text: String)
 
-const INK := Color(0.04, 0.11, 0.13, 0.72)
-const CREAM := Color(1.0, 0.976, 0.867)
-const GOLD := Color(1.0, 0.77, 0.28)
+const Palette := preload("res://palette.gd")
+const Ui := preload("res://ui.gd")
+const INK := Color(Palette.INK, 0.72)
+const CREAM := Palette.CREAM
+const GOLD := Palette.GOLD
 const STICK := 62.0
 const TRAVEL := 42.0
 ## Dorong melewati lingkaran = lari. Berhenti lari saat ditarik ke dalam lagi.
@@ -22,6 +26,12 @@ const RUN_OFF := 58.0
 ## Geser satu jari: 260 satuan kanvas = seluruh rentang zoom.
 const SLIDE := 0.005
 const SLIDE_START := 10.0
+## Radian per satuan geser mendatar.
+const ORBIT := 0.008
+## Lama animasi tombol lompat dalam detik.
+const JUMP_FX := 0.45
+## Lama efek ketuk bar karakter dalam detik.
+const PROFILE_FX := 0.3
 
 ## Arah seret, sudah dinormalkan. Nol = diam.
 var direction := Vector2.ZERO
@@ -31,6 +41,9 @@ var sound_on := true
 var tags: Array[Dictionary] = []
 ## Kotak pemain di layar, supaya balon ucapan tidak menutupinya.
 var hero_box := Rect2()
+## Nama warga yang bisa disapa. Kosong = tombol sapa disembunyikan.
+var listener := ""
+var talking := false
 
 ## Petunjuk yang belum pernah dicoba. Diisi main.gd dari pengaturan.
 var hints := { jalan = false, lari = false, zoom = false }
@@ -41,7 +54,12 @@ var _drag := Vector2.ZERO
 ## Jari di separuh kanan (paling banyak dua): indeks -> posisi terakhir.
 var _zoomers := {}
 var _sliding := false
+var _orbiting := false
 var _held := {}
+## Detik sejak tombol lompat ditekan.
+var _jump_fx := JUMP_FX
+## Detik sejak bar karakter diketuk.
+var _profile_fx := PROFILE_FX
 var _tag_box := StyleBoxFlat.new()
 var _font := ThemeDB.fallback_font
 ## True selama logo pembuka: tap tidak boleh menggerakkan atau membuka chat.
@@ -55,6 +73,8 @@ var _chat_input: LineEdit
 var _chat_send: Button
 var _chat_lines: PackedStringArray = []
 var _chat_box := StyleBoxFlat.new()
+var _profile_box := StyleBoxFlat.new()
+var settings := preload("res://settings.gd").new()
 
 
 func _ready() -> void:
@@ -63,7 +83,12 @@ func _ready() -> void:
 	_tag_box.set_corner_radius_all(12)
 	_chat_box.set_corner_radius_all(12)
 	_chat_box.bg_color = Color(INK, 0.88)
+	_profile_box.set_corner_radius_all(26)
+	_profile_box.bg_color = INK
+	_profile_box.border_color = Color(CREAM, 0.5)
+	_profile_box.set_border_width_all(2)
 	_build_chat()
+	add_child(settings)
 
 
 func set_chat_enabled(on: bool) -> void:
@@ -76,8 +101,24 @@ func set_chat_enabled(on: bool) -> void:
 	_sync_chat_visible()
 
 
+## Tutup panel yang sedang terbuka. `false` = tidak ada yang terbuka.
+func back() -> bool:
+	if settings.opened:
+		settings.hide_panel()
+	elif _chat_open:
+		_toggle_chat()
+	else:
+		return false
+	return true
+
+
 func typing() -> bool:
 	return _chat_input != null and _chat_input.has_focus()
+
+
+## Papan ketik tidak boleh menggerakkan pemain selama mengetik atau mengatur.
+func busy() -> bool:
+	return typing() or settings.opened
 
 
 func add_chat_line(nama: String, text: String) -> void:
@@ -132,7 +173,7 @@ func _toggle_chat() -> void:
 
 func _sync_chat_visible() -> void:
 	var panel := _chat_on and _chat_open
-	var peek := _chat_on and not _chat_open and _chat_peek_until > Time.get_ticks_msec() / 1000.0
+	var peek := _chat_on and not _chat_open and not settings.opened and _chat_peek_until > Time.get_ticks_msec() / 1000.0
 	if _chat_log:
 		_chat_log.visible = panel
 		_chat_input.visible = panel
@@ -153,8 +194,8 @@ func _submit_chat() -> void:
 
 func _chat_btn() -> Vector2:
 	var s := _safe()
-	# Kiri, di bawah tombol keluar, di atas zona jempol jalan.
-	return Vector2(s.position.x + 54, s.position.y + 118)
+	# Kiri, di bawah bar karakter, di atas zona jempol jalan.
+	return Vector2(s.position.x + 48, s.position.y + 118)
 
 
 func _chat_panel() -> Rect2:
@@ -184,7 +225,9 @@ func _layout_chat() -> void:
 	_chat_peek.size = Vector2(minf(220.0, _safe().size.x * 0.36), 28)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_jump_fx = minf(JUMP_FX, _jump_fx + dt)
+	_profile_fx = minf(PROFILE_FX, _profile_fx + dt)
 	_layout_chat()
 	queue_redraw()
 
@@ -203,7 +246,6 @@ func _buttons() -> Dictionary:
 	var s := _safe()
 	var buttons := {
 		jump = [Vector2(s.end.x - 96, s.end.y - 92), 54.0],
-		exit = [Vector2(s.position.x + 54, s.position.y + 50), 33.0],
 		sound = [Vector2(s.end.x - 54, s.position.y + 50), 33.0],
 		view = [Vector2(s.end.x - 54, s.position.y + 118), 28.0],
 	}
@@ -212,8 +254,25 @@ func _buttons() -> Dictionary:
 	return buttons
 
 
+## Bar karakter di pojok kiri atas. Ketuk untuk membuka profil.
+func _profile_rect() -> Rect2:
+	var s := _safe()
+	return Rect2(s.position.x + 20, s.position.y + 24, 196, 52)
+
+
+## Tombol sapa di atas tombol lompat, dekat jempol kanan.
+func _talk_rect() -> Rect2:
+	var s := _safe()
+	var width := Ui.bold().get_string_size(_talk_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 62
+	return Rect2(s.end.x - 42 - width, s.end.y - 210, width, 44)
+
+
+func _talk_label() -> String:
+	return "Tutup" if talking else "Sapa %s" % listener
+
+
 func _input(e: InputEvent) -> void:
-	if input_locked:
+	if input_locked or settings.opened:
 		return
 	if e is InputEventScreenTouch:
 		if e.pressed:
@@ -242,12 +301,21 @@ func _press(index: int, at: Vector2) -> void:
 		if at.distance_to(buttons[id][0]) < buttons[id][1] + 8.0:
 			_held[index] = id
 			match id:
-				"jump": jump_pressed.emit()
+				"jump":
+					_jump_fx = 0.0
+					jump_pressed.emit()
 				"sound": sound_pressed.emit()
-				"exit": exit_pressed.emit()
 				"view": view_pressed.emit()
 				"chat": _toggle_chat()
 			return
+	if listener != "" and _talk_rect().grow(6).has_point(at):
+		_held[index] = "talk"
+		talk_pressed.emit()
+		return
+	if _profile_rect().grow(4).has_point(at):
+		_held[index] = "profile"
+		_profile_fx = 0.0
+		return
 	if _chat_on and _chat_open:
 		if _chat_input.get_rect().has_point(at) or _chat_send.get_rect().has_point(at):
 			return
@@ -265,6 +333,13 @@ func _press(index: int, at: Vector2) -> void:
 		_sliding = false
 
 
+func _open_settings() -> void:
+	if _chat_open:
+		_toggle_chat()
+	_release_input()
+	settings.open()
+
+
 func _walk_with(pull: Vector2) -> void:
 	running = pull.length() > (RUN_OFF if running else RUN_ON)
 	_drag = pull.limit_length(STICK if running else TRAVEL)
@@ -275,7 +350,12 @@ func _walk_with(pull: Vector2) -> void:
 
 
 func _release(index: int) -> void:
+	var held: String = _held.get(index, "")
 	_held.erase(index)
+	# Dibuka saat jari diangkat supaya efek tekannya sempat terlihat.
+	if held == "profile":
+		_open_settings()
+		return
 	if index == _finger:
 		_finger = -1
 		_drag = Vector2.ZERO
@@ -284,8 +364,8 @@ func _release(index: int) -> void:
 		_sliding = false
 
 
-## Dua jari = cubit. Satu jari = geser naik mendekat, turun menjauh, supaya
-## jempol kanan bisa zoom selagi jempol kiri berjalan.
+## Dua jari = cubit. Satu jari = geser naik mendekat, turun menjauh, dan
+## geser mendatar memutar kamera. Arah dikunci di awal geseran.
 func _zoom_with(index: int, at: Vector2) -> void:
 	var from: Vector2 = _zoomers[index]
 	if _zoomers.size() == 2 or _sliding:
@@ -296,10 +376,14 @@ func _zoom_with(index: int, at: Vector2) -> void:
 		zoomed.emit(_gap() / before)
 	elif _sliding:
 		_zoomers[index] = at
-		zoomed.emit(exp((from.y - at.y) * SLIDE))
+		if _orbiting:
+			orbited.emit((at.x - from.x) * ORBIT)
+		else:
+			zoomed.emit(exp((from.y - at.y) * SLIDE))
 	elif from.distance_to(at) > SLIDE_START:
 		_zoomers[index] = at
 		_sliding = true
+		_orbiting = absf(at.x - from.x) > absf(at.y - from.y)
 
 
 func _tried(id: String) -> void:
@@ -316,12 +400,16 @@ func _gap() -> float:
 func _notification(what: int) -> void:
 	# Jari yang diangkat saat aplikasi di latar tidak mengirim event lepas.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
-		_finger = -1
-		_zoomers.clear()
-		_drag = Vector2.ZERO
-		running = false
-		direction = Vector2.ZERO
-		_held.clear()
+		_release_input()
+
+
+func _release_input() -> void:
+	_finger = -1
+	_zoomers.clear()
+	_drag = Vector2.ZERO
+	running = false
+	direction = Vector2.ZERO
+	_held.clear()
 
 
 func _draw() -> void:
@@ -331,7 +419,7 @@ func _draw() -> void:
 		_draw_hint("jalan", "Geser untuk jalan", 0.25)
 		if not hints.jalan:
 			_draw_hint("lari", "Dorong lebih jauh untuk lari", 0.25)
-		_draw_hint("zoom", "Geser naik turun untuk zoom", 0.7)
+		_draw_hint("zoom", "Geser untuk zoom atau putar kamera", 0.7)
 	if _chat_on and _chat_open:
 		draw_style_box(_chat_box, _chat_panel())
 	elif _chat_peek.visible:
@@ -343,31 +431,78 @@ func _draw() -> void:
 		draw_arc(_origin, STICK, 0, TAU, 48, INK, 9.0 if running else 6.0, true)
 		draw_arc(_origin, STICK, 0, TAU, 48, GOLD if running else Color(CREAM, 0.75), 5.0 if running else 3.0, true)
 		draw_circle(_origin + _drag, 26.0, CREAM, true, -1.0, true)
+	_draw_profile()
+	if listener != "":
+		_draw_talk()
 	var buttons := _buttons()
 	for id: String in buttons:
 		var at: Vector2 = buttons[id][0]
 		var down: bool = _held.values().has(id)
 		var r: float = buttons[id][1] * (0.93 if down else 1.0)
+		if id == "jump" and _jump_fx < JUMP_FX:
+			var u := _jump_fx / JUMP_FX
+			# Mengempis lalu memantul sedikit melewati ukuran semula.
+			r = buttons[id][1] * (1.0 - 0.12 * cos(u * PI * 1.5) * (1.0 - u))
+			draw_arc(at, buttons[id][1] + 26.0 * ease(u, 0.4), 0, TAU, 48, Color(CREAM, 0.9 * (1.0 - u)), 5.0, true)
 		draw_circle(at, r, GOLD if id == "jump" else INK, true, -1.0, true)
 		draw_arc(at, r, 0, TAU, 48, Color(CREAM, 0.85), 3.0, true)
 		match id:
 			"jump": _chevrons(at)
-			"exit": draw_polyline([at + Vector2(6, -12), at + Vector2(-7, 0), at + Vector2(6, 12)], CREAM, 4.5, true)
-			"sound": _speaker(at)
+			"sound": Palette.speaker(self, at, CREAM, 1.0, not sound_on)
 			"chat": _bubble(at)
-			"view": _turn_arrow(at)
+			"view": _camera_icon(at)
+
+
+func _draw_talk() -> void:
+	var box := _talk_rect()
+	if _held.values().has("talk"):
+		box = box.grow(-2)
+	_tag_box.bg_color = Color(INK, 0.86) if talking else GOLD
+	draw_style_box(_tag_box, box)
+	var ink := CREAM if talking else Color(0.04, 0.22, 0.24)
+	var mid := box.position + Vector2(22, box.size.y / 2)
+	draw_circle(mid + Vector2(0, -1), 7.0, ink, true, -1.0, true)
+	draw_colored_polygon([mid + Vector2(-5, 3), mid + Vector2(-1, 3), mid + Vector2(-6, 9)], ink)
+	draw_string(Ui.bold(), box.position + Vector2(40, box.size.y / 2 + 6), _talk_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ink)
+
+
+func _draw_profile() -> void:
+	var box := _profile_rect()
+	var profile: Dictionary = settings.PROFILE
+	var down: bool = _held.values().has("profile")
+	var glow := 1.0 if down else 1.0 - _profile_fx / PROFILE_FX
+	_profile_box.bg_color = INK.lerp(Color(0.16, 0.36, 0.38, 0.95), glow)
+	_profile_box.border_color = Color(CREAM, 0.5).lerp(GOLD, glow)
+	# Mengecil sedikit dari tengah saat ditekan.
+	var k := 1.0 - 0.06 * glow
+	var c := box.get_center()
+	draw_set_transform(c * (1.0 - k), 0.0, Vector2(k, k))
+	draw_style_box(_profile_box, box)
+	var face := box.position + Vector2(26, 26)
+	draw_circle(face, 21, GOLD, true, -1.0, true)
+	draw_circle(face, 18.5, Color(0.08, 0.24, 0.26), true, -1.0, true)
+	draw_string(Ui.bold(), face + Vector2(-20, 7), profile.name.left(1), HORIZONTAL_ALIGNMENT_CENTER, 40, 19, GOLD)
+	draw_string(Ui.bold(), box.position + Vector2(56, 23), profile.name, HORIZONTAL_ALIGNMENT_LEFT, 128, 15, CREAM)
+	draw_string(_font, box.position + Vector2(56, 40), profile.title, HORIZONTAL_ALIGNMENT_LEFT, 128, 12, Color(CREAM, 0.65))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _chevrons(at: Vector2) -> void:
 	for y in [-9.0, 9.0]:
-		draw_polyline([at + Vector2(-17, y + 8), at + Vector2(0, y - 8), at + Vector2(17, y + 8)],
+		# Panah atas melompat lebih dulu, panah bawah menyusul.
+		var u := clampf((_jump_fx - (0.0 if y < 0.0 else 0.05)) / 0.32, 0.0, 1.0)
+		var lift := -8.0 * sin(u * PI)
+		var wide := 17.0 - 3.0 * sin(u * PI)
+		draw_polyline([at + Vector2(-wide, y + 8 + lift), at + Vector2(0, y - 8 + lift), at + Vector2(wide, y + 8 + lift)],
 			Color(0.04, 0.22, 0.24), 6.0, true)
 
 
-func _turn_arrow(at: Vector2) -> void:
-	draw_arc(at, 11.0, -0.35, 4.4, 28, CREAM, 3.5, true)
-	var tip := at + Vector2.from_angle(-0.35) * 11.0
-	draw_colored_polygon([tip + Vector2(-8, 1), tip + Vector2(5, 3), tip + Vector2(1, -9)], CREAM)
+## Ikon kamera untuk tombol putar sudut pandang.
+func _camera_icon(at: Vector2) -> void:
+	draw_colored_polygon([at + Vector2(-7, -8), at + Vector2(-4, -12), at + Vector2(4, -12), at + Vector2(7, -8)], CREAM)
+	draw_rect(Rect2(at + Vector2(-13, -8), Vector2(26, 18)), CREAM)
+	draw_circle(at + Vector2(0, 1), 6.0, Palette.INK, true, -1.0, true)
+	draw_circle(at + Vector2(0, 1), 3.2, CREAM, true, -1.0, true)
 
 
 func _bubble(at: Vector2) -> void:
@@ -377,17 +512,6 @@ func _bubble(at: Vector2) -> void:
 	], CREAM)
 	if _chat_peek.visible:
 		draw_circle(at + Vector2(16, -16), 5.0, GOLD, true, -1.0, true)
-
-
-func _speaker(at: Vector2) -> void:
-	draw_colored_polygon([at + Vector2(-14, -5), at + Vector2(-8, -5), at + Vector2(0, -12),
-		at + Vector2(0, 12), at + Vector2(-8, 5), at + Vector2(-14, 5)], CREAM)
-	if sound_on:
-		for r in [7.0, 13.0]:
-			draw_arc(at + Vector2(1, 0), r, -0.85, 0.85, 12, CREAM, 3.0, true)
-	else:
-		draw_line(at + Vector2(5, -6), at + Vector2(16, 6), CREAM, 3.0, true)
-		draw_line(at + Vector2(16, -6), at + Vector2(5, 6), CREAM, 3.0, true)
 
 
 func _draw_hint(id: String, text: String, across: float) -> void:
@@ -412,6 +536,8 @@ func _draw_tag(tag: Dictionary) -> void:
 	if box.intersects(hero_box):
 		box.position.y = hero_box.position.y - box.size.y
 	# Label di balik tombol tidak terbaca dan bikin ramai.
+	if box.intersects(_profile_rect()) or (listener != "" and box.intersects(_talk_rect())):
+		return
 	for b: Array in _buttons().values():
 		if b[0].clamp(box.position, box.end).distance_to(b[0]) < b[1]:
 			return
