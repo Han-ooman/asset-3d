@@ -8,7 +8,8 @@ void fragment(){
 		vec3 h = (VIEW_MATRIX * vec4(hero,1.0)).xyz;
 		float r = length((VERTEX.xy-h.xy)*vec2(1.0,0.85));
 		float noise = fract(52.9829189*fract(dot(FRAGCOORD.xy,vec2(0.06711056,0.00583715))));
-		float hole = cut*(1.0-smoothstep(1.9,3.1,r));
+		// Dither tipis, sama seperti Keraton: rumah tetap utuh.
+		float hole = cut*0.42*(1.0-smoothstep(1.45,2.45,r));
 		if (VERTEX.z > h.z+0.7 && hole > 0.06+0.88*noise) discard;
 	}
 	ALBEDO = warna.rgb;

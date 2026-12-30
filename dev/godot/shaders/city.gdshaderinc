@@ -26,10 +26,10 @@ void fragment() {
 		vec3 h = (VIEW_MATRIX * vec4(hero, 1.0)).xyz;
 		float near = length((VERTEX.xy - h.xy) * vec2(1.0, 0.85));
 		float noise = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-		// Dibatasi 0.8 supaya sebagian piksel pohon atau bangunan tetap tersisa.
-		float hole = cut * 0.8 * (1.0 - smoothstep(1.9, 3.1, near));
+		// Dither tipis: rumah tetap terbaca, pemain masih kelihatan.
+		float hole = cut * 0.42 * (1.0 - smoothstep(1.45, 2.45, near));
 		// Semak yang mengelilingi badan ikut dibuka, lantai di bawah kaki tidak.
-		bool around = near < 1.3 && world.y > hero.y - 0.75 && VERTEX.z > h.z - 0.3;
+		bool around = near < 1.15 && world.y > hero.y - 0.75 && VERTEX.z > h.z - 0.3;
 		bool front = world.y > 0.5 && VERTEX.z > h.z + 0.7;
 		if ((front || around) && hole > 0.06 + 0.88 * noise) {
 			discard;

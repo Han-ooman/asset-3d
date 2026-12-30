@@ -45,6 +45,7 @@ func _init():
 				errors+=1
 			if player.walkable(x,-4,air) or player.walkable(x,-2.95,air):
 				errors+=1
+	_same_fence()
 	route("Keraton",Vector2(-9,21),Vector2(-9,25),1.335)
 	for axis in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
 		var center=Vector2(29,-4)
@@ -109,3 +110,13 @@ func _init():
 	player.free()
 	townsfolk.free()
 	quit(errors)
+
+
+func _same_fence() -> void:
+	var fence := Vector2(-25, 10.95)
+	if terrain.walkable(fence.x, fence.y, 0.13) or not terrain.walkable(fence.x, fence.y, 0.13, 0.5):
+		print("Pagar taman ", fence)
+		errors += 1
+	if terrain.walkable(-9, 30, 1.29, 0.95):
+		print("Istana tembus saat lompat")
+		errors += 1

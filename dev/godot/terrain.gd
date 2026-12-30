@@ -54,12 +54,22 @@ func shoreline() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## Pagar, taman, lampu, dan balai: port dari `garden` di systems/physics.js.
-func _garden(x: float, y: float, r: float) -> bool:
+## Lompat dianggap cukup tinggi untuk pagar taman setelah kaki naik segini.
+const FENCE_RISE := 0.28
+
+
+## Pagar taman saja. Tiang gerbang, lampu, dan balai tidak termasuk.
+func fence_blocked(x: float, y: float, r: float) -> bool:
 	var a := absf(x + 9)
 	if a > 3.12 - r and a < 31.7 + r and absf(y - 10.95) < r + 0.23:
 		return true
-	if a > 3.53 - r and a < 21.65 + r and absf(y + 26) < r + 0.25:
+	return a > 3.53 - r and a < 21.65 + r and absf(y + 26) < r + 0.25
+
+
+## Pagar, taman, lampu, dan balai: port dari `garden` di systems/physics.js.
+func _garden(x: float, y: float, r: float) -> bool:
+	var a := absf(x + 9)
+	if fence_blocked(x, y, r):
 		return true
 	if absf(a - 3.65) < 0.94 + r and (absf(y - 13) < 2 + r or absf(y + 29) < 2 + r):
 		return true
@@ -129,7 +139,8 @@ func mosque_blocked(x: float, y: float) -> bool:
 
 
 ## Apakah titik ini boleh dipijak dari ketinggian `floor_y`.
-func walkable(x: float, y: float, floor_y: float) -> bool:
+## `air` = tinggi lompat. Pagar taman bisa dilewati saat kaki sudah di atasnya.
+func walkable(x: float, y: float, floor_y: float, air := 0.0) -> bool:
 	var at := Vector2(x, y)
 	if floor_y < 5.7 and mosque_blocked(x, y):
 		return false
@@ -139,7 +150,7 @@ func walkable(x: float, y: float, floor_y: float) -> bool:
 		return false
 	if y < bank(_north, x) + 0.42 and y > bank(_south, x) - 0.42:
 		return absf(x + 9) < 1.86 and y >= -37.85 and y <= -30.5
-	if _garden(x, y, 0.32):
+	if _garden(x, y, 0.32) and not (air >= FENCE_RISE and fence_blocked(x, y, 0.32)):
 		return false
 	var q := y - bank(_canal, x)
 	if q > -0.3 and q < 6.3 and not _bridges.any(func(u): return absf(x - u) < 2.05):
@@ -183,6 +194,19 @@ func _hit(key: String, at: Vector2, top: float) -> float:
 
 func _upper(at: Vector2, top: float) -> float:
 	return maxf(_hit("Atap", at, top), _hit("Lantai", at, top))
+
+
+## Tinggi penghalang di atas kaki. Pagar, pohon, dan tepi jalan biasanya rendah.
+func barrier_rise(at: Vector2, floor_y: float) -> float:
+	var top := -INF
+	for key in _surfaces:
+		top = maxf(top, _hit(key, at, 16.0))
+	var rise := 0.0 if top == -INF else top - floor_y
+	# Sayap istana belum punya atap di bake. Kotak besar tetap dihitung dinding tinggi.
+	for w in _walls:
+		if absf(at.x - w[0]) < w[2] + 0.02 and absf(at.y - w[1]) < w[3] + 0.02 and minf(w[2], w[3]) >= 2.0:
+			rise = maxf(rise, 3.0)
+	return rise
 
 
 func ground(at: Vector2, top: float) -> float:

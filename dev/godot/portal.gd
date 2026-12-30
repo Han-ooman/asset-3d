@@ -203,7 +203,9 @@ func index_map() -> void:
 		var r: Vector2 = Vector2(w[2], w[3]) + Vector2.ONE * data.jari_badan
 		_index(grid, c - r, c + r, w)
 	for road in data.lantai:
-		var r: Vector2 = Vector2.ONE * road.setengah
+		# Bahu tepi air lebih lebar dari aspal, supaya indeks tetap kena.
+		var reach: float = road.setengah if road.nama == "raya" else maxf(road.setengah, 2.6)
+		var r: Vector2 = Vector2.ONE * reach
 		for i in range(1, road.titik.size()):
 			var a: Array = road.titik[i - 1]
 			var b: Array = road.titik[i]
@@ -221,7 +223,7 @@ func _index(table: Dictionary, a: Vector2, b: Vector2, item: Array) -> void:
 			table[key].append(item)
 
 
-func height(p: Vector2, feet: float = INF) -> float:
+func height(p: Vector2, feet: float = INF, air: float = 0.0, from: Vector2 = Vector2.INF) -> float:
 	var b: Array = data.batas
 	if p.x < b[0] or p.x > b[2] or p.y < b[1] or p.y > b[3]:
 		return -INF
@@ -231,6 +233,7 @@ func height(p: Vector2, feet: float = INF) -> float:
 	var deck := -INF
 	var nearest := INF
 	var road_distance := INF
+	var on_foot := false
 	for s in jalur.get(key, []):
 		var q := Geometry2D.get_closest_point_to_segment(p, s[0], s[1])
 		var distance := p.distance_squared_to(q)
@@ -245,25 +248,53 @@ func height(p: Vector2, feet: float = INF) -> float:
 		elif distance < nearest:
 			nearest = distance
 			h = level
+			on_foot = true
 	# Jalur bawah melintas di x=-30 dan x=29.5. Jangan berpindah
 	# lapisan selama kaki masih berada pada bidang yang sama.
 	if is_finite(deck):
 		var overhead: bool = is_finite(feet) and deck - feet > data.tinggi_badan
 		if not overhead and (not is_finite(h) or deck - h > data.beda_langkah or road_distance <= nearest):
 			h = deck
+	var shoulder := -INF
+	if h == -INF:
+		shoulder = _shore_shoulder(p)
+		if is_finite(shoulder):
+			h = shoulder
 	if h == -INF:
 		var river: Dictionary = data.sungai
 		if p.x > _bank_x(river.tepi_barat, p.y) - 0.32 and p.x < _bank_x(river.tepi_timur, p.y) + 0.32:
 			return -INF
 		h = data.tinggi_tanah
+	var on_shore := on_foot or is_finite(shoulder)
 	for w in grid.get(key, []):
 		if h + 0.05 < w[5] and h + data.tinggi_badan > w[4] and absf(p.x - w[0]) < w[2] + data.jari_badan and absf(p.y - w[1]) < w[3] + data.jari_badan:
 			# Pagar di tikungan memakai kotak sejajar sumbu. Bagian
 			# sudut kotaknya menonjol sampai ke aspal yang seharusnya bebas.
 			if h == deck and road_distance < 3.55 * 3.55 and w[0] > 43.0 and w[0] < 62.0 and w[2] >= 0.75 and w[2] <= 1.14 and w[3] <= 0.95 and w[4] >= 1.49 and w[5] - w[4] < 1.6:
 				continue
+			# Pagar tepi air: kotak sumbu makan jalur. Di jalur dan bahu darat, jalan saja.
+			if on_shore and w[5] - w[4] < 0.9 and minf(w[2], w[3]) <= 0.7 and _rail_waterward(p, w):
+				continue
+			# Pagar atau tembok rendah: lompat jalan sudah cukup.
+			if air >= 0.28 and is_finite(feet) and w[5] - feet <= 1.05:
+				continue
+			# Sudah di dalam kotak setelah mendarat: boleh melangkah keluar.
+			if from.is_finite() and absf(from.x - w[0]) < w[2] + data.jari_badan and absf(from.y - w[1]) < w[3] + data.jari_badan:
+				continue
 			return -INF
 	return h + 0.035
+
+
+## Tinggi pagar atau dinding yang menahan titik ini. Sungai dan batas = 0.
+func barrier_rise(p: Vector2, feet: float) -> float:
+	var key := Vector2i((p / 6).floor())
+	var top := feet
+	var blocked := false
+	for w in grid.get(key, []):
+		if absf(p.x - w[0]) < w[2] + data.jari_badan and absf(p.y - w[1]) < w[3] + data.jari_badan:
+			blocked = true
+			top = maxf(top, w[5])
+	return top - feet if blocked else 0.0
 
 
 # Sama dengan Keraton: RG8 pada ruang dunia -112..112.
@@ -283,6 +314,47 @@ func _river_banks() -> Image:
 			pixels[offset] = roundi(clampf(minf(x - west, east - x) * 25.5, 0, 255))
 			pixels[offset + 1] = 255
 	return Image.create_from_data(N, N, false, Image.FORMAT_RG8, pixels)
+
+
+# Bahu darat di samping jalan tepi. Tepi sungai dan pagar jangan memutus langkah ke rumput.
+func _shore_shoulder(p: Vector2) -> float:
+	var river: Dictionary = data.sungai
+	var west := _bank_x(river.tepi_barat, p.y)
+	var east := _bank_x(river.tepi_timur, p.y)
+	var key := Vector2i((p / 6).floor())
+	var best := -INF
+	var best_d := INF
+	for s in jalur.get(key, []):
+		if s[5]:
+			continue
+		var q := Geometry2D.get_closest_point_to_segment(p, s[0], s[1])
+		var d := p.distance_to(q)
+		if d > 2.6 or d >= best_d:
+			continue
+		# Dermaga melintang ke air. Bahu hanya untuk jalur yang menyusur tepi.
+		var along: Vector2 = s[1] - s[0]
+		if absf(along.y) < absf(along.x):
+			continue
+		if minf(absf(q.x - west), absf(q.x - east)) > 5.0:
+			continue
+		var east_shore := absf(q.x - east) <= absf(q.x - west)
+		if east_shore and p.x < q.x:
+			continue
+		if not east_shore and p.x > q.x:
+			continue
+		var t := q.distance_to(s[0]) / maxf(0.001, s[0].distance_to(s[1]))
+		best_d = d
+		best = lerpf(s[2], s[3], t)
+	return best
+
+
+func _rail_waterward(p: Vector2, w: Array) -> bool:
+	var river: Dictionary = data.sungai
+	var west := _bank_x(river.tepi_barat, p.y)
+	var east := _bank_x(river.tepi_timur, p.y)
+	if absf(p.x - east) <= absf(p.x - west):
+		return w[0] < p.x
+	return w[0] > p.x
 
 
 func _bank_x(points: Array, y: float) -> float:

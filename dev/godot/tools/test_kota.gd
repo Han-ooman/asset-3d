@@ -71,14 +71,20 @@ func _check_play(game: Node) -> void:
 	_same("memutar kamera tidak mengubah zoom", snappedf(game._cam.zoom_goal, 0.01), 1.5)
 	await create_timer(1.5).timeout
 	_same("pemain mendarat", player.jump, -1.0)
-	player._collide(0.5, 2.0, 2.0)
+	_same("sayap istana tinggi", game._terrain.barrier_rise(Vector2(-26, 25.2), 0.15) >= 1.8, true)
+	_same("pagar taman rendah", game._terrain.barrier_rise(Vector2(-25, 10.95), 0.15) < 1.8, true)
+	_same("pohon rendah", game._terrain.barrier_rise(Vector2(-47.52, -29), 0.15) < 1.8, true)
+	player._collide(0.5, 2.0, 2.0, 0.6)
+	_same("pagar rendah tidak terbentur", player.hero._bump, 0.0)
+	player._collide(0.5, 0.0)
+	player._collide(0.5, 2.0, 2.0, 2.4)
 	_same("terbentur saat jalan", player.hero._bump > 0.0 and not player.hero._bump_hard and heard.has("tap"), true)
 	player._collide(0.5, 0.0)
-	player._collide(0.5, 4.5, 4.5)
+	player._collide(0.5, 4.5, 4.5, 2.4)
 	_same("terbentur saat lari", player.hero._bump > 0.0 and player.hero._bump_hard, true)
 	_same("suara gerak", ["jump", "land", "bump"].all(func(k): return heard.has(k)), true)
 	player.hero._bump = 0.0
-	player._collide(0.5, 3.0)
+	player._collide(0.5, 3.0, 3.0, 2.4)
 	_same("menekan dinding tidak terbentur lagi", player.hero._bump, 0.0)
 	player._collide(0.5, 0.0)
 	var folk = game._townsfolk

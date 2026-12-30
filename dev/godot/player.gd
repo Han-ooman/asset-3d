@@ -92,10 +92,13 @@ func start_jump() -> void:
 
 func walkable(x: float, y: float, air: float) -> bool:
 	if _sabo:
-		return is_finite(_sabo.height(Vector2(x, y), floor_y))
+		return is_finite(_sabo.height(Vector2(x, y), floor_y, air, pos))
 	if air < 1.75 and _townsfolk.blocks(pos, Vector2(x, y)):
 		return false
-	return _terrain.walkable(x, y, floor_y)
+	if _terrain.walkable(x, y, floor_y, air):
+		return true
+	# Mendarat di atas pagar: boleh melangkah keluar.
+	return air <= 0.0 and _terrain.fence_blocked(pos.x, pos.y, 0.32) and not _terrain.fence_blocked(x, y, 0.32) and _terrain.walkable(x, y, floor_y, Terrain.FENCE_RISE)
 
 
 func advance(delta: Vector2, air: float) -> bool:
@@ -103,7 +106,7 @@ func advance(delta: Vector2, air: float) -> bool:
 	for i in count:
 		var next := pos + delta / count
 		if _sabo:
-			var level: float = _sabo.height(next, floor_y)
+			var level: float = _sabo.height(next, floor_y, air, pos)
 			if not is_finite(level) or absf(level - floor_y) > _sabo.data.beda_langkah:
 				return false
 			pos = next
@@ -156,13 +159,16 @@ func move(dt: float, heading: Vector2, running: bool, zoom: float) -> void:
 	var from := pos
 	var impact := 0.0
 	var speed_in := _vel.length()
+	var rise := 0.0
 	if not advance(Vector2(_vel.x * dt, 0), air):
 		impact = absf(_vel.x)
+		rise = maxf(rise, _blocked_rise(Vector2(_vel.x * dt, 0), air))
 		_vel.x = 0.0
 	if not advance(Vector2(0, _vel.y * dt), air):
 		impact = maxf(impact, absf(_vel.y))
+		rise = maxf(rise, _blocked_rise(Vector2(0, _vel.y * dt), air))
 		_vel.y = 0.0
-	_collide(dt, impact, speed_in)
+	_collide(dt, impact, speed_in, rise)
 	if _vel.length() > 0.1:
 		# Putaran dibatasi supaya badan berbalik, bukan berpindah arah sekejap.
 		var off := angle_difference(hero.rotation.y, atan2(_vel.x, -_vel.y))
@@ -191,12 +197,26 @@ func move(dt: float, heading: Vector2, running: bool, zoom: float) -> void:
 	hero.animate(dt, speed, jump)
 
 
-## Efek terbentur hanya saat pertama kali menabrak, bukan selama menekan dinding.
-func _collide(dt: float, impact: float, speed_in := 0.0) -> void:
+## Orang dan pagar rendah tetap menahan langkah, tanpa efek tabrakan.
+## Tabrakan kuat hanya di dinding tinggi saat berlari.
+const TALL_WALL := 1.8
+
+
+func _blocked_rise(delta: Vector2, air: float) -> float:
+	var at := pos + delta
+	if not _sabo and air < 1.75 and _townsfolk.blocks(pos, at):
+		return 0.0
+	if _sabo:
+		return _sabo.barrier_rise(at, floor_y)
+	return _terrain.barrier_rise(at, floor_y)
+
+
+## Efek terbentur hanya saat pertama kali menabrak dinding tinggi.
+func _collide(dt: float, impact: float, speed_in := 0.0, rise := 0.0) -> void:
 	_bump_wait -= dt
 	var hit := impact > 0.0
 	# Menyerempet dinding tidak dihitung terbentur.
-	if hit and not _touching and impact > 1.2 and impact > speed_in * 0.6 and _bump_wait <= 0.0:
+	if hit and rise >= TALL_WALL and not _touching and impact > 1.2 and impact > speed_in * 0.6 and _bump_wait <= 0.0:
 		var hard := maxf(impact, speed_in) > 3.2
 		var strength := clampf(impact / Hero.RUN_SPEED + 0.3, 0.0, 1.0)
 		hero.bump(strength, hard)
