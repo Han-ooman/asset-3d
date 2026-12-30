@@ -15,7 +15,7 @@ func route(label:String, start:Vector2, end:Vector2, height:float):
 			errors+=1
 
 func _init():
-	var map=load("res://kota/sambas/map.scn").instantiate()
+	var map=load("res://baked/map.scn").instantiate()
 	game._prepare_surfaces(map)
 	game._walls.append_array(map.get_meta("walls"))
 	route("Taman",Vector2(-9,-8),Vector2(-9,-3),0.485)

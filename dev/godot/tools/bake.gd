@@ -4,8 +4,6 @@ extends SceneTree
 
 const CELL := 24.0
 const OUT := "res://baked/"
-## Peta masuk folder kotanya. Yang di OUT dipakai bersama semua kota.
-const MAP := "res://kota/sambas/map.scn"
 ## Sama dengan versi web: warga hidup, jalan dari streets.json, lapak baru.
 const SKIP := ["Pengunjung", "Jalan", "Warung", "Tenda"]
 ## Jenis motif permukaan, dibaca shaders/city.gdshaderinc dari alpha vertex.
@@ -114,7 +112,7 @@ func _init() -> void:
 	root.set_meta("surfaces", surfaces)
 	var packed := PackedScene.new()
 	packed.pack(root)
-	err = ResourceSaver.save(packed, MAP, ResourceSaver.FLAG_COMPRESS)
+	err = ResourceSaver.save(packed, OUT + "map.scn", ResourceSaver.FLAG_COMPRESS)
 	var game := ProjectSettings.globalize_path("res://").path_join("../game/assets")
 	for pair in [
 		[runtime.path_join("Jelajah-Sambas-V2.glb"), "player.glb"],
