@@ -143,6 +143,10 @@ class PackReleaseTest(unittest.TestCase):
         os.environ["FAKE_PACK"] = b"GDPC\0kota/sambas/kota.json\0".hex()
         self.assert_rejected("kota/sambas/map.scn")
 
+    def test_pack_without_sabo_is_rejected_when_scene_exists(self):
+        (self.root / "dev/godot/kota/sambas/geratak-sabo.scn").write_bytes(b"scn")
+        self.assert_rejected("kota/sambas/geratak-sabo.scn")
+
     def test_pack_with_code_or_shader_is_rejected(self):
         for path, name in (
             (b"hero.gdc\0", "hero.gd"),

@@ -43,6 +43,11 @@ func start(root: Node3D) -> void:
 		_ws.close()
 
 
+func stop() -> void:
+	_ws.close()
+	_clear()
+
+
 func live() -> bool:
 	return _hello and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN
 
