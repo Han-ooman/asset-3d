@@ -61,6 +61,10 @@ func heading(d: Vector2) -> Vector2:
 	return Vector2(d.x * cos(_theta) - d.y * sin(_theta), -d.x * sin(_theta) - d.y * cos(_theta))
 
 
+func snap(at: Vector2) -> void:
+	_follow = at
+
+
 func follow(dt: float, at: Vector2, height: float) -> void:
 	_follow = _follow.lerp(at, 1.0 - exp(-15.0 * dt))
 	# Ortho: jarak kamera tidak mengubah gambar. Dekat = bayangan lebih tajam.

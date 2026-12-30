@@ -15,6 +15,7 @@ const Report := preload("res://report.gd")
 const Terrain := preload("res://terrain.gd")
 const Townsfolk := preload("res://townsfolk.gd")
 const Options := preload("res://options.gd")
+const Portal := preload("res://portal.gd")
 
 const SETTINGS := "user://bejanjang_lok.cfg"
 ## Kualitas render: skala 3D, MSAA, ukuran bayangan (0 = mati), rumput.
@@ -44,6 +45,8 @@ var _hud := Hud.new()
 var _online := Online.new()
 var _time := 0.0
 var _render := "tinggi"
+var _portal: Portal
+var _sabo := false
 
 
 func _ready() -> void:
@@ -69,6 +72,9 @@ func _ready() -> void:
 	_player.acted.connect(_audio.play)
 	_set_sound(_cfg.get_value("suara", "aktif", true), false)
 	_setup_settings()
+	if _city_id == "sambas":
+		_portal = Portal.new()
+		add_child(_portal)
 	_show_logo()
 	if FpsLog.enabled():
 		var fps := FpsLog.new()
@@ -80,7 +86,10 @@ func _setup_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.add_child(_hud)
 	add_child(layer)
-	_hud.jump_pressed.connect(_player.start_jump)
+	_hud.jump_pressed.connect(func():
+		if _portal and _portal.terbuka():
+			return
+		_player.start_jump())
 	_hud.sound_pressed.connect(func(): _set_sound(not _audio.on, true))
 	for id: String in _hud.hints:
 		_hud.hints[id] = not _cfg.get_value("petunjuk", id, false)
@@ -184,6 +193,8 @@ func _restore() -> void:
 
 
 func _save_place() -> void:
+	if _sabo:
+		return
 	_cfg.set_value(_place, "posisi", _player.pos)
 	_cfg.set_value(_place, "tinggi", _player.floor_y)
 	_cfg.set_value(_place, "zoom", _cam.zoom_goal)
@@ -199,6 +210,8 @@ func _leave() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		# Tombol kembali menutup panel dulu, baru keluar dari game.
+		if _portal and _portal.back():
+			return
 		if not _hud.back():
 			_leave()
 		return
@@ -208,7 +221,8 @@ func _notification(what: int) -> void:
 		if _hud.settings.opened:
 			_hud.settings.hide_panel()
 		if Boot.city_id() == _city_id:
-			_online.start(self)
+			if not _sabo:
+				_online.start(self)
 		else:
 			get_tree().change_scene_to_file.call_deferred(Boot.SCENE)
 
@@ -241,33 +255,60 @@ func _show_logo() -> void:
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if e.is_action_pressed("ui_accept") and not _hud.settings.opened:
+	if e.is_action_pressed("ui_accept") and not _hud.settings.opened and not (_portal and _portal.terbuka()):
 		_player.start_jump()
-	elif e.pressed and not e.echo and e.keycode == KEY_E and not _hud.busy():
+	elif e.pressed and not e.echo and e.keycode == KEY_E and not _hud.busy() and not _sabo:
 		_townsfolk.talk()
 
 
 func _process(dt: float) -> void:
 	var step := minf(dt, 0.083)
 	_time += step
-	_townsfolk.tick(step, _time, _player.pos)
+	if not _sabo:
+		_townsfolk.tick(step, _time, _player.pos)
 	_cam.smooth(step)
-	var d := _hud.direction
-	if d == Vector2.ZERO and not _hud.busy():
-		d = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	var running := _hud.running or Input.is_key_pressed(KEY_SHIFT)
-	_player.move(step, _cam.heading(d), running, _cam.zoom)
+	if not (_portal and _portal.sibuk):
+		var d := _hud.direction
+		if d == Vector2.ZERO and not _hud.busy():
+			d = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+		var running := _hud.running or Input.is_key_pressed(KEY_SHIFT)
+		_player.move(step, _cam.heading(d), running, _cam.zoom)
 	var hero := _player.hero
-	_grass.ikuti(hero.position, _cam.zoom)
-	_online.tick(step, _player.pos, hero.position.y, hero.rotation.y, _player.jump >= 0.0)
+	if not _sabo:
+		_grass.ikuti(hero.position, _cam.zoom)
+		_online.tick(step, _player.pos, hero.position.y, hero.rotation.y, _player.jump >= 0.0)
 	_cam.follow(step, _player.pos, _player.visual_floor)
 	# Selama logo tampil semua petak memakai varian lubang, supaya shader-nya
 	# sudah siap dan tidak patah saat pertama kali dipakai.
-	_city.reveal(step, hero.position, _cam.back, _time < 0.5)
+	if not _sabo:
+		_city.reveal(step, hero.position, _cam.back, _time < 0.5)
 	# Bar chat tampil selama sesi online diminta. Kirim tetap menunggu soket hidup.
-	_hud.set_chat_enabled(_online.chat_on and not Boot.relay_url().is_empty())
-	_tag_people()
-	_player.say(_online.bubble(_online.self_id()))
+	_hud.set_chat_enabled(not _sabo and _online.chat_on and not Boot.relay_url().is_empty())
+	if not _sabo:
+		_tag_people()
+		_player.say(_online.bubble(_online.self_id()))
+	else:
+		_hud.tags.clear()
+		_player.say("")
+
+
+## Sembunyikan Keraton, taruh pemain di gerbang area tujuan.
+func pindah_area(ke_sabo: bool) -> void:
+	if ke_sabo:
+		_save_place()
+		_online.stop()
+		_hud.tags.clear()
+	else:
+		_online.start(self)
+	_sabo = ke_sabo
+	_city.visible = not ke_sabo
+	_townsfolk.visible = not ke_sabo
+	_grass.visible = not ke_sabo
+	var at := _portal.balik + Vector2(0, -4) if ke_sabo else Portal.BARAT + Vector2(4, 0)
+	var height := _portal.height(at) if ke_sabo else _terrain.ground(at, 0.6)
+	_player.place(at, height, _portal if ke_sabo else null)
+	_cam.snap(at)
+	_cam.follow(0.0, at, height)
 
 
 func _tag_people() -> void:
