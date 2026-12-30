@@ -52,6 +52,7 @@ var _sabo := false
 func _ready() -> void:
 	# Sama di Android (layar 60 Hz) dan iPhone 120 Hz.
 	Engine.max_fps = 60
+	_bind_wasd()
 	get_tree().quit_on_go_back = false
 	_setup_light()
 	var map: Node3D = load(Boot.map_file("map.scn")).instantiate()
@@ -252,6 +253,15 @@ func _show_logo() -> void:
 		_hud.input_locked = false
 		layer.queue_free()
 	)
+
+
+## Panah tetap jalan. WASD ditambah di posisi fisik, jadi QWERTY dan AZERTY sama.
+func _bind_wasd() -> void:
+	for pair in [["ui_up", KEY_W], ["ui_left", KEY_A], ["ui_down", KEY_S], ["ui_right", KEY_D]]:
+		var key := InputEventKey.new()
+		key.physical_keycode = pair[1]
+		if not InputMap.action_has_event(pair[0], key):
+			InputMap.action_add_event(pair[0], key)
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
