@@ -23,7 +23,7 @@ const TABS := {
 	bantuan = ["Bantuan", "Ada yang tidak beres? Ceritakan ke kami."],
 }
 ## ponytail: isi contoh sampai profil pemain dikirim dari aplikasi.
-const PROFILE := { name = "Pemain Contoh", title = "Penjelajah Sambas" }
+const PROFILE := { name = "Biak Sambas", title = "Penjelajah Sambas" }
 const LEVELS := {
 	rendah = ["Rendah", "Paling ringan, tanpa bayangan."],
 	sedang = ["Sedang", "Seimbang untuk kebanyakan HP."],
