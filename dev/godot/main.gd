@@ -90,6 +90,11 @@ var _window := 0.0
 var _worst := 0.0
 
 
+const Portal = preload("res://portal.gd")
+var _portal: Portal
+var _sabo := false
+var _local_nodes: Array[Node3D] = []
+
 func _ready() -> void:
 	# Sama di Android (layar 60 Hz) dan iPhone 120 Hz.
 	Engine.max_fps = 60
@@ -130,6 +135,9 @@ func _ready() -> void:
 	_online.chat_received.connect(_on_chat)
 	_setup_self_tag()
 	_setup_audio()
+	if _city_id == "sambas":
+		_portal = Portal.new()
+		add_child(_portal)
 	_show_logo()
 
 
@@ -167,6 +175,7 @@ func _setup_map() -> void:
 		if String(mi.name).begins_with("Blok"):
 			_blocks.append(mi)
 			_solids.append(mi.mesh.generate_triangle_mesh())
+	_local_nodes.append(map)
 	add_child(map)
 
 
@@ -219,6 +228,7 @@ func _restore() -> void:
 
 
 func _save_place() -> void:
+	if _sabo: return
 	_cfg.set_value(_place, "posisi", _pos)
 	_cfg.set_value(_place, "tinggi", _floor)
 	_cfg.set_value(_place, "zoom", _zoom_goal)
@@ -231,15 +241,71 @@ func _notification(what: int) -> void:
 		_save_place()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready() and Boot.reopened():
 		if Boot.city_id() == _city_id:
-			_online.start(self)
+			if not _sabo: _online.start(self)
 		else:
 			get_tree().change_scene_to_file.call_deferred(Boot.SCENE)
 
 
 ## Penanda pemain. Membesar saat kamera menjauh supaya tetap terlihat.
+var _ring_prev := Vector3(INF, INF, INF)
+var _ring_wide := -1.0
+var _ring_area := false
+var _ring_road: TriangleMesh
+var _ring_grid := PackedFloat32Array()
+
+# Gunakan geometri asli agar posisi mengikuti tikungan, marka dan trotoar.
+func _road_mesh() -> TriangleMesh:
+	var faces := PackedVector3Array()
+	for node in _portal.tujuan.find_children("*","MeshInstance3D",true,false):
+		var m := node as MeshInstance3D
+		if String(m.name).begins_with("Raya") or m.name == "JembatanLantai":
+			faces.append_array(m.transform * m.mesh.get_faces())
+	var road := TriangleMesh.new()
+	if not faces.is_empty():
+		road.create_from_faces(faces)
+	return road
+
+
+func _ring_height(p: Vector2) -> float:
+	if _sabo:
+		var ray := Vector3(p.x, _floor + 0.32, -p.y)
+		var hit := _ring_road.intersect_segment(ray, ray - Vector3.UP * 0.76)
+		if not hit.is_empty():
+			return hit.position.y
+		var level := _portal.height(p, _floor)
+		if is_finite(level) and absf(level-_floor) < 0.45:
+			return level - SOLE
+		return _floor - SOLE
+	var ground := _ground(p, _floor + STEP)
+	return clampf(ground - SOLE, _floor - 0.54, _floor + 0.42)
+
+
+func _update_ring() -> void:
+	var wide := maxf(1.0, 1.0 / _zoom)
+	var center := Vector3(_pos.x, _floor, -_pos.y)
+	_ring.position = center + Vector3.UP * 0.034
+	_ring.scale = Vector3(wide, 1.0, wide)
+	if _ring_area == _sabo and _ring_prev.is_equal_approx(center) and is_equal_approx(wide,_ring_wide):
+		return
+	_ring_area = _sabo
+	_ring_prev = center
+	_ring_wide = wide
+	if _sabo and _ring_road == null:
+		_ring_road = _road_mesh()
+	_ring_grid.resize(81)
+	for z in 9:
+		for x in 9:
+			var at := _pos + Vector2(x-4,4-z) * (1.7 * wide / 8.0)
+			_ring_grid[z*9+x] = _ring_height(at) - _floor
+	_ring.material_override.set_shader_parameter("contour",_ring_grid)
+
+
 func _setup_ring() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(1.7, 1.7)
+	plane.subdivide_width = 7
+	plane.subdivide_depth = 7
+	_ring.extra_cull_margin = 0.7
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/ring.gdshader")
 	mat.set_shader_parameter("core", Hud.GOLD)
@@ -368,6 +434,7 @@ func _add_multimesh(mm: MultiMesh, mat: Material, height: float) -> void:
 	node.multimesh = mm
 	node.material_override = mat
 	node.custom_aabb = AABB(Vector3(-70, -1, -60), Vector3(140, height, 120))
+	_local_nodes.append(node)
 	add_child(node)
 
 
@@ -426,6 +493,7 @@ func _part(st: SurfaceTool, mesh: PrimitiveMesh, at: Vector3, color: int, swing 
 
 
 func _start_jump() -> void:
+	if _portal and (_portal.sibuk or _portal.panel.visible): return
 	if _jump < 0.0:
 		_takeoff = _floor
 		_jump = 0.0
@@ -596,6 +664,12 @@ func _advance(delta: Vector2, air: float) -> bool:
 	var count := maxi(1, ceili(delta.length() / 0.14))
 	for i in count:
 		var next := _pos + delta / count
+		if _sabo:
+			var level := _portal.height(next, _floor)
+			if not is_finite(level) or absf(level-_floor)>_portal.data.beda_langkah: return false
+			_floor = level
+			_pos = next
+			continue
 		if not _walkable(next.x, next.y, air):
 			return false
 		var reach := maxf(_floor + STEP, _takeoff + air if air > 0 else _floor)
@@ -618,9 +692,10 @@ func _legacy_floor(at: Vector2) -> float:
 func _process(dt: float) -> void:
 	var step := minf(dt, 0.083)
 	_time += step
-	_live_crowd(step)
-	_live_folk(step)
-	_live_birds()
+	if not _sabo:
+		_live_crowd(step)
+		_live_folk(step)
+		_live_birds()
 	_theta = lerpf(_theta, _theta_goal, 1.0 - exp(-12.0 * step))
 	_zoom = lerpf(_zoom, _zoom_goal, 1.0 - exp(-18.0 * step))
 	_back = Vector3(-260 * sin(_theta), 183.85, 260 * cos(_theta)).normalized()
@@ -630,16 +705,17 @@ func _process(dt: float) -> void:
 	# Ortho: jarak kamera tidak mengubah gambar. Dekat = bayangan lebih tajam.
 	var target := Vector3(_follow.x, 1.0 + _visual_floor, -_follow.y)
 	_cam.look_at_from_position(target + _back * 85.0, target)
-	_reveal(step)
+	if not _sabo: _reveal(step)
 	# Bar chat tampil selama sesi online diminta. Kirim tetap menunggu soket hidup.
-	_hud.set_chat_enabled(not Boot.relay_url().is_empty())
-	_tag_people()
+	_hud.set_chat_enabled(not _sabo and not Boot.relay_url().is_empty())
+	if not _sabo: _tag_people()
 	_tag_self()
 	if OS.has_feature("uji") or OS.has_feature("editor") or OS.has_environment("BEJANJANG_LOK_UJI"):
 		_report(dt)
 
 
 func _move(dt: float) -> void:
+	if _portal and _portal.sibuk: return
 	var d := _hud.direction
 	if d == Vector2.ZERO and not _hud.typing():
 		d = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -677,12 +753,10 @@ func _move(dt: float) -> void:
 	_visual_floor = maxf(_floor, lerpf(_visual_floor, _floor, 1.0 - exp(-32.0 * dt)))
 	var feet := maxf(_visual_floor, _floor + air)
 	_hero.position = Vector3(_pos.x, feet, -_pos.y)
-	_grass.ikuti(_hero.position,_zoom)
-	_ring.position = Vector3(_pos.x, _floor + 0.03, -_pos.y)
-	var wide := maxf(1.0, 1.0 / _zoom)
-	_ring.scale = Vector3(wide, 1.0, wide)
+	if not _sabo: _grass.ikuti(_hero.position,_zoom)
+	_update_ring()
 	_hero.animate(dt, from.distance_to(_pos) / dt if dt > 0.0 else 0.0, _jump)
-	_online.tick(dt, _pos, feet, _hero.rotation.y, _jump >= 0.0)
+	if not _sabo: _online.tick(dt, _pos, feet, _hero.rotation.y, _jump >= 0.0)
 
 
 func _live_crowd(dt := 0.0) -> void:
@@ -832,3 +906,31 @@ func _report(dt: float) -> void:
 	_frames = 0
 	_window = 0.0
 	_worst = 0.0
+
+
+func pindah_area(ke_sabo: bool) -> void:
+	if ke_sabo:
+		_save_place()
+		_online._ws.close()
+		_online._clear()
+		_hud.tags.clear()
+		_self_tag.hide()
+	else:
+		_online.start(self)
+	_sabo = ke_sabo
+	for child in _local_nodes:
+		child.visible = not ke_sabo
+	_grass.visible = not ke_sabo
+	_pos = _portal.balik + Vector2(0,-4) if ke_sabo else Portal.BARAT + Vector2(4,0)
+	_floor = _portal.height(_pos) if ke_sabo else _ground(_pos,0.6)
+	_follow = _pos
+	_visual_floor = _floor
+	_vel = Vector2.ZERO
+	_jump = -1.0
+	_jump_again = false
+	_hud._release(_hud._finger)
+	_hud._held.clear()
+	_hud._zoomers.clear()
+	_hud.direction = Vector2.ZERO
+	_hero.position = Vector3(_pos.x,_floor,-_pos.y)
+	_update_ring()
