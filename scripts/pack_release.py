@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Buat paket satu kota Bejanjang Lok dengan Godot, lalu terbitkan.
+"""Buat paket satu id Bejanjang Lok dengan Godot, lalu terbitkan.
 
-Tanpa argumen: hanya membuat out/kota-sambas.pck dan out/active.json.
+Tanpa argumen: hanya membuat out/maps-sambas.pck dan out/active.json.
 Dengan --publish: unggah ke GitHub Release dan perbarui metadata/active.json.
-Kota lain di active.json tidak berubah, jadi pemain tidak mengunduhnya ulang.
+Id lain di active.json tidak berubah, jadi pemain tidak mengunduhnya ulang.
 """
 from __future__ import annotations
 
@@ -18,9 +18,9 @@ import sys
 from pathlib import Path
 from typing import List
 
-DEFAULT_CITY = "sambas"
-# 1 = asset-3d.zip (GLB mentah), 2 = satu kota.pck, 3 = satu paket per kota.
-SCHEMA_VERSION = 3
+DEFAULT_ID = "sambas"
+# 1 = zip GLB, 2 = satu pck, 3 = cities/kota, 4 = maps/<id>/.
+SCHEMA_VERSION = 4
 GITHUB_REPO = "sambasku/asset-3d"
 
 
@@ -37,25 +37,25 @@ def run(args: List[str]) -> None:
         raise PackError("gagal ({}): {}".format(code, " ".join(args)))
 
 
-def check_city(project: Path, city: str) -> None:
+def check_id(project: Path, pack_id: str) -> None:
     """Hanya huruf kecil dan angka: aplikasi memakai id ini di nama berkas."""
-    known = re.fullmatch(r"[a-z0-9]+", city)
-    if not known or not (project / "kota" / city / "kota.json").is_file():
-        raise PackError("kota tidak dikenal: " + city)
+    known = re.fullmatch(r"[a-z0-9]+", pack_id)
+    if not known or not (project / "maps" / pack_id / "map.json").is_file():
+        raise PackError("id tidak dikenal: " + pack_id)
 
 
-def build_pack(project: Path, city: str, pack: Path) -> None:
+def build_pack(project: Path, pack_id: str, pack: Path) -> None:
     pack.parent.mkdir(parents=True, exist_ok=True)
     if pack.exists():
         pack.unlink()
     godot = [os.environ.get("GODOT", "godot"), "--headless", "--path", str(project)]
     run(godot + ["--script", "tools/bake.gd"])
     run(godot + ["--import"])
-    run(godot + ["--export-pack", "kota-" + city, str(pack)])
-    check_pack(pack, project, city)
+    run(godot + ["--export-pack", "maps-" + pack_id, str(pack)])
+    check_pack(pack, project, pack_id)
 
 
-def check_pack(pack: Path, project: Path, city: str) -> None:
+def check_pack(pack: Path, project: Path, pack_id: str) -> None:
     """Godot bisa keluar 0 walau ekspor gagal, jadi hasilnya diperiksa.
 
     Kode dan shader harus ikut aplikasi, bukan unduhan: App Review Apple
@@ -65,16 +65,18 @@ def check_pack(pack: Path, project: Path, city: str) -> None:
     data = pack.read_bytes() if pack.is_file() else b""
     if not data.startswith(b"GDPC"):
         raise PackError("Godot tidak menghasilkan paket yang sah")
-    for name in ("map.scn", "kota.json"):
-        path = "kota/{}/{}".format(city, name)
+    folder = project / "maps" / pack_id
+    for name in ("map.scn", "map.json"):
+        path = "maps/{}/{}".format(pack_id, name)
         if path.encode() not in data:
             raise PackError("isi paket kurang: " + path)
-    sabo = project / "kota" / city / "geratak-sabo.scn"
-    if sabo.is_file() and "kota/{}/geratak-sabo.scn".format(city).encode() not in data:
-        raise PackError("isi paket kurang: kota/{}/geratak-sabo.scn".format(city))
-    for other in sorted(p.name for p in (project / "kota").iterdir() if p.is_dir()):
-        if other != city and "kota/{}/".format(other).encode() in data:
-            raise PackError("kota lain ikut masuk paket: " + other)
+    for extra in sorted(folder.glob("map-*.scn")):
+        path = "maps/{}/{}".format(pack_id, extra.name)
+        if path.encode() not in data:
+            raise PackError("isi paket kurang: " + path)
+    for other in sorted(p.name for p in (project / "maps").iterdir() if p.is_dir()):
+        if other != pack_id and "maps/{}/".format(other).encode() in data:
+            raise PackError("id lain ikut masuk paket: " + other)
     for name in ["shaders/", ".gdshader"] + sorted(p.name for p in project.rglob("*.gd")):
         if name.encode() in data:
             raise PackError("kode ikut masuk paket: " + name)
@@ -89,17 +91,17 @@ def next_release_version(pointer: dict) -> int:
     return current + 1
 
 
-def describe(project: Path, city: str, pack: Path, version: int, cities: dict) -> dict:
+def describe(project: Path, pack_id: str, pack: Path, version: int, maps: dict) -> dict:
     data = pack.read_bytes()
-    content = json.loads((project / "kota" / city / "kota.json").read_text(encoding="utf-8"))
+    content = json.loads((project / "maps" / pack_id / "map.json").read_text(encoding="utf-8"))
     now = datetime.datetime.now(datetime.timezone.utc)
     return {
         "release_version": version,
         "schema_version": SCHEMA_VERSION,
         "released_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "cities": {
-            **cities,
-            city: {
+        "maps": {
+            **maps,
+            pack_id: {
                 "file": pack.name,
                 "url": "https://github.com/{}/releases/download/v{}/{}".format(
                     GITHUB_REPO, version, pack.name
@@ -119,27 +121,30 @@ def write_json(path: Path, payload: dict) -> None:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Buat dan terbitkan paket satu kota")
+    parser = argparse.ArgumentParser(description="Buat dan terbitkan paket satu id")
     parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--city", default=DEFAULT_CITY)
+    parser.add_argument("--id", "--city", dest="pack_id", default=DEFAULT_ID)
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     project = root / "dev/godot"
-    pack = root / "out" / "kota-{}.pck".format(args.city)
+    pack = root / "out" / "maps-{}.pck".format(args.pack_id)
     pointer = root / "metadata/active.json"
     current = json.loads(pointer.read_text(encoding="utf-8")) if pointer.is_file() else {}
     try:
-        check_city(project, args.city)
+        check_id(project, args.pack_id)
         version = next_release_version(current)
-        build_pack(project, args.city, pack)
-        active = describe(project, args.city, pack, version, current.get("cities", {}))
+        build_pack(project, args.pack_id, pack)
+        previous = current.get("maps", {})
+        if not isinstance(previous, dict):
+            previous = {}
+        active = describe(project, args.pack_id, pack, version, previous)
         write_json(root / "out/active.json", active)
         if args.publish:
             tag = "v{}".format(version)
             run(
                 ["gh", "release", "create", tag, str(pack)]
-                + ["--repo", GITHUB_REPO, "--title", "{} {}".format(args.city, tag)]
+                + ["--repo", GITHUB_REPO, "--title", "{} {}".format(args.pack_id, tag)]
             )
             write_json(pointer, active)
     except PackError as err:

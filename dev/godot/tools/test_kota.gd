@@ -13,16 +13,16 @@ func _initialize() -> void:
 	_pack_second_city()
 	change_scene_to_file("res://boot.tscn")
 	var first := await _city_scene(null)
-	_same("kota awal", Boot.city_id(), "sambas")
+	_same("kota awal", Boot.map_id(), "sambas")
 
-	_open(["--pack=" + ProjectSettings.globalize_path(PACK), "--city=uji", "--ticket=dua"])
+	_open(["--pack=" + ProjectSettings.globalize_path(PACK), "--id=uji", "--ticket=dua"])
 	var second := await _city_scene(first)
-	_same("kota kedua", Boot.city_id(), "uji")
+	_same("kota kedua", Boot.map_id(), "uji")
 	_same("tiket kedua", Boot.ticket(), "dua")
 	# Bukan posisi terakhir di Sambas, dan bukan data Sambas.
 	_same("titik awal kota kedua", second._player.pos, Vector2(-9, -14))
 
-	_open(["--city=uji", "--ticket=tiga"])
+	_open(["--id=uji", "--ticket=tiga"])
 	for i in 5:
 		await process_frame
 	_same("kota sama tidak dimuat ulang", current_scene, second)
@@ -30,12 +30,12 @@ func _initialize() -> void:
 
 	await _check_play(second)
 
-	_open(["--city=sambas", "--ticket="])
+	_open(["--id=sambas", "--ticket="])
 	var back := await _city_scene(second)
-	_same("kembali ke kota awal", Boot.city_id(), "sambas")
+	_same("kembali ke kota awal", Boot.map_id(), "sambas")
 	_same("tiket lama tidak dipakai lagi", Boot.ticket(), "")
 
-	_open(["--pack=" + ProjectSettings.globalize_path(PACK), "--city=uji", "--ticket="])
+	_open(["--pack=" + ProjectSettings.globalize_path(PACK), "--id=uji", "--ticket="])
 	var again := await _city_scene(back)
 	_same("posisi tersimpan", again._player.pos, _left_at)
 	_same("sudut kamera tersimpan", snappedf(again._cam.angle(), 0.01), snappedf(PI / 2 + 0.3, 0.01))
@@ -119,15 +119,15 @@ func _city_scene(old: Node) -> Node:
 
 
 func _pack_second_city() -> void:
-	var city: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kota/sambas/kota.json"))
+	var city: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/sambas/map.json"))
 	city.start = [-9, -14]
 	var file := FileAccess.open("user://uji.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(city))
 	file.close()
 	var packer := PCKPacker.new()
 	packer.pck_start(PACK)
-	packer.add_file("res://kota/uji/kota.json", "user://uji.json")
-	packer.add_file("res://kota/uji/map.scn", "res://kota/sambas/map.scn")
+	packer.add_file("res://maps/uji/map.json", "user://uji.json")
+	packer.add_file("res://maps/uji/map.scn", "res://maps/sambas/map.scn")
 	packer.flush()
 
 

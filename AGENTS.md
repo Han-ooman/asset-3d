@@ -16,7 +16,8 @@ Aturan untuk semua agen yang bekerja di repo ini. `README.md` adalah pintu masuk
 | Gameplay, kamera, HUD, bake | `dev/godot/` |
 | Model GLB dan katalog | `assets/`, `catalog.json` |
 | Pack rilis aplikasi | `scripts/pack_release.py`, GitHub Release, `metadata/active.json` |
-| Tiket masuk kota | API SambasKu, `POST /api/v1/bejanjang-lok/ticket` |
+| Tiket masuk sesi online | API SambasKu, `POST /api/v1/bejanjang-lok/ticket` |
+| Konvensi paket peta | `README.md` bagian **Konvensi paket peta** |
 | Posisi pemain online | relay Rust di repo `sambasku/relay`, bukan API, Turso, atau `dev/server/` |
 | Perilaku lama | `dev/game/` hanya sebagai acuan baca |
 
@@ -26,9 +27,13 @@ Kalau Godot dan Three.js beda, Godot yang benar. Port sisa perilaku ke Godot. Ja
 
 - Ubah `dev/godot/` untuk gameplay, shader, bake, ekspor Android/iOS.
 - Ganti atau tambah GLB di `assets/` lalu perbarui `catalog.json`.
-- Isi khusus satu kota masuk `dev/godot/kota/<id>/`. Yang dipakai bersama tetap di `baked/`. Baca path lewat `Boot.city_file()`.
-- Jaga `kota-<id>.pck` bebas kode dan shader. Apple melarang aplikasi mengunduh kode.
-- Kalau bentuk `kota.json` berubah, naikkan `format` di sana, `FORMAT` di `boot.gd`, dan `BejanjangLokPackInfo.format` di repo mobile bersamaan.
+- Isi khusus satu id paket masuk `dev/godot/maps/<id>/`. Yang dipakai bersama tetap di `baked/`. Baca path lewat `Boot.map_file()`.
+- Peta spawn selalu `map.scn`. Peta ekstra selalu `map-<slug>.scn`. Geratak Sabo masuk paket `sambas`, bukan paket sendiri.
+- Jangan taruh peta di `maps/<nama>.scn` tanpa folder id. Dua PCK bisa termuat di `res://` yang sama.
+- Jaga PCK paket bebas kode dan shader. Apple melarang aplikasi mengunduh kode.
+- Kalau bentuk metadata paket atau layout path berubah, naikkan `format` di metadata, `FORMAT` di `boot.gd`, dan `BejanjangLokPackInfo.formatCurrent` di repo mobile bersamaan.
+- Path dan nama file baru tidak memakai kata `kota` atau `kecamatan`.
+- Parameter id paket: `--id=`, packer `--id`, workflow `id`, pointer `maps`, channel aplikasi `id`. Jangan `--city=` / `city` / `cities` di tulis baru. Jangan `--map=` untuk id paket.
 
 ## Kerja yang dilarang
 
@@ -36,6 +41,10 @@ Kalau Godot dan Three.js beda, Godot yang benar. Port sisa perilaku ke Godot. Ja
 - Mengganti relay Rust dengan server Node prototipe, atau menaruh posisi pemain di API/Turso.
 - Mengarahkan README, docs, atau komentar baru ke Three.js sebagai engine aktif.
 - Menganggap `dev/game/dist/` sebagai build produksi.
+- Menambah folder id baru di `kota/`. Path yang dipakai: `maps/<id>/`.
+- Menambah file peta tanpa pola `map.scn` / `map-<slug>.scn`.
+- Menambah parameter baru bernama `city`, `cities`, atau `--map=` untuk id paket.
+- Memecah Geratak Sabo menjadi id paket terpisah, kecuali ada keputusan produk baru.
 
 ## Git
 

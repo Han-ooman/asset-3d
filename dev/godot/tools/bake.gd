@@ -4,8 +4,8 @@ extends SceneTree
 
 const CELL := 24.0
 const OUT := "res://baked/"
-## Peta masuk folder kotanya. Yang di OUT dipakai bersama semua kota.
-const MAP := "res://kota/sambas/map.scn"
+## Peta masuk folder id paketnya. Yang di OUT dipakai bersama semua paket.
+const MAP := "res://maps/sambas/map.scn"
 ## Sama dengan versi web: warga hidup, jalan dari streets.json, lapak baru.
 const SKIP := ["Pengunjung", "Jalan", "Warung", "Tenda"]
 ## Jenis motif permukaan, dibaca shaders/city.gdshaderinc dari alpha vertex.
@@ -35,7 +35,7 @@ func _init() -> void:
 		return
 	var scene := doc.generate_scene(state)
 
-	var city := Boot.city()
+	var city := Boot.meta()
 	var chunks := {}
 	var walls: Array = []
 	var source := 0

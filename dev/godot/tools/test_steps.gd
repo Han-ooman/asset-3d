@@ -1,5 +1,5 @@
 extends SceneTree
-var data = preload("res://boot.gd").city()
+var data = preload("res://boot.gd").meta()
 var terrain = preload("res://terrain.gd").new(data)
 var townsfolk = preload("res://townsfolk.gd").new(data, terrain)
 var player = preload("res://player.gd").new(Vector2(data.start[0], data.start[1]), terrain, townsfolk)
@@ -18,7 +18,7 @@ func route(label:String, start:Vector2, end:Vector2, height:float):
 			errors+=1
 
 func _init():
-	var map=load("res://kota/sambas/map.scn").instantiate()
+	var map=load("res://maps/sambas/map.scn").instantiate()
 	terrain.load_map(map)
 	route("Taman",Vector2(-9,-8),Vector2(-9,-3),0.485)
 	route("Bibir taman",Vector2(-9,-8),Vector2(-9,-7.5),0.385)

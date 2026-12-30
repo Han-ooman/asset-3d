@@ -51,14 +51,17 @@ __attribute__((visibility("default")))
 	return shared;
 }
 
-/// @{ city: id kota, pack: paket kota, api: host API, relay: host relay, ticket: tiket, scene: UIWindowScene }.
+/// @{ id: id paket, pack: paket peta, api: host API, relay: host relay, ticket: tiket, scene: UIWindowScene }.
+/// Kunci `city` masih dibaca selama migrasi.
 /// NO = mesin gagal menyala. Semua nilai berlaku lagi setiap game dibuka.
 - (NSNumber *)open:(NSDictionary *)options {
 	if (_window && !_window.hidden) {
 		return @YES;
 	}
 	NSMutableArray<NSString *> *args = [NSMutableArray array];
-	for (NSString *key in @[ @"city", @"pack", @"api", @"relay", @"ticket" ]) {
+	NSString *packId = options[@"id"] ?: options[@"city"] ?: @"";
+	[args addObject:[NSString stringWithFormat:@"--id=%@", packId]];
+	for (NSString *key in @[ @"pack", @"api", @"relay", @"ticket" ]) {
 		[args addObject:[NSString stringWithFormat:@"--%@=%@", key, options[key] ?: @""]];
 	}
 	setenv(kOpenArgs, [args componentsJoinedByString:@"\n"].UTF8String, 1);

@@ -26,10 +26,10 @@ const RENDER := {
 	tinggi = [1.0, Viewport.MSAA_2X, 2048, 1.0],
 }
 
-## Isi kota dari kota/<id>/kota.json (ikut paket unduhan, bukan kode).
+## Isi paket dari maps/<id>/map.json (ikut paket unduhan, bukan kode).
 ## Penjual (`sells`) diam di lapaknya, warga lain mondar-mandir.
-var _data := Boot.city()
-var _city_id := Boot.city_id()
+var _data := Boot.meta()
+var _city_id := Boot.map_id()
 ## Posisi terakhir disimpan per kota.
 var _place := "tempat-" + _city_id
 var _terrain := Terrain.new(_data)
@@ -54,7 +54,7 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	get_tree().quit_on_go_back = false
 	_setup_light()
-	var map: Node3D = load(Boot.city_file("map.scn")).instantiate()
+	var map: Node3D = load(Boot.map_file("map.scn")).instantiate()
 	_terrain.load_map(map)
 	_city.setup(map, _terrain.shoreline())
 	add_child(_city)
@@ -220,7 +220,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready() and Boot.reopened():
 		if _hud.settings.opened:
 			_hud.settings.hide_panel()
-		if Boot.city_id() == _city_id:
+		if Boot.map_id() == _city_id:
 			if not _sabo:
 				_online.start(self)
 		else:

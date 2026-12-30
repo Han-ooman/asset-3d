@@ -1,6 +1,6 @@
 .godot/
 baked/
-kota/*/map.scn
+maps/*/map.scn
 build/
 *.import
 *.uid

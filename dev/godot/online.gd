@@ -80,7 +80,7 @@ func tick(dt: float, pos: Vector2, height: float, yaw: float, jump: bool) -> voi
 	_ws.poll()
 	var state := _ws.get_ready_state()
 	if state == WebSocketPeer.STATE_OPEN and not _hello:
-		_ws.send_text(JSON.stringify({"t": "hello", "ticket": Boot.ticket(), "city": Boot.city_id()}))
+		_ws.send_text(JSON.stringify({"t": "hello", "ticket": Boot.ticket(), "city": Boot.map_id()}))
 		_hello = true
 	_glide(dt)
 	if state != WebSocketPeer.STATE_OPEN:

@@ -7,7 +7,7 @@ var errors := 0
 
 
 func _init() -> void:
-	var path := "res://kota/sambas/geratak-sabo.scn"
+	var path := "res://maps/sambas/map-geratak-sabo.scn"
 	if not ResourceLoader.exists(path):
 		print("GAGAL peta Sabo tidak ada")
 		quit(1)
@@ -34,9 +34,9 @@ func _init() -> void:
 		-20.0)
 	_same("sungai tidak dipijak", is_finite(portal.height(mid)), false)
 	_same("di luar batas", is_finite(portal.height(Vector2(200, 0))), false)
-	var keraton: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kota/sambas/kota.json"))
+	var keraton: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://maps/sambas/map.json"))
 	var terrain = preload("res://terrain.gd").new(keraton)
-	terrain.load_map(load("res://kota/sambas/map.scn").instantiate())
+	terrain.load_map(load("res://maps/sambas/map.scn").instantiate())
 	var gate := Portal.BARAT + Vector2(4, 0)
 	_same("portal Keraton bisa dipijak", terrain.walkable(gate.x, gate.y, terrain.ground(gate, 0.6)), true)
 	node.free()

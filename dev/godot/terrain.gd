@@ -1,7 +1,7 @@
 extends RefCounted
 ## Aturan pijakan dan tabrakan kota. Koordinat game (x, y) = 3D (x, tinggi, -y).
 ## ponytail: isinya masih khusus Sambas. Saat kota kedua dibuat, pindahkan
-## angka-angka ini ke kota/<id>/kota.json.
+## angka-angka ini ke maps/<id>/map.json.
 
 const STEP := 0.41
 const SOLE := 0.035

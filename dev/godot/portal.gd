@@ -164,7 +164,7 @@ func _switch() -> void:
 	tirai.modulate.a = 0
 	await create_tween().tween_property(tirai, "modulate:a", 1.0, 0.2).finished
 	if tujuan == null:
-		var path := Boot.city_file("geratak-sabo.scn")
+		var path := Boot.map_file("map-geratak-sabo.scn")
 		if ResourceLoader.exists(path):
 			ResourceLoader.load_threaded_request(path)
 			while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:

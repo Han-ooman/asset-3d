@@ -3,13 +3,13 @@ name: Release asset-3d pack
 # Manual: Actions → Release asset-3d pack → Run workflow
 # Branch: main only. Version auto increment from metadata/active.json.
 # Every run makes a new Release: Godot output is not byte-identical, so an
-# unchanged city cannot be detected from the pack hash.
+# unchanged pack id cannot be detected from the pack hash.
 
 on:
   workflow_dispatch:
     inputs:
-      city:
-        description: Kota yang dirilis
+      id:
+        description: Id paket yang dirilis
         type: choice
         default: sambas
         options:
@@ -53,11 +53,11 @@ jobs:
           unzip -q godot.zip
           echo "GODOT=$RUNNER_TEMP/$NAME" >> "$GITHUB_ENV"
 
-      - name: Build and release city pack
+      - name: Build and release map pack
         env:
-          CITY: ${{ inputs.city }}
+          PACK_ID: ${{ inputs.id }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/pack_release.py --publish --city "$CITY"
+        run: python3 scripts/pack_release.py --publish --id "$PACK_ID"
 
       - name: Commit pointer to main
         run: |
