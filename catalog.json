@@ -965,6 +965,13 @@
     "sha256": "f09c7176c5640d38883e9c347fe817b1df7b4465831852e4e5c96a35c921242f"
   },
   {
+    "path": "assets/runtime/geratak-sabo.glb",
+    "bytes": 4663604,
+    "meshes": 118,
+    "animations": [],
+    "sha256": "ceb44983a0da8d8bc03382f6256ad653010d1dfd802d1efd7b70544474745916"
+  },
+  {
     "path": "assets/runtime/jami.glb",
     "bytes": 2970660,
     "meshes": 12,
