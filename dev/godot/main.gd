@@ -288,6 +288,7 @@ func _process(dt: float) -> void:
 		_grass.ikuti(hero.position, _cam.zoom)
 		_online.tick(step, _player.pos, hero.position.y, hero.rotation.y, _player.jump >= 0.0)
 	_cam.follow(step, _player.pos, _player.visual_floor)
+	_hud.view_spin = _cam.spin()
 	# Selama logo tampil semua petak memakai varian lubang, supaya shader-nya
 	# sudah siap dan tidak patah saat pertama kali dipakai.
 	if not _sabo:

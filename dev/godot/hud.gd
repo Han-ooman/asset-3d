@@ -37,6 +37,8 @@ const PROFILE_FX := 0.3
 var direction := Vector2.ZERO
 var running := false
 var sound_on := true
+## Putaran kamera dari sudut bawaan. Jarum kompas ikut nilai ini.
+var view_spin := 0.0
 ## [{at: Vector2, name: String, line: String}] - diisi main.gd tiap frame.
 var tags: Array[Dictionary] = []
 ## Kotak pemain di layar, supaya balon ucapan tidak menutupinya.
@@ -247,7 +249,7 @@ func _buttons() -> Dictionary:
 	var buttons := {
 		jump = [Vector2(s.end.x - 96, s.end.y - 92), 54.0],
 		sound = [Vector2(s.end.x - 54, s.position.y + 50), 33.0],
-		view = [Vector2(s.end.x - 54, s.position.y + 118), 28.0],
+		view = [Vector2(s.end.x - 54, s.position.y + 126), 33.0],
 	}
 	if _chat_on:
 		buttons["chat"] = [_chat_btn(), 28.0]
@@ -268,7 +270,7 @@ func _talk_rect() -> Rect2:
 
 
 func _talk_label() -> String:
-	return "Tutup" if talking else "Sapa %s" % listener
+	return "Tutup" if talking else listener
 
 
 func _input(e: InputEvent) -> void:
@@ -450,7 +452,7 @@ func _draw() -> void:
 			"jump": _chevrons(at)
 			"sound": Palette.speaker(self, at, CREAM, 1.0, not sound_on)
 			"chat": _bubble(at)
-			"view": _camera_icon(at)
+			"view": _compass_icon(at)
 
 
 func _draw_talk() -> void:
@@ -497,12 +499,13 @@ func _chevrons(at: Vector2) -> void:
 			Color(0.04, 0.22, 0.24), 6.0, true)
 
 
-## Ikon kamera untuk tombol putar sudut pandang.
-func _camera_icon(at: Vector2) -> void:
-	draw_colored_polygon([at + Vector2(-7, -8), at + Vector2(-4, -12), at + Vector2(4, -12), at + Vector2(7, -8)], CREAM)
-	draw_rect(Rect2(at + Vector2(-13, -8), Vector2(26, 18)), CREAM)
-	draw_circle(at + Vector2(0, 1), 6.0, Palette.INK, true, -1.0, true)
-	draw_circle(at + Vector2(0, 1), 3.2, CREAM, true, -1.0, true)
+## Jarum kompas untuk tombol putar sudut pandang. Lingkaran tombol sudah jadi cincin.
+func _compass_icon(at: Vector2) -> void:
+	draw_set_transform(at, view_spin, Vector2.ONE)
+	draw_colored_polygon([Vector2(0, -18), Vector2(6.0, 0), Vector2(-6.0, 0)], GOLD)
+	draw_colored_polygon([Vector2(0, 18), Vector2(6.0, 0), Vector2(-6.0, 0)], Color(CREAM, 0.55))
+	draw_circle(Vector2.ZERO, 2.6, CREAM, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _bubble(at: Vector2) -> void:

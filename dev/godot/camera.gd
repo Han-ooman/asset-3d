@@ -35,6 +35,11 @@ func angle() -> float:
 	return wrapf(_theta_goal - THETA, -PI, PI)
 
 
+## Putaran kamera yang sedang tampil, untuk jarum kompas.
+func spin() -> float:
+	return _theta - THETA
+
+
 ## Ke sudut seperempat lingkaran berikutnya.
 func turn() -> void:
 	var step := floorf((_theta_goal - THETA) / (PI / 2) + 0.01) + 1.0
