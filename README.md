@@ -27,7 +27,7 @@ Buka berkas `.blend` di Blender 4.3, atau impor `.glb` lewat File, Import, glTF 
 
 Baca ini sebelum mengubah game atau aset.
 
-1. Engine produksi adalah Godot 4.8, renderer mobile, proyek di `dev/godot/`. Scene pembuka: `boot.tscn`. Gameplay: `main.gd`, `hero.gd`, `hud.gd`, `online.gd`.
+1. Engine produksi adalah Godot 4.8, renderer mobile, proyek di `dev/godot/`. Scene pembuka: `boot.tscn`. Gameplay: `main.gd` merakit `player.gd`, `camera.gd`, `city_map.gd`, `terrain.gd`, `townsfolk.gd`, `audio.gd`, `hud.gd`, dan `online.gd`. Animasi tokoh ada di `hero.gd`. Pengaturan: `settings.gd`, `options.gd`, `help_form.gd`, `report.gd`.
 2. Three.js (`dev/game/`, `dev/server/`, `dev/game/dist/`) adalah prototipe lama. Jangan menambah fitur, memperbaiki bug gameplay, atau menganggap kode itu sumber kebenaran.
 3. Kalau perilaku Godot belum lengkap, bandingkan dengan prototipe hanya sebagai acuan, lalu tulis di Godot.
 4. Aset produksi ada di `assets/` dan `catalog.json`. Jangan menduplikasi GLB ke `dev/game/` untuk fitur baru.
@@ -105,12 +105,18 @@ Kota default (tempat pemain mendarat) adalah `sambas`. Untuk kota baru, misalnya
 3. Tambah id di pilihan `city` pada `.github/workflows/release-pack.yml`.
 4. Tambah id di `CITIES` relay.
 
-Belum per kota: `tools/bake.gd` serta aturan pijakan di `main.gd` (masjid, taman, dermaga, percabangan sungai) masih khusus Sambas.
+Belum per kota: `tools/bake.gd` serta aturan pijakan di `terrain.gd` (masjid, taman, dermaga, percabangan sungai) masih khusus Sambas.
 
 Tes pindah kota tanpa mematikan mesin (yang terjadi di iOS), setelah bake:
 
 ```bash
 godot --headless --path dev/godot --script tools/test_kota.gd
+```
+
+Tes panel pengaturan (tab, kualitas render, volume musik):
+
+```bash
+godot --headless --path dev/godot --script tools/test_settings.gd
 ```
 
 Tes script:

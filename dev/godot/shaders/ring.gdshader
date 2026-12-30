@@ -11,5 +11,5 @@ void fragment() {
 	float px = fwidth(r) * 0.6;
 	float band = abs(r - 0.78);
 	ALBEDO = mix(core, edge, smoothstep(-px, px, band - 0.08));
-	ALPHA = 1.0 - smoothstep(-px, px, band - 0.21);
+	ALPHA = 0.55 * (1.0 - smoothstep(-px, px, band - 0.21));
 }

@@ -60,6 +60,8 @@ func ikuti(kaki: Vector3, zoom: float) -> void:
 	visible = Vector2(kaki.x-global_position.x,kaki.z-global_position.z).length_squared() < 36.0*36.0
 	if visible:
 		bahan.set_shader_parameter("kaki",kaki)
-		multimesh.visible_instance_count = mini(kapasitas,roundi(kapasitas*clampf(zoom,0.5,1.0)))
+		multimesh.visible_instance_count = mini(kapasitas,roundi(kapasitas*mutu*clampf(zoom,0.5,1.0)))
 
 var kapasitas := 0
+## Bagian rumput yang digambar, diatur kualitas render.
+var mutu := 1.0

@@ -77,6 +77,10 @@ var _height := 0.0
 var _dash := 0.0
 var _lead_left := true
 var _landed := true
+var _model: Node3D
+var _bump := 0.0
+var _bump_time := 0.0
+var _bump_hard := false
 var _keys := PackedFloat32Array()
 
 
@@ -87,6 +91,7 @@ func _init() -> void:
 func _ready() -> void:
 	var model: Node3D = load("res://baked/player.glb").instantiate()
 	add_child(model)
+	_model = model
 	scale = Vector3.ONE * SIZE
 	_anim = model.find_child("AnimationPlayer", true, false)
 	_skel = model.find_children("*", "Skeleton3D", true, false)[0]
@@ -110,6 +115,13 @@ func launch(speed: float) -> void:
 	# Kaki yang sedang mengayun jadi kaki depan.
 	_lead_left = _phase >= 0.25 and _phase < 0.75
 	_landed = false
+
+
+## Terbentur. `strength` 0..1. `hard` = saat berlari.
+func bump(strength: float, hard := true) -> void:
+	_bump = clampf(strength, 0.0, 1.0)
+	_bump_hard = hard
+	_bump_time = 0.0
 
 
 ## Naik melambat, turun lebih cepat: badan terasa punya berat.
@@ -153,7 +165,24 @@ func animate(dt: float, speed: float, jump: float) -> void:
 		pose = _mix(pose, _air(jump), enter * (1.0 - leave))
 	# Putaran bahu mereda, bukan putus, supaya lengan tidak tersentak saat lepas.
 	_sway = lerpf(_sway, 0.0 if flying else _blend, 1.0 - exp(-12.0 * dt))
-	_apply(pose, _sway)
+	_bump_time += dt
+	var hit := _recoil(_bump_time)
+	if hit > 0.0:
+		# Lari: terpental ke belakang, satu kaki mundur menahan, tangan menahan di depan.
+		# Jalan: berhenti ringan dan satu tangan menyentuh penghalang.
+		var brace := [0.08, -0.26, 0.18, 0.05, 0.0, -0.08, -0.5, 1.25, -0.14, 0.02, 0.2, -0.35, 1.35] if _bump_hard \
+			else [0.02, -0.08, 0.05, 0.0, 0.0, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0, -0.7, 0.6]
+		pose = _mix(pose, brace, hit)
+	_model.position.z = (-0.12 if _bump_hard else -0.03) * hit
+	_apply(pose, _sway * (1.0 - hit), hit)
+
+
+## Satu hentakan cepat lalu kembali pelan, tanpa berayun.
+func _recoil(t: float) -> float:
+	var span := 0.6 if _bump_hard else 0.4
+	if _bump <= 0.0 or t <= 0.0 or t > span:
+		return 0.0
+	return _bump * smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.12, span, t))
 
 
 func _cycle() -> float:
@@ -212,7 +241,7 @@ func _air(t: float) -> Array:
 	return out if _lead_left else out.slice(0, 3) + out.slice(8, 13) + out.slice(3, 8)
 
 
-func _apply(p: Array, sway_by: float) -> void:
+func _apply(p: Array, sway_by: float, hit := 0.0) -> void:
 	var a := _phase * TAU
 	var sway := cos(a) * sway_by
 	var drop := maxf(0.0, p[0])
@@ -220,9 +249,9 @@ func _apply(p: Array, sway_by: float) -> void:
 	_skel.set_bone_pose_position(_hip, _skel.get_bone_pose_position(_hip)
 		+ Vector3(0.028 * sway_by * (1.0 - 0.6 * _run) * sin(a), -drop, 0))
 	_turn("Hips", 0.35 * _push, -0.1 * sway, 0.034 * sway - _bank * 0.4)
-	_turn("Chest", p[1] + 0.65 * _push + 0.025 * sin(_time * 2.1) * (1.0 - _blend), twist, -0.03 * sway - _bank)
+	_turn("Chest", p[1] + 0.65 * _push * (1.0 - hit) + 0.025 * sin(_time * 2.1) * (1.0 - _blend), twist, -0.03 * sway - _bank)
 	# Kepala tetap menghadap depan walau badan condong dan berputar.
-	_turn("Head", -0.6 * p[1] - 0.8 * _push + 0.022 * sin(_time * 1.7) * (1.0 - _blend), -0.7 * twist, _bank * 0.7)
+	_turn("Head", -0.6 * p[1] * (1.0 - hit) - (0.22 if _bump_hard else 0.06) * _recoil(_bump_time - 0.05) - 0.8 * _push * (1.0 - hit) + 0.022 * sin(_time * 1.7) * (1.0 - _blend), -0.7 * twist, _bank * 0.7)
 	for side in ["L", "R"]:
 		var o := 3 if side == "L" else 8
 		_step(side, p[o], maxf(0.0, p[o + 1]), p[o + 2])
