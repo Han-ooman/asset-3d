@@ -21,7 +21,10 @@ var surfaces := {}
 var layer := ""
 var removed := 0
 var garden := false
+var mosque := false
 var cleared := 0
+## Albedo `light` dinding kuning istana setelah impor GLTF. Dipakai dinding masjid.
+var istana_wall := Color.BLACK
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "pemain"))
@@ -34,6 +37,12 @@ func _init() -> void:
 		quit(1)
 		return
 	var scene := doc.generate_scene(state)
+	istana_wall = _istana_wall(scene)
+	if istana_wall.r <= 0.0:
+		push_error("Material light istana tidak ketemu. Peta tidak ditimpa.")
+		scene.free()
+		quit(1)
+		return
 
 	var city := Boot.meta()
 	var chunks := {}
@@ -59,6 +68,7 @@ func _init() -> void:
 			walls.append([p.x, -p.z, 0.66, 0.66])
 		var ground := GROUND.any(func(s): return kind.begins_with(s))
 		garden = kind.begins_with("Taman")
+		mosque = kind.begins_with("Masjid") or kind.begins_with("Menara") or kind.begins_with("Serambi masjid")
 		layer = ""
 		for key in ["Istana", "Serambi", "Rumah", "Masjid", "Jembatan", "Dermaga", "Balai", "Daratan", "Lantai", "Atap", "Tangga"]:
 			if kind.begins_with(key):
@@ -68,6 +78,7 @@ func _init() -> void:
 		_joinery(kind, node.transform, chunks)
 	layer = ""
 	garden = false
+	mosque = false
 	var crest := GLTFState.new()
 	var file := runtime.path_join("../eksterior/Kuda-Laut-Keraton.glb").simplify_path()
 	if removed == 0 or doc.append_from_file(file, crest) != OK:
@@ -165,13 +176,39 @@ func _collect(node: Node, xf: Transform3D, ground: bool, chunks: Dictionary) -> 
 				_clear_path(arrays, xf)
 			if layer != "" and label not in ["river", "glass", "sun", "jade"]:
 				_capture(arrays, xf, label)
-			_append(chunks, key, arrays, xf,
-				mat.albedo_color if mat else Color.WHITE, FINISH.get(label, 0))
+			var color := mat.albedo_color if mat else Color.WHITE
+			# Dinding putih masjid diselaraskan ke warna dinding istana.
+			if mosque and label in ["white", "cream"]:
+				color = istana_wall
+			_append(chunks, key, arrays, xf, color, FINISH.get(label, 0))
 			count += 1
 	for child in node.get_children():
 		if child is Node3D:
 			count += _collect(child, xf * child.transform, ground, chunks)
 	return count
+
+
+func _istana_wall(root: Node) -> Color:
+	for node in root.get_children():
+		if not String(node.name).begins_with("Istana"):
+			continue
+		var found := _light_albedo(node)
+		if found.r > 0.0:
+			return found
+	return Color.BLACK
+
+
+func _light_albedo(node: Node) -> Color:
+	if node is MeshInstance3D and node.mesh:
+		for s in node.mesh.get_surface_count():
+			var mat: BaseMaterial3D = node.mesh.surface_get_material(s)
+			if mat and mat.resource_name == "light":
+				return mat.albedo_color
+	for child in node.get_children():
+		var found := _light_albedo(child)
+		if found.r > 0.0:
+			return found
+	return Color.BLACK
 
 
 func _cell(at: Vector3) -> String:
