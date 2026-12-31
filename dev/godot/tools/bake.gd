@@ -24,7 +24,7 @@ var garden := false
 var cleared := 0
 
 func _init() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "pemain"))
 	var runtime := ProjectSettings.globalize_path("res://").path_join("../../assets/runtime")
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -117,7 +117,8 @@ func _init() -> void:
 	err = ResourceSaver.save(packed, MAP, ResourceSaver.FLAG_COMPRESS)
 	var game := ProjectSettings.globalize_path("res://").path_join("../game/assets")
 	for pair in [
-		[runtime.path_join("Jelajah-Sambas-V2.glb"), "player.glb"],
+		[runtime.path_join("pemain/male.glb"), "pemain/male.glb"],
+		[runtime.path_join("pemain/female.glb"), "pemain/female.glb"],
 		[game.path_join("runtime/musik.mp3"), "musik.mp3"],
 		[game.path_join("runtime/burung.mp3"), "burung.mp3"],
 		[game.path_join("branding/Bejanjang-Lok.png"), "logo.png"],

@@ -23,6 +23,10 @@ const TRAVEL := 42.0
 ## Dorong melewati lingkaran = lari. Berhenti lari saat ditarik ke dalam lagi.
 const RUN_ON := 72.0
 const RUN_OFF := 58.0
+## Tarikan penuh saat lari. Di ambang lari kecepatannya masih dekat jalan.
+const RUN_FULL := 96.0
+## 2.65 / 5.0: lari baru nyambung dari jalan penuh.
+const RUN_START := 0.53
 ## Geser satu jari: 260 satuan kanvas = seluruh rentang zoom.
 const SLIDE := 0.005
 const SLIDE_START := 10.0
@@ -292,7 +296,9 @@ func _input(e: InputEvent) -> void:
 	direction = Vector2.ZERO
 	if _drag.length() > 6.0:
 		# Geser sedikit = jalan pelan, penuh sebelum batas supaya tidak melelahkan.
-		direction = _drag.normalized() * (1.0 if running else clampf(remap(_drag.length(), 6.0, 30.0, 0.42, 1.0), 0.42, 1.0))
+		# Lari: tarikan lebih jauh menaikkan laju dari jalan penuh ke lari penuh.
+		var pace := clampf(remap(_drag.length(), RUN_ON, RUN_FULL, RUN_START, 1.0), RUN_START, 1.0) if running else clampf(remap(_drag.length(), 6.0, 30.0, 0.42, 1.0), 0.42, 1.0)
+		direction = _drag.normalized() * pace
 
 
 func _press(index: int, at: Vector2) -> void:
@@ -344,7 +350,7 @@ func _open_settings() -> void:
 
 func _walk_with(pull: Vector2) -> void:
 	running = pull.length() > (RUN_OFF if running else RUN_ON)
-	_drag = pull.limit_length(STICK if running else TRAVEL)
+	_drag = pull.limit_length(RUN_FULL if running else TRAVEL)
 	if running:
 		_tried("lari")
 	if _drag.length() > 6.0:

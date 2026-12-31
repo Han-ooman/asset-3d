@@ -93,7 +93,8 @@ func start_jump() -> void:
 func walkable(x: float, y: float, air: float) -> bool:
 	if _sabo:
 		return is_finite(_sabo.height(Vector2(x, y), floor_y, air, pos))
-	if air < 1.75 and _townsfolk.blocks(pos, Vector2(x, y)):
+	# Di tanah badan warga menahan. Kaki sudah naik: boleh lewat.
+	if air <= 0.0 and _townsfolk.blocks(pos, Vector2(x, y)):
 		return false
 	if _terrain.walkable(x, y, floor_y, air):
 		return true
@@ -147,6 +148,8 @@ func move(dt: float, heading: Vector2, running: bool, zoom: float) -> void:
 			acted.emit("land", 1.0)
 		if jump >= hero.duration or (_jump_again and jump >= hero.touch_down):
 			jump = -1.0
+			# Lompat beruntun memakai fase setelah menapak, bukan fase lama.
+			hero.plant()
 			if _jump_again:
 				_jump_again = false
 				start_jump()
@@ -160,14 +163,19 @@ func move(dt: float, heading: Vector2, running: bool, zoom: float) -> void:
 	var impact := 0.0
 	var speed_in := _vel.length()
 	var rise := 0.0
-	if not advance(Vector2(_vel.x * dt, 0), air):
-		impact = absf(_vel.x)
-		rise = maxf(rise, _blocked_rise(Vector2(_vel.x * dt, 0), air))
-		_vel.x = 0.0
-	if not advance(Vector2(0, _vel.y * dt), air):
-		impact = maxf(impact, absf(_vel.y))
-		rise = maxf(rise, _blocked_rise(Vector2(0, _vel.y * dt), air))
-		_vel.y = 0.0
+	# Serong dulu. Kalau tertahan, mundur lalu geser per sumbu.
+	var floor_from := floor_y
+	if not advance(Vector2(_vel.x * dt, _vel.y * dt), air):
+		pos = from
+		floor_y = floor_from
+		if not advance(Vector2(_vel.x * dt, 0), air):
+			impact = absf(_vel.x)
+			rise = maxf(rise, _blocked_rise(Vector2(_vel.x * dt, 0), air))
+			_vel.x = 0.0
+		if not advance(Vector2(0, _vel.y * dt), air):
+			impact = maxf(impact, absf(_vel.y))
+			rise = maxf(rise, _blocked_rise(Vector2(0, _vel.y * dt), air))
+			_vel.y = 0.0
 	_collide(dt, impact, speed_in, rise)
 	if _vel.length() > 0.1:
 		# Putaran dibatasi supaya badan berbalik, bukan berpindah arah sekejap.
@@ -189,11 +197,16 @@ func move(dt: float, heading: Vector2, running: bool, zoom: float) -> void:
 	_update_ring(wide)
 	var moved := from.distance_to(pos)
 	var speed := moved / dt if dt > 0.0 else 0.0
-	if jump < 0.0 and speed > 3.2:
+	if jump >= 0.0 or speed <= 0.35:
+		_stride = 0.0
+	else:
+		# Jalan dan lari: satu bunyi tiap setengah siklus langkah.
+		var pace := Hero.RUN_SPEED if speed > 3.2 else Hero.WALK_SPEED
+		var half := (Hero.RUN_CYCLE if speed > 3.2 else Hero.WALK_CYCLE) / 2.0
 		_stride += moved
-		if _stride >= Hero.RUN_CYCLE / 2.0:
+		if _stride >= half:
 			_stride = 0.0
-			acted.emit("step", speed / Hero.RUN_SPEED)
+			acted.emit("step", speed / pace)
 	hero.animate(dt, speed, jump)
 
 
@@ -204,7 +217,7 @@ const TALL_WALL := 1.8
 
 func _blocked_rise(delta: Vector2, air: float) -> float:
 	var at := pos + delta
-	if not _sabo and air < 1.75 and _townsfolk.blocks(pos, at):
+	if not _sabo and air <= 0.0 and _townsfolk.blocks(pos, at):
 		return 0.0
 	if _sabo:
 		return _sabo.barrier_rise(at, floor_y)

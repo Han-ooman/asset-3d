@@ -938,26 +938,6 @@
     "sha256": "6c45ce668211346957ff433f8651be84214b510545dc325d44314dd409cf9fc9"
   },
   {
-    "path": "assets/runtime/Jelajah-Putri.glb",
-    "bytes": 1143488,
-    "meshes": 17,
-    "animations": [
-      "Idle",
-      "Walk"
-    ],
-    "sha256": "19f45bdefeb2d6a729d0029e7501d87628e217a094d9bffd57647e38d91a45ae"
-  },
-  {
-    "path": "assets/runtime/Jelajah-Sambas-V2.glb",
-    "bytes": 1078824,
-    "meshes": 19,
-    "animations": [
-      "Idle",
-      "Walk"
-    ],
-    "sha256": "f5bdfb0a43338c5eab7471f79d398c69b786dd3417e84a0d8ba2a08f8e949e97"
-  },
-  {
     "path": "assets/runtime/bidar.glb",
     "bytes": 503924,
     "meshes": 3,
@@ -984,5 +964,25 @@
     "meshes": 144,
     "animations": [],
     "sha256": "c2972859084f9c5a60762a1d4392f464e52821608705a0f0e8b2bc377e6586fe"
+  },
+  {
+    "path": "assets/runtime/pemain/male.glb",
+    "bytes": 1078824,
+    "meshes": 19,
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "sha256": "f5bdfb0a43338c5eab7471f79d398c69b786dd3417e84a0d8ba2a08f8e949e97"
+  },
+  {
+    "path": "assets/runtime/pemain/female.glb",
+    "bytes": 1143488,
+    "meshes": 17,
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "sha256": "19f45bdefeb2d6a729d0029e7501d87628e217a094d9bffd57647e38d91a45ae"
   }
 ]

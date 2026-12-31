@@ -62,6 +62,7 @@ func _ready() -> void:
 	_grass.position = Vector3(Terrain.PLAZA_CENTER.x,0.452,-Terrain.PLAZA_CENTER.y)
 	add_child(_grass)
 	_cfg.load(SETTINGS)
+	_player.hero.pakai(Options.load_from(_cfg).gender)
 	_restore()
 	add_child(_townsfolk)
 	add_child(_player)
@@ -172,6 +173,7 @@ func _set_option(key: String, value: Variant) -> void:
 		"musik", "sekitar": _audio.set_volume(key, value)
 		"getar": _player.vibrate = value
 		"chat": _online.set_chat(value)
+		"gender": _player.hero.pakai(str(value))
 
 
 func _set_render(level: String) -> void:

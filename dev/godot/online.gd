@@ -213,6 +213,7 @@ func _glide(dt: float) -> void:
 		if move.air >= 0.0:
 			move.air += dt
 			if move.air >= hero.duration:
+				hero.plant()
 				move.air = -1.0
 		elif move.jump:
 			hero.launch(speed)

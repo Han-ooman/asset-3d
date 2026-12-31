@@ -13,7 +13,7 @@ Koleksi 138 model GLB dan tiga berkas Blender untuk dunia isometrik Sambas. [Kat
 | Folder | Isi |
 | --- | --- |
 | [Godot](dev/godot) | Proyek game. Sumber kebenaran gameplay |
-| [Model game](assets/runtime) | Peta, Masjid Jami', dua avatar, dan sampan Bidar |
+| [Model game](assets/runtime) | Peta, Masjid Jami', avatar di pemain/, dan sampan Bidar |
 | [Blender](assets/blender) | Peta, masjid, dan rumah kampung |
 | [Eksterior](assets/eksterior) | Keraton, masjid, kampung, vegetasi, sungai, dan bangku senja |
 | [Interior](assets/interior) | Rumah, ruang Keraton, masjid empat pintu, dan komponen terpisah |

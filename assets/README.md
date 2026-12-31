@@ -7,7 +7,7 @@
 Buka file `.blend` langsung di Blender 4.3 atau lebih baru. Untuk satu objek, gunakan File, Import, glTF 2.0 dan pilih `.glb`. Model GLB dipakai proyek Godot di `../dev/godot/`. Three.js sudah deprecated.
 
 - blender/ - tiga adegan hasil impor GLB dasar ke Blender, lengkap dengan posisi aslinya. Tidak mencakup perubahan saat game dijalankan.
-- runtime/ - map.glb, jami.glb, bidar.glb dan dua avatar yang dibaca game. Pertahankan nama simpul, skala dan titik asal jika mengganti model. Pengunjung statis disaring oleh game.
+- runtime/ - map.glb, jami.glb, bidar.glb. Avatar pemain di runtime/pemain/: male.glb dan female.glb. Pertahankan nama simpul, skala dan titik asal jika mengganti model. Pengunjung statis disaring oleh game.
 - eksterior/ - satu contoh per jenis objek dari peta, dengan titik asal di tengah bawah. Beberapa objek seperti pagar dan lentera menyatu dalam satu mesh. Untuk semua variasi dan posisi gunakan map.blend.
 - interior/rumah/ - rumah kampung low poly.
 - interior/keraton/ - ruang keraton hasil ekspor dari kode.

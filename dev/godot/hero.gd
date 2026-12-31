@@ -82,6 +82,9 @@ var _bump := 0.0
 var _bump_time := 0.0
 var _bump_hard := false
 var _keys := PackedFloat32Array()
+## Id di `pemain.gd`. Bawaan male.
+var gender := "male"
+const Pemain := preload("res://pemain.gd")
 
 
 func _init() -> void:
@@ -89,10 +92,32 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var model: Node3D = load("res://baked/player.glb").instantiate()
+	scale = Vector3.ONE * SIZE
+	_pasang()
+
+
+## Ganti model. Id asing kembali ke male.
+func pakai(id: String) -> void:
+	var next := Pemain.id(id)
+	if next == gender and _model:
+		return
+	gender = next
+	if is_node_ready():
+		_pasang()
+
+
+func model_path() -> String:
+	return Pemain.baked(gender)
+
+
+func _pasang() -> void:
+	if _model:
+		_model.free()
+		_model = null
+	_base.clear()
+	var model: Node3D = load(model_path()).instantiate()
 	add_child(model)
 	_model = model
-	scale = Vector3.ONE * SIZE
 	_anim = model.find_child("AnimationPlayer", true, false)
 	_skel = model.find_children("*", "Skeleton3D", true, false)[0]
 	_hip = _skel.find_bone("Hips")
@@ -112,9 +137,31 @@ func launch(speed: float) -> void:
 	duration = touch_down + lerpf(0.22, 0.16, _dash)
 	_keys = [0.0, lift_off * 0.65, lift_off, (lift_off + apex) / 2.0, apex,
 		lerpf(apex, touch_down, 0.6), touch_down, lerpf(touch_down, duration, 0.35), duration]
-	# Kaki yang sedang mengayun jadi kaki depan.
-	_lead_left = _phase >= 0.25 and _phase < 0.75
+	# Kaki yang sedang mengayun jadi kaki depan. Tumpuan jalan 50%, lari 25%.
+	_pick_lead()
 	_landed = false
+
+
+## Kaki depan menapak. Langkah berikutnya mulai dari kaki itu.
+func plant() -> void:
+	if _landed:
+		return
+	_landed = true
+	_phase = 0.0 if _lead_left else 0.5
+
+
+func _pick_lead() -> void:
+	var stance := lerpf(0.5, 0.25, _run)
+	var left_u := _phase
+	var right_u := fmod(_phase + 0.5, 1.0)
+	var left_swing := left_u >= stance
+	var right_swing := right_u >= stance
+	if left_swing != right_swing:
+		_lead_left = left_swing
+	elif left_swing:
+		# Kedua kaki di udara: yang baru terangkat jadi kaki depan.
+		var span := 1.0 - stance
+		_lead_left = (left_u - stance) / span <= (right_u - stance) / span
 
 
 ## Terbentur. `strength` 0..1. `hard` = saat berlari.
@@ -147,10 +194,8 @@ func animate(dt: float, speed: float, jump: float) -> void:
 	var gain := clampf((speed - _pace) * 0.11, -0.2, 0.2)
 	_push = lerpf(_push, gain, 1.0 - exp(-12.0 * dt))
 	_pace = lerpf(_pace, speed, 1.0 - exp(-11.0 * dt))
-	if leaping and jump >= touch_down and not _landed:
-		_landed = true
-		# Langkah berikutnya mulai dari kaki yang baru menapak.
-		_phase = 0.0 if _lead_left else 0.5
+	if leaping and jump >= touch_down:
+		plant()
 	if not flying:
 		# Saat berhenti, langkah terakhir dituntaskan supaya kaki tidak terseret.
 		_phase = fmod(_phase + dt * clampf(speed / maxf(0.3, _cycle()), 1.4 * _blend, 2.65), 1.0)

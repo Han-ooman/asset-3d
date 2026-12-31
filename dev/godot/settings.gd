@@ -2,7 +2,7 @@ extends Control
 ## Panel pengaturan: tab Profil (bawaan), Video, Suara, Umum, dan Bantuan.
 ## Nilainya disimpan dan diterapkan main.gd.
 
-## key: render (String), musik dan sekitar (0..1), fps (int), getar dan chat (bool).
+## key: render (String), musik dan sekitar (0..1), fps (int), getar dan chat (bool), gender (String).
 signal changed(key: String, value: Variant)
 signal hints_reset
 signal exit_pressed
@@ -10,6 +10,7 @@ signal closed
 
 const Ui := preload("res://ui.gd")
 const Options := preload("res://options.gd")
+const Pemain := preload("res://pemain.gd")
 const HelpForm := preload("res://help_form.gd")
 const Palette := preload("res://palette.gd")
 const SURFACE := Color(0.06, 0.15, 0.17)
@@ -41,6 +42,7 @@ var _pages := {}
 var _stack: MarginContainer
 var _level_note: Label
 var _level_marks := {}
+var _gender := Pemain.DEFAULT
 var _percents := {}
 var _panel: PanelContainer
 var _title: Label
@@ -181,6 +183,13 @@ func set_option(key: String, value: Variant) -> void:
 		"fps":
 			for n: int in _controls.fps:
 				Ui.choice(_controls.fps[n], n == value)
+		"gender":
+			_gender = str(value)
+			for id: String in _controls.gender:
+				var b: Button = _controls.gender[id]
+				Ui.choice(b, id == value)
+				_icon_button(b)
+				b.get_child(0).queue_redraw()
 		_:
 			_controls[key].set_pressed_no_signal(value)
 
@@ -277,6 +286,21 @@ func _build_profile(page: VBoxContainer) -> void:
 		col.add_child(Ui.label(pair[1], 13, Ui.MUTED))
 		Ui.card(stats, col).size_flags_horizontal = SIZE_EXPAND_FILL
 	page.add_child(Ui.label("Ini masih contoh. Profil kamu menyusul.", 13, Ui.MUTED))
+	var gender_row := Ui.row(page, "Karakter", "Pilih tokoh yang kamu pakai di kota.")
+	_controls.gender = {}
+	for id: String in Pemain.IDS:
+		var b := Ui.button("", Vector2(36, 36))
+		b.accessibility_name = Pemain.LABEL[id]
+		b.pressed.connect(_change.bind("gender", id))
+		var icon := Control.new()
+		icon.mouse_filter = MOUSE_FILTER_IGNORE
+		icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		icon.draw.connect(func():
+			_icon(icon, id, icon.size / 2, Ui.INK if _gender == id else Ui.MUTED))
+		b.add_child(icon)
+		gender_row.add_child(b)
+		_controls.gender[id] = b
+	set_option("gender", Pemain.DEFAULT)
 	var leave := Ui.button("Keluar", Vector2(84, 36))
 	Ui.choice(leave, false)
 	leave.pressed.connect(exit_pressed.emit)
@@ -365,6 +389,19 @@ func _close_button() -> Button:
 	return b
 
 
+## Tombol ikon gender: pilihan emas, tanpa margin yang memotong gambar.
+func _icon_button(b: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var src := b.get_theme_stylebox(state)
+		if src is StyleBoxFlat:
+			var copy: StyleBoxFlat = src.duplicate()
+			copy.content_margin_left = 0
+			copy.content_margin_right = 0
+			copy.content_margin_top = 0
+			copy.content_margin_bottom = 0
+			b.add_theme_stylebox_override(state, copy)
+
+
 ## Tombol tab di sisi kiri. Ruang kiri untuk ikon.
 func _paint_tab(b: Button, bg: Color, fg: Color) -> void:
 	for state in ["normal", "hover", "pressed"]:
@@ -380,6 +417,19 @@ func _icon(on: CanvasItem, id: String, c: Vector2, color: Color) -> void:
 		"profil":
 			on.draw_circle(c + Vector2(0, -4), 3.8, color, true, -1.0, true)
 			on.draw_arc(c + Vector2(0, 8), 6.5, PI, TAU, 16, color, 2.6, true)
+		"male":
+			var hub := c + Vector2(-2, 2)
+			var aim := Vector2(1, -1).normalized()
+			on.draw_arc(hub, 5.0, 0, TAU, 28, color, 2.0, true)
+			var tip := hub + aim * 11.0
+			on.draw_line(hub + aim * 5.0, tip, color, 2.0, true)
+			on.draw_line(tip, tip + Vector2(-4.4, 0.6), color, 2.0, true)
+			on.draw_line(tip, tip + Vector2(-0.6, 4.4), color, 2.0, true)
+		"female":
+			var ring := c + Vector2(0, -3.5)
+			on.draw_arc(ring, 5.0, 0, TAU, 28, color, 2.0, true)
+			on.draw_line(ring + Vector2(0, 5), ring + Vector2(0, 11), color, 2.0, true)
+			on.draw_line(c + Vector2(-4.2, 4.2), c + Vector2(4.2, 4.2), color, 2.0, true)
 		"video":
 			on.draw_rect(Rect2(c + Vector2(-8, -6), Vector2(16, 11)), color, false, 2.0)
 			on.draw_line(c + Vector2(-4, 8), c + Vector2(4, 8), color, 2.0, true)
