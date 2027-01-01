@@ -938,6 +938,136 @@
     "sha256": "6c45ce668211346957ff433f8651be84214b510545dc325d44314dd409cf9fc9"
   },
   {
+    "path": "assets/mancing/alat/ember.glb",
+    "bytes": 19244,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "fe436751f27722fab83d8bb34890a9a324a728c907b3a8a1432c86e488cf6891"
+  },
+  {
+    "path": "assets/mancing/alat/kail-umpan.glb",
+    "bytes": 18280,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "8ba2657a43c1f962bf630c962309eecfceb582b64664b8944d62ba70ebbb81be"
+  },
+  {
+    "path": "assets/mancing/alat/pelampung.glb",
+    "bytes": 15184,
+    "meshes": 1,
+    "animations": [],
+    "sha256": "0f2e76c7d218d614ad44176e072c23fd4c350be52e532a56c807bc8f1f3091fd"
+  },
+  {
+    "path": "assets/mancing/ikan/bantok.glb",
+    "bytes": 90760,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "b80a08e2e8f2318cbbca211357572e7e2e38d7d8fb5272b1de6f86a405681a56"
+  },
+  {
+    "path": "assets/mancing/ikan/baung.glb",
+    "bytes": 89572,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "3fa7841468945e6d69bd29e70e92c7d4ce2ae4038dc05c6459acc805a5d683b6"
+  },
+  {
+    "path": "assets/mancing/ikan/nak-ancok.glb",
+    "bytes": 73048,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "f16947aa6041f5b80fddcce5a2fc818c931f160c18374aba224db5cbc2195d6b"
+  },
+  {
+    "path": "assets/mancing/ikan/sampol-layang.glb",
+    "bytes": 82396,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "7c40239d2cd567d06772203c99a6f33e67da0e2be620fa1d8f781885d3d863ff"
+  },
+  {
+    "path": "assets/mancing/ikan/silok-merah.glb",
+    "bytes": 107912,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "554e0f1c187ba595237df482d15f4ca5e8a42096822c7f40fabde08c711af29e"
+  },
+  {
+    "path": "assets/mancing/ikan/tapah.glb",
+    "bytes": 104456,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "b2ab358621f9a99c4bc5c484f38f007a4a223be9b0952af8210798c074f294b4"
+  },
+  {
+    "path": "assets/mancing/ikan/udang-galah.glb",
+    "bytes": 94584,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "6010268613afd5c1b9cebddae0333768578263f6963c44aafb5538c9f103cf14"
+  },
+  {
+    "path": "assets/mancing/ikan/uran.glb",
+    "bytes": 95460,
+    "meshes": 1,
+    "animations": [
+      "Renang",
+      "Gelepar"
+    ],
+    "sha256": "6a8c341d957686abce7ce833dd85076e9b09a000cc6a3465deac1e4ecebfeb2e"
+  },
+  {
+    "path": "assets/mancing/kael/kael-tajor.glb",
+    "bytes": 59368,
+    "meshes": 1,
+    "animations": [
+      "Lentur",
+      "Diam"
+    ],
+    "sha256": "bcf09b2faddeb9e60a9caa177798ef7701c7fa020d6c0bd208c98ab96484b98f"
+  },
+  {
+    "path": "assets/mancing/kael/kael-uboran-joran.glb",
+    "bytes": 77188,
+    "meshes": 1,
+    "animations": [
+      "Lentur",
+      "Diam"
+    ],
+    "sha256": "04dfaa79a9b5a9476272a32f1af61d5f4de1bc03ae3b07d2922fa64a71e7a61c"
+  },
+  {
+    "path": "assets/mancing/kael/kael-uboran-tangan.glb",
+    "bytes": 81040,
+    "meshes": 1,
+    "animations": [
+      "Gulung"
+    ],
+    "sha256": "2222fb05c0f1c722f861ec3464d45128f6439ad538d396eabd807bb001c37abf"
+  },
+  {
     "path": "assets/runtime/bidar.glb",
     "bytes": 503924,
     "meshes": 3,

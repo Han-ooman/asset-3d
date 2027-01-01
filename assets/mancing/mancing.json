@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "catatan": "Usulan awal, angka bebas diubah. Arwana (silok) dilindungi, sebaiknya dilepas untuk hadiah, bukan dijual. peluang = bobot undian (jumlah 100). harga = koin per ekor pada berat terkecil dan terbesar.",
+  "kelangkaan": {
+    "biasa": { "label": "Biasa", "warna": "#8fb8ab" },
+    "lumayan": { "label": "Lumayan", "warna": "#4fae5b" },
+    "langka": { "label": "Langka", "warna": "#3f86e0" },
+    "epik": { "label": "Epik", "warna": "#9a55d8" },
+    "legendaris": { "label": "Legendaris", "warna": "#ffb02e" }
+  },
+  "ikan": [
+    { "id": "nak-ancok", "nama": "Nak Ancok", "kelangkaan": "biasa", "peluang": 30, "gram": [10, 40], "harga": [2, 6] },
+    { "id": "bantok", "nama": "Bantok", "kelangkaan": "biasa", "peluang": 26, "gram": [50, 250], "harga": [5, 15] },
+    { "id": "sampol-layang", "nama": "Sampol Layang", "kelangkaan": "lumayan", "peluang": 18, "gram": [40, 200], "harga": [12, 30] },
+    { "id": "uran", "nama": "Uran", "kelangkaan": "lumayan", "peluang": 12, "gram": [300, 2000], "harga": [20, 70] },
+    { "id": "baung", "nama": "Baung", "kelangkaan": "langka", "peluang": 7, "gram": [400, 3000], "harga": [60, 160] },
+    { "id": "udang-galah", "nama": "Udang Galah", "kelangkaan": "langka", "peluang": 4.5, "gram": [80, 400], "harga": [90, 220] },
+    { "id": "tapah", "nama": "Tapah", "kelangkaan": "epik", "peluang": 2, "gram": [5000, 40000], "harga": [350, 1200] },
+    { "id": "silok-merah", "nama": "Silok Merah", "kelangkaan": "legendaris", "peluang": 0.5, "gram": [1000, 6000], "harga": [2500, 6000] }
+  ],
+  "kael": [
+    { "id": "kael-tajor", "nama": "Kael Tajor", "harga": 0 },
+    { "id": "kael-uboran-tangan", "nama": "Kael Uboran", "versi": "gulungan tangan", "harga": 300 },
+    { "id": "kael-uboran-joran", "nama": "Kael Uboran", "versi": "joran gulung", "harga": 300 }
+  ]
+}
