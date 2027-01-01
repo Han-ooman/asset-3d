@@ -14,5 +14,22 @@ Buka file `.blend` langsung di Blender 4.3 atau lebih baru. Untuk satu objek, gu
 - interior/jami/ - masjid empat pintu hasil ekspor dari game. Folder komponen memuat potongan dari model dasar sebelum perluasan, termasuk mimbar, saf, tangga dan kandil.
 - karakter/ - model pemain versi awal, tujuh NPC dan 80 kombinasi lengkap dari lima warna baju, empat pilihan kopiah dan empat pilihan songket. Busana disertakan pada tubuh pemain. Gerak anggota badan dikendalikan kode, tanpa rig tulang atau klip animasi.
 - kendaraan/ - sepeda, sampan dan perahu motor.
+- mancing/ - delapan ikan, tiga kael, tiga alat, ikon PNG 256 x 256 dan mancing.json berisi usulan kelangkaan, peluang, berat dan harga. Belum dipakai game.
 
 Model terpisah adalah salinan statis untuk penggunaan ulang. Perubahan di sini tidak otomatis mengubah game. Efek air, label, interaksi, pencahayaan, bayangan dan tabrakan ditangani kode. Orientasi model hasil ekspor kode mengikuti sumbu lokal objek.
+
+## Mancing
+
+Satu mesh dan satu material per model, warna di vertex dengan nilai yang sama seperti material map.glb. Satuan meter, +z depan, +y atas. Ikan dibuat lebih besar dari aslinya supaya terbaca di kamera isometrik.
+
+| Model | Titik asal | Animasi | Simpul penanda |
+| --- | --- | --- | --- |
+| ikan/ | tengah badan | Renang 1 dtk, Gelepar 0,5 dtk | Mulut |
+| kael/kael-tajor | genggaman | Diam 2 dtk, Lentur 1 dtk | UjungTali, Tancap |
+| kael/kael-uboran-joran | genggaman | Diam 2 dtk, Lentur 1 dtk, engkol ikut berputar | UjungTali, PeganganEngkol |
+| kael/kael-uboran-tangan | tengah gelondong | Gulung 1 dtk | UjungTali |
+| alat/pelampung | garis air | - | TaliAtas, TaliBawah |
+| alat/kail-umpan | lubang tali | - | Tali, Kait |
+| alat/ember | dasar | - | Isi |
+
+Setel loop_mode animasi ke linear. Tali pancing digambar kode dari UjungTali ke TaliAtas. UjungTali ikut bergerak saat joran melentur.
