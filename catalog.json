@@ -1076,10 +1076,10 @@
   },
   {
     "path": "assets/runtime/danau-sebedang.glb",
-    "bytes": 11720956,
+    "bytes": 11727500,
     "meshes": 228,
     "animations": [],
-    "sha256": "a6718ec04f35d47b82d587821cca586a7456a8c16114d683a1d46ddeab4f2673"
+    "sha256": "e3200edaa06093c01b4142b6af5b484a2250c834135f4f9b9b98a7c5a7cdb65f"
   },
   {
     "path": "assets/runtime/geratak-sabo.glb",
